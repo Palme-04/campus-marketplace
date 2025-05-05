@@ -13,7 +13,7 @@ import {UserDetail} from "../dtos/user-detail";
 })
 export class AuthService {
 
-  private authBaseUri: string = this.globals.backendUri + '/auth';
+  private authBaseUri: string = this.globals.backendUri + '/authentication';
   private loginUri: string = this.authBaseUri + '/login';
   private registerUri: string = this.authBaseUri + '/register';
   constructor(private httpClient: HttpClient, private globals: Globals) {

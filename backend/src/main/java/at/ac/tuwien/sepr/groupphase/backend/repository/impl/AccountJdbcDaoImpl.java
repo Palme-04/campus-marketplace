@@ -4,6 +4,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserCreateDt
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.repository.AccountJdbcDao;
+import org.springframework.dao.DataAccessException;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -61,12 +62,22 @@ public class AccountJdbcDaoImpl implements AccountJdbcDao {
     }
 
     @Override
+    public ApplicationUserDetailDto findByUsername(String username) {
+        try {
+            String sql = "SELECT id, username, email, role, status FROM app_user WHERE username = ?";
+            return jdbcTemplate.queryForObject(sql, DETAIL_ROW_MAPPER, username);
+        } catch (EmptyResultDataAccessException e) {
+            return null;
+        }
+    }
+
+    @Override
     public int create(ApplicationUserCreateDto user) {
         String sql = """
             INSERT INTO app_user (username, email, password, role, status)
             VALUES (?, ?, ?, ?, ?)
             """;
-        jdbcTemplate.update(sql, user.username(), user.email(), user.password(), user.role(), user.status());
+        jdbcTemplate.update(sql, user.username(), user.email(), user.password(), user.role(), user.role());
 
         // Return generated ID
         return jdbcTemplate.queryForObject("SELECT id FROM app_user WHERE email = ?", Integer.class, user.email());

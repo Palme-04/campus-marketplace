@@ -8,6 +8,8 @@ public interface AccountJdbcDao {
 
     ApplicationUser findByEmail(String email);
 
+    ApplicationUserDetailDto findByUsername(String username);
+
     ApplicationUserDetailDto getById(int id);
 
     ApplicationUserDetailDto getByEmail(String email);
