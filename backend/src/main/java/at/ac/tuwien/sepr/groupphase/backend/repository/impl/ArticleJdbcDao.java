@@ -89,10 +89,6 @@ public class ArticleJdbcDao implements ArticleDao {
         if (rowsAffected < 1) {
             throw new NotFoundException("No Article with ID %d found".formatted(id));
         }
-//        if (rowsAffected > 1) {
-//            // This should never happen!!
-//            throw new FatalException("Too many horses with ID %d found".formatted(id));
-//        }
         return deletedArticle;
     }
 
