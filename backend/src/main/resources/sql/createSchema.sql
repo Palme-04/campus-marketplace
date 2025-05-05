@@ -1,74 +1,73 @@
--- tables
 CREATE TABLE IF NOT EXISTS app_user (
-                          id          INT PRIMARY KEY,
-                          username    VARCHAR(50) UNIQUE NOT NULL,
-                          email       VARCHAR(100) UNIQUE NOT NULL,
-                          password    VARCHAR(100)    NOT NULL,
-                          role        VARCHAR(20)     NOT NULL,
-                          status      VARCHAR(20)     NOT NULL,
-                          report_log  VARCHAR(20)
+                                        id INT PRIMARY KEY AUTO_INCREMENT,
+                                        username VARCHAR(50) UNIQUE NOT NULL,
+                                        email VARCHAR(100) UNIQUE NOT NULL,
+                                        password VARCHAR(100) NOT NULL,
+                                        role VARCHAR(20) NOT NULL,
+                                        status VARCHAR(20) NOT NULL,
+                                        report_log VARCHAR(20)
 );
 
 CREATE TABLE IF NOT EXISTS article (
-                         id          INT PRIMARY KEY,
-                         title       VARCHAR(100) NOT NULL,
-                         description CLOB         NOT NULL,
-                         price       DOUBLE       NOT NULL,
-                         created_at  TIMESTAMP    NOT NULL,
-                         status      VARCHAR(20)  NOT NULL DEFAULT 'AVAILABLE',
-                         seller_id   INT          NOT NULL
+                                       id INT PRIMARY KEY AUTO_INCREMENT,
+                                       title VARCHAR(100) NOT NULL,
+                                       description CLOB NOT NULL,
+                                       price DOUBLE NOT NULL,
+                                       created_at TIMESTAMP NOT NULL,
+                                       status VARCHAR(20) NOT NULL DEFAULT 'AVAILABLE',
+                                       seller_id INT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS wishlist_map (
-                              id         INT PRIMARY KEY,
-                              user_id    INT NOT NULL,
-                              article_id INT NOT NULL
+                                            id INT PRIMARY KEY AUTO_INCREMENT,
+                                            user_id INT NOT NULL,
+                                            article_id INT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS article_image (
-                               id         INT PRIMARY KEY,
-                               article_id INT NOT NULL,
-                               url        CLOB        NOT NULL
+                                             id INT PRIMARY KEY AUTO_INCREMENT,
+                                             article_id INT NOT NULL,
+                                             url CLOB NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS chat (
-                      id          INT PRIMARY KEY,
-                      article_id  INT NOT NULL,
-                      user1_id    INT NOT NULL,
-                      user2_id    INT NOT NULL
+                                    id INT PRIMARY KEY AUTO_INCREMENT,
+                                    article_id INT NOT NULL,
+                                    user1_id INT NOT NULL,
+                                    user2_id INT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS message (
-                         id        INT PRIMARY KEY,
-                         chat_id   INT NOT NULL,
-                         sender_id INT NOT NULL,
-                         content   CLOB NOT NULL,
-                         timestamp TIMESTAMP NOT NULL
+                                       id INT PRIMARY KEY AUTO_INCREMENT,
+                                       chat_id INT NOT NULL,
+                                       sender_id INT NOT NULL,
+                                       content CLOB NOT NULL,
+                                       timestamp TIMESTAMP NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS payment (
-                         id         INT PRIMARY KEY,
-                         buyer_id   INT NOT NULL,
-                         article_id INT NOT NULL,
-                         amount     DOUBLE NOT NULL,
-                         method     VARCHAR(50) NOT NULL,
-                         status     VARCHAR(20) NOT NULL,
-                         paid_at    TIMESTAMP
+                                       id INT PRIMARY KEY AUTO_INCREMENT,
+                                       buyer_id INT NOT NULL,
+                                       article_id INT NOT NULL,
+                                       amount DOUBLE NOT NULL,
+                                       method VARCHAR(50) NOT NULL,
+                                       status VARCHAR(20) NOT NULL,
+                                       paid_at TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS report (
-                        id             INT PRIMARY KEY,
-                        reported_id    INT NOT NULL,
-                        reporter_id    INT NOT NULL,
-                        report_message CLOB
+                                      id INT PRIMARY KEY AUTO_INCREMENT,
+                                      reported_id INT NOT NULL,
+                                      reporter_id INT NOT NULL,
+                                      report_message CLOB
 );
 
 CREATE TABLE IF NOT EXISTS violations_map (
-                                user_id     INT PRIMARY KEY,
-                                violation_1 BOOLEAN NOT NULL,
-                                violation_2 BOOLEAN NOT NULL,
-                                violation_3 BOOLEAN NOT NULL,
-                                violation_4 BOOLEAN NOT NULL
+                                              user_id INT PRIMARY KEY,
+                                              violation_1 BOOLEAN NOT NULL,
+                                              violation_2 BOOLEAN NOT NULL,
+                                              violation_3 BOOLEAN NOT NULL,
+                                              violation_4 BOOLEAN NOT NULL
 );
 
 -- foreign keys
