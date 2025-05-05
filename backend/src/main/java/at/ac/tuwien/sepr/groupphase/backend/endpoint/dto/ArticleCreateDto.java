@@ -1,0 +1,14 @@
+package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
+
+import java.time.LocalDateTime;
+
+public record ArticleCreateDto(
+    String title,
+    String description,
+    Double price,
+    LocalDateTime createdAt,
+    ArticleStatus status,
+    byte[][] imageFiles,
+    int sellerId
+) {
+}
