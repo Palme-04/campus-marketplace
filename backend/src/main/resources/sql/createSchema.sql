@@ -1,3 +1,13 @@
+DROP TABLE IF EXISTS violations_map;
+DROP TABLE IF EXISTS report;
+DROP TABLE IF EXISTS payment;
+DROP TABLE IF EXISTS message;
+DROP TABLE IF EXISTS chat;
+DROP TABLE IF EXISTS article_image;
+DROP TABLE IF EXISTS wishlist_map;
+DROP TABLE IF EXISTS article;
+DROP TABLE IF EXISTS app_user;
+
 CREATE TABLE IF NOT EXISTS app_user (
                                         id INT PRIMARY KEY AUTO_INCREMENT,
                                         username VARCHAR(50) UNIQUE NOT NULL,
