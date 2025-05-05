@@ -3,6 +3,9 @@ logging:
   level:
     root: INFO
     org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping: TRACE
+    # for database debug outputs
+    # org.springframework.jdbc.datasource.init.ResourceDatabasePopulator: DEBUG
+    # org.springframework.boot.autoconfigure.jdbc.DataSourceInitializationConfiguration: DEBUG
   pattern:
     level: r=%X{r} ip=%X{ip} u=%X{u} %5p
 
@@ -21,6 +24,10 @@ spring:
     # is disabled since it breaks the principle of least astonishment and leads to bad performance. To learn more,
     # follow this link: https://bit.ly/2LaX9ku
     open-in-view: false
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:/sql/createSchema.sql
 
 security:
   auth:
