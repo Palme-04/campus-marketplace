@@ -1,0 +1,16 @@
+package at.ac.tuwien.sepr.groupphase.backend.repository;
+
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+
+public interface AccountJdbcDao {
+
+    ApplicationUser findByEmail(String email);
+
+    ApplicationUserDetailDto getById(int id);
+
+    ApplicationUserDetailDto getByEmail(String email);
+
+    int create(ApplicationUserCreateDto user);
+}
