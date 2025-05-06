@@ -1,8 +1,12 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
+import at.ac.tuwien.sepr.groupphase.backend.exception.UserAlreadyTakenException;
+import at.ac.tuwien.sepr.groupphase.backend.mapper.ApplicationUserMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.AccountJdbcDao;
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtTokenizer;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
@@ -26,6 +30,7 @@ import java.util.Objects;
 public class CustomUserDetailService implements UserService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+    private final ApplicationUserMapper mapper = new ApplicationUserMapper();
     private final AccountJdbcDao accountJdbcDao;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenizer jwtTokenizer;
@@ -66,6 +71,16 @@ public class CustomUserDetailService implements UserService {
         throw new NotFoundException(String.format("Could not find the user with the email address %s", email));
     }
 
+    private boolean emailAlreadyTaken(String email) {
+        LOGGER.debug("check if email is allready taken");
+        return accountJdbcDao.findByEmail(email) != null;
+    }
+
+    private boolean usernameAlreadyTaken(String username) {
+        LOGGER.debug("check if username is allready taken");
+        return accountJdbcDao.findByUsername(username) != null;
+    }
+
     @Override
     public String login(UserLoginDto userLoginDto) {
         UserDetails userDetails = loadUserByUsername(userLoginDto.getEmail());
@@ -75,6 +90,7 @@ public class CustomUserDetailService implements UserService {
             && userDetails.isCredentialsNonExpired()
             && passwordEncoder.matches(userLoginDto.getPassword(), userDetails.getPassword())
         ) {
+            LOGGER.warn("Here");
             List<String> roles = userDetails.getAuthorities()
                 .stream()
                 .map(GrantedAuthority::getAuthority)
@@ -83,4 +99,25 @@ public class CustomUserDetailService implements UserService {
         }
         throw new BadCredentialsException("Username or password is incorrect or account is locked");
     }
+
+    // TODO: should this return dto or entity? consistent for the service layer
+    public ApplicationUserDetailDto register(ApplicationUserCreateDto userCreateDto) {
+        if (usernameAlreadyTaken(userCreateDto.username())) {
+            throw new UserAlreadyTakenException("Username already in use");
+        }
+        if (emailAlreadyTaken(userCreateDto.email())) {
+            throw new UserAlreadyTakenException("Email already in use");
+        }
+        ApplicationUserCreateDto encryptUser = new ApplicationUserCreateDto(
+            userCreateDto.username(),
+            userCreateDto.email(),
+            passwordEncoder.encode(userCreateDto.password()),
+            userCreateDto.role(),
+            userCreateDto.status()
+        );
+        int id = accountJdbcDao.create(encryptUser);
+        ApplicationUser applicationUser = findApplicationUserByEmail(userCreateDto.email());
+        return mapper.entityToDetailDto(applicationUser);
+    }
+
 }

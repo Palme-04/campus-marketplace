@@ -5,6 +5,8 @@ import { HttpClient } from '@angular/common/http';
 import {tap} from 'rxjs/operators';
 import {jwtDecode} from 'jwt-decode';
 import {Globals} from '../global/globals';
+import {RegistrationRequest} from "../dtos/registration-request";
+import {UserDetail} from "../dtos/user-detail";
 
 @Injectable({
   providedIn: 'root'
@@ -12,8 +14,18 @@ import {Globals} from '../global/globals';
 export class AuthService {
 
   private authBaseUri: string = this.globals.backendUri + '/authentication';
-
+  private loginUri: string = this.authBaseUri + '/login';
+  private registerUri: string = this.authBaseUri + '/register';
   constructor(private httpClient: HttpClient, private globals: Globals) {
+  }
+
+  /**
+   * Register the user account.
+   *
+   * @param regRequest User registration data
+   */
+  registrateUser(regRequest: RegistrationRequest): Observable<UserDetail> {
+    return this.httpClient.post<UserDetail>(this.registerUri, regRequest);
   }
 
   /**
@@ -22,7 +34,7 @@ export class AuthService {
    * @param authRequest User data
    */
   loginUser(authRequest: AuthRequest): Observable<string> {
-    return this.httpClient.post(this.authBaseUri, authRequest, {responseType: 'text'})
+    return this.httpClient.post(this.loginUri, authRequest, {responseType: 'text'})
       .pipe(
         tap((authResponse: string) => this.setToken(authResponse))
       );

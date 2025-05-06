@@ -1,7 +1,7 @@
 logging:
   file.name: ./log/backend.log
   level:
-    root: INFO
+    root: DEBUG
     org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping: TRACE
     # for database debug outputs
     # org.springframework.jdbc.datasource.init.ResourceDatabasePopulator: DEBUG

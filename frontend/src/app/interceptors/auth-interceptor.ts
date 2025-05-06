@@ -12,21 +12,19 @@ export class AuthInterceptor implements HttpInterceptor {
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     const authUri = this.globals.backendUri + '/authentication';
+    const loginUri = authUri + '/login';
+    const registerUri = authUri + '/register';
 
-    if (req.url === authUri) {
+    // Do not intercept login / register  requests
+    if (req.url === authUri || req.url === loginUri || req.url === registerUri) {
       return next.handle(req);
     }
 
-    const token = this.authService.getToken();
 
-    if (token) {
-      const authReq = req.clone({
-        headers: req.headers.set('Authorization', 'Bearer ' + token)
-      });
-      return next.handle(authReq);
-    }
+    const authReq = req.clone({
+      headers: req.headers.set('Authorization', 'Bearer ' + this.authService.getToken())
+    });
 
-    return next.handle(req);
+    return next.handle(authReq);
   }
 }
-
