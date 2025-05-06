@@ -1,4 +1,4 @@
-package at.ac.tuwien.sepr.groupphase.backend.repository;
+package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserDetailDto;
@@ -7,13 +7,18 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.JdbcTest;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.transaction.annotation.Transactional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@JdbcTest
-@Import(AccountJdbcDaoImpl.class)
+@ActiveProfiles({"test", "datagen"})
+@SpringBootTest
+@Transactional
 class AccountJdbcImplTest {
 
     @Autowired
@@ -30,7 +35,9 @@ class AccountJdbcImplTest {
         """);
     }
 
+
     @Test
+    @WithMockUser(username = "testuser", roles = "USER")
     void create_shouldInsertUserAndReturnId() {
         ApplicationUserCreateDto newUser = new ApplicationUserCreateDto(
             "newuser", "new@email.com", "newpw", "USER", "ACTIVE"
