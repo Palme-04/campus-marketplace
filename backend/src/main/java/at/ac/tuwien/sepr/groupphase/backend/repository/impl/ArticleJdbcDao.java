@@ -129,13 +129,14 @@ public class ArticleJdbcDao implements ArticleDao {
 
     @Override
     public List<Article> search(ArticleSearchDto searchParams) {
-        String query = SQL_SELECT_SEARCH;
 
         Map<String, Object> params = new HashMap<>();
         params.put("searchTerm", searchParams.searchTerm());
         params.put("minPrice", searchParams.minPrice());
         params.put("maxPrice", searchParams.maxPrice());
         params.put("category", searchParams.category());
+
+        String query = SQL_SELECT_SEARCH;
 
         Integer limit = searchParams.limit();
         if (limit != null) {
