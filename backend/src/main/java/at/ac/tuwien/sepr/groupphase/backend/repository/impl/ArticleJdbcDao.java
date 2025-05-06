@@ -2,17 +2,19 @@ package at.ac.tuwien.sepr.groupphase.backend.repository.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleStatus;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Article;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ArticleDao;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.List;
 
 @Repository
@@ -32,13 +34,11 @@ public class ArticleJdbcDao implements ArticleDao {
         "DELETE FROM " + TABLE_NAME
             + " WHERE seller_id = :seller_id";
 
-    //TODO: genauer überlegen wie die Suche funktionieren soll
     private static final String SQL_SELECT_SEARCH =
         "SELECT * FROM " + TABLE_NAME
-            + "WHERE ("
-            + "    :searchTerm     IS NULL"
-            + "  OR title           LIKE CONCAT('%', :searchTerm, '%')"
-            + "  OR description     LIKE CONCAT('%', :searchTerm, '%')) "
+            + "WHERE ( "
+            + "title           LIKE CONCAT('%', :searchTerm, '%') "
+            + "OR description     LIKE CONCAT('%', :searchTerm, '%')) "
             + "AND   (:minPrice    IS NULL OR price       >= :minPrice) "
             + "AND   (:maxPrice    IS NULL OR price       <= :maxPrice) "
             + "AND   (:startDate   IS NULL OR created_at >= :startDate) "
@@ -74,7 +74,21 @@ public class ArticleJdbcDao implements ArticleDao {
 
     @Override
     public Article getById(int id) {
-        return null;
+        List<Article> articles = jdbcClient
+            .sql(SQL_SELECT_BY_ID)
+            .param("id", id)
+            .query(this::mapRow)
+            .list();
+
+        if (articles.isEmpty()) {
+            throw new NotFoundException("No horse with ID %d found".formatted(id));
+        }
+        if (articles.size() > 1) {
+            // This should never happen!!
+            throw new IllegalStateException("Too many horses with ID %d found".formatted(id));
+        }
+
+        return articles.getFirst();
     }
 
     @Override
@@ -110,18 +124,70 @@ public class ArticleJdbcDao implements ArticleDao {
 
 
     @Override
-    public List<Article> search(ArticleDetailDto searchParams) {
+    public List<Article> search(ArticleSearchDto searchParams) {
         return List.of();
     }
 
+
+
     @Override
     public Article create(ArticleCreateDto articleToCreate) {
-        return null;
+
+        KeyHolder keyHolder = new GeneratedKeyHolder();
+
+        jdbcClient
+            .sql(SQL_CREATE)
+            .param("title", articleToCreate.title())
+            .param("description", articleToCreate.description())
+            .param("price", articleToCreate.price())
+            .param("created_at", articleToCreate.createdAt())
+            .param("status", articleToCreate.status())
+            .param("seller_id", articleToCreate.sellerId())
+            .update(keyHolder);
+
+        Integer generatedId = keyHolder.getKey() != null ? keyHolder.getKey().intValue() : null;
+
+        if (generatedId == null) {
+            throw new IllegalStateException("Failed to retrieve generated ID for Article creation.");
+        }
+
+        return new Article(
+            generatedId,
+            articleToCreate.title(),
+            articleToCreate.description(),
+            articleToCreate.price(),
+            articleToCreate.createdAt(),
+            articleToCreate.status(),
+            articleToCreate.sellerId()
+        );
     }
 
     @Override
     public Article update(ArticleDetailDto articleToUpdate) {
-        return null;
+        int updated = jdbcClient
+            .sql(SQL_UPDATE)
+            .param("id", articleToUpdate.id())
+            .param("title", articleToUpdate.title())
+            .param("description", articleToUpdate.description())
+            .param("price", articleToUpdate.price())
+            .param("created_at", articleToUpdate.createdAt())
+            .param("status", articleToUpdate.status())
+            .param("seller_id", articleToUpdate.seller() != null ? articleToUpdate.seller().id() : null)
+            .update();
+
+        if (updated == 0) {
+            throw new NotFoundException("Could not update horse with ID " + articleToUpdate.id() + ", because it does not exist");
+        }
+
+        return new Article(
+            articleToUpdate.id(),
+            articleToUpdate.title(),
+            articleToUpdate.description(),
+            articleToUpdate.price(),
+            articleToUpdate.createdAt(),
+            articleToUpdate.status(),
+            articleToUpdate.seller() != null ? articleToUpdate.seller().id() : null
+        );
     }
 
     private Article mapRow(ResultSet result, int rownum) throws SQLException {

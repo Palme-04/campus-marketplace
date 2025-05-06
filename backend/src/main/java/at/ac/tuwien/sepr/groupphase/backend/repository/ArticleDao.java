@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.repository;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Article;
 
 import java.util.List;
@@ -13,7 +14,7 @@ public interface ArticleDao {
 
     List<Article> getAllBySellerId(int sellerId);
 
-    List<Article> search(ArticleDetailDto searchParams);
+    List<Article> search(ArticleSearchDto searchParams);
 
     Article create(ArticleCreateDto articleToCreate);
 
