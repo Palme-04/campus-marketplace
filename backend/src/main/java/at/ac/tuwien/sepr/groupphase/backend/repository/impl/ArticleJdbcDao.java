@@ -71,7 +71,7 @@ public class ArticleJdbcDao implements ArticleDao {
         String sql = """
         INSERT INTO article (title, description, price, created_at, status, seller_id)
         VALUES (?, ?, ?, ?, ?, ?)
-    """;
+            """;
 
         KeyHolder keyHolder = new GeneratedKeyHolder();
 
@@ -96,7 +96,7 @@ public class ArticleJdbcDao implements ArticleDao {
             UPDATE article
             SET title = ?, description = ?, price = ?, created_at = ?, status = ?, seller_id = ?
             WHERE id = ?
-        """;
+            """;
 
         int affected = jdbcTemplate.update(sql,
             dto.title(),

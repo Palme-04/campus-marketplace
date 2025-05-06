@@ -1,10 +1,10 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
 public record ArticleCreateDto(
-  String title,
-  String description,
-  Double price,
-  byte[][] imageFiles
+    String title,
+    String description,
+    Double price,
+    byte[][] imageFiles
 ) {}
 
 
