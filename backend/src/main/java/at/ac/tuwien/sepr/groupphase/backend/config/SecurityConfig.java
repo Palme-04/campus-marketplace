@@ -37,9 +37,12 @@ public class SecurityConfig {
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .headers(h -> h.frameOptions(HeadersConfigurer.FrameOptionsConfig::disable))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers(HttpMethod.POST, "/api/articles").permitAll()  // No authentication for /api/articles POST requests
-                .requestMatchers("/health").permitAll()  // Allow access to /health without authentication
-                .anyRequest().authenticated()  // Require authentication for all other requests
+                .requestMatchers(HttpMethod.POST, "/api/v1/authentication/login").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/v1/authentication/register").permitAll()  // Allow registration without auth
+                .requestMatchers("/api/v1/messages").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/articles").authenticated()
+                .requestMatchers("/health").permitAll()
+                .anyRequest().authenticated()
             )
             .addFilterBefore(jwtAuthorizationFilter, UsernamePasswordAuthenticationFilter.class)
             .build();
