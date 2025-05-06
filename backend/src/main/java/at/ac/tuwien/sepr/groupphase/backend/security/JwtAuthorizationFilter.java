@@ -5,13 +5,13 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
-import java.io.IOException;
-import java.lang.invoke.MethodHandles;
-import java.util.List;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.lang.invoke.MethodHandles;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
@@ -37,8 +37,15 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
         throws IOException, ServletException {
+        String token = request.getHeader("Authorization");
+
+        if (token == null || token.isBlank()) {
+            chain.doFilter(request, response);
+            return;
+        }
+
         try {
-            UsernamePasswordAuthenticationToken authToken = getAuthToken(request);
+            UsernamePasswordAuthenticationToken authToken = getAuthToken(token);
             if (authToken != null) {
                 SecurityContextHolder.getContext().setAuthentication(authToken);
             }
@@ -48,39 +55,36 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
             response.getWriter().write("Invalid authorization header or token");
             return;
         }
+
         chain.doFilter(request, response);
     }
 
-    private UsernamePasswordAuthenticationToken getAuthToken(HttpServletRequest request)
+
+    private UsernamePasswordAuthenticationToken getAuthToken(String token)
         throws JwtException, IllegalArgumentException {
-        String token = request.getHeader(securityProperties.getAuthHeader());
-        if (token == null || token.isEmpty()) {
-            return null;
-        }
 
         if (!token.startsWith(securityProperties.getAuthTokenPrefix())) {
-            throw new IllegalArgumentException("Authorization header is malformed or missing");
+            throw new IllegalArgumentException("Authorization header is malformed or missing 'Bearer'");
         }
 
         byte[] signingKey = securityProperties.getJwtSecret().getBytes();
 
-        if (!token.startsWith("Bearer ")) {
-            throw new IllegalArgumentException("Token must start with 'Bearer'");
-        }
-        Claims claims = Jwts.parser().verifyWith(Keys.hmacShaKeyFor(signingKey)).build()
+        Claims claims = Jwts.parser()
+            .verifyWith(Keys.hmacShaKeyFor(signingKey))
+            .build()
             .parseSignedClaims(token.replace(securityProperties.getAuthTokenPrefix(), ""))
             .getPayload();
 
         String username = claims.getSubject();
-
-        List<SimpleGrantedAuthority> authorities = ((List<?>) claims
-            .get("rol")).stream()
-            .map(authority -> new SimpleGrantedAuthority((String) authority))
-            .toList();
-
-        if (username == null || username.isEmpty()) {
+        if (username == null || username.isBlank()) {
             throw new IllegalArgumentException("Token contains no user");
         }
+
+        @SuppressWarnings("unchecked")
+        List<SimpleGrantedAuthority> authorities = ((List<?>) claims.get("rol"))
+            .stream()
+            .map(role -> new SimpleGrantedAuthority((String) role))
+            .toList();
 
         MDC.put("u", username);
 
