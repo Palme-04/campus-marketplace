@@ -9,6 +9,7 @@ public record ArticleCreateDto(
     LocalDateTime createdAt,
     ArticleStatus status,
     byte[][] imageFiles,
+    ArticleCategories category,
     int sellerId
 ) {
 }

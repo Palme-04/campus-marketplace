@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleCategories;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleSearchDto;
@@ -49,8 +50,8 @@ public class ArticleJdbcDao implements ArticleDao {
 
     private static final String SQL_CREATE =
         "INSERT INTO " + TABLE_NAME
-            + "(title, description, price, created_at, status, seller_id)"
-            + " VALUES(:name, :description, :price, :created_at, :status, :seller_id)";
+            + "(title, description, price, created_at, status, category, seller_id)"
+            + " VALUES(:name, :description, :price, :created_at, :status, :category, :seller_id)";
 
     private static final String SQL_UPDATE =
         "UPDATE " + TABLE_NAME
@@ -60,7 +61,8 @@ public class ArticleJdbcDao implements ArticleDao {
                   price = :price,
                   created_at = :created_at,
                   status = :status,
-                  seller = :seller_id
+                  seller = :seller_id,
+                  category = :category,
               WHERE id = :id
           """;
 
@@ -142,6 +144,7 @@ public class ArticleJdbcDao implements ArticleDao {
             .param("price", articleToCreate.price())
             .param("created_at", articleToCreate.createdAt())
             .param("status", articleToCreate.status())
+            .param("category", articleToCreate.category())
             .param("seller_id", articleToCreate.sellerId())
             .update(keyHolder);
 
@@ -158,6 +161,7 @@ public class ArticleJdbcDao implements ArticleDao {
             articleToCreate.price(),
             articleToCreate.createdAt(),
             articleToCreate.status(),
+            articleToCreate.category(),
             articleToCreate.sellerId()
         );
     }
@@ -172,6 +176,7 @@ public class ArticleJdbcDao implements ArticleDao {
             .param("price", articleToUpdate.price())
             .param("created_at", articleToUpdate.createdAt())
             .param("status", articleToUpdate.status())
+            .param("category", articleToUpdate.category())
             .param("seller_id", articleToUpdate.seller() != null ? articleToUpdate.seller().id() : null)
             .update();
 
@@ -186,6 +191,7 @@ public class ArticleJdbcDao implements ArticleDao {
             articleToUpdate.price(),
             articleToUpdate.createdAt(),
             articleToUpdate.status(),
+            articleToUpdate.category(),
             articleToUpdate.seller() != null ? articleToUpdate.seller().id() : null
         );
     }
@@ -198,6 +204,7 @@ public class ArticleJdbcDao implements ArticleDao {
             result.getDouble("price"),
             result.getTimestamp("created_at").toLocalDateTime(),
             ArticleStatus.valueOf(result.getString("status")),
+            ArticleCategories.valueOf(result.getString("category")),
             result.getInt("seller_id"));
     }
 }

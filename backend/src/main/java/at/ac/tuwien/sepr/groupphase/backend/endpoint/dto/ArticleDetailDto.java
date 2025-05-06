@@ -10,5 +10,6 @@ public record ArticleDetailDto(
     LocalDateTime createdAt,
     ArticleStatus status,
     byte[][] imageFiles,
+    ArticleCategories category,
     ApplicationUserDetailDto seller
 ) {}
