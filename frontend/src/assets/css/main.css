@@ -253,3 +253,11 @@ a:hover {
 .nav-header .nav-link + .nav-link {
   margin-left: 2rem;
 }
+
+.custom-toast {
+  background-color: #004B8D !important;
+  color: white !important;
+  font-weight: bold;
+  box-shadow: 0 0 10px rgba(0, 75, 141, 0.6);
+  border-radius: 8px;
+}

@@ -3,6 +3,7 @@ import {UntypedFormBuilder, UntypedFormGroup, Validators} from '@angular/forms';
 import {Router} from '@angular/router';
 import {AuthService} from '../../services/auth.service';
 import {AuthRequest} from '../../dtos/auth-request';
+import {ToastrService} from "ngx-toastr";
 
 
 @Component({
@@ -14,13 +15,11 @@ import {AuthRequest} from '../../dtos/auth-request';
 export class LoginComponent implements OnInit {
 
   loginForm: UntypedFormGroup;
-  // After first submission attempt, form validation will start
   submitted = false;
-  // Error flag
   error = false;
   errorMessage = '';
 
-  constructor(private formBuilder: UntypedFormBuilder, private authService: AuthService, private router: Router) {
+  constructor(private formBuilder: UntypedFormBuilder, private authService: AuthService, private router: Router, private toastr: ToastrService) {
     this.loginForm = this.formBuilder.group({
       username: ['', [Validators.required]],
       password: ['', [Validators.required, Validators.minLength(8)]]
@@ -50,17 +49,13 @@ export class LoginComponent implements OnInit {
     this.authService.loginUser(authRequest).subscribe({
       next: () => {
         console.log('Successfully logged in user: ' + authRequest.email);
-        this.router.navigate(['/message']);
+        this.toastr.success('You have been successfully logged in!', 'Welcome 🎉');
+        this.router.navigate(['/']);
       },
       error: error => {
         console.log('Could not log in due to:');
         console.log(error);
-        this.error = true;
-        if (typeof error.error === 'object') {
-          this.errorMessage = error.error.error;
-        } else {
-          this.errorMessage = error.error;
-        }
+        this.toastr.error('Invalid username or password.', 'Login failed');
       }
     });
   }
