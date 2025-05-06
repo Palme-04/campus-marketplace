@@ -1,7 +1,18 @@
-<app-header></app-header>
+<div id="page-container" class="position-relative">
+  <span class="square square-1"></span>
+  <span class="square square-2"></span>
 
-<div class="container">
-  <router-outlet></router-outlet>
+  <div class="container content-wrapper">
+
+    <app-header></app-header>
+
+    <router-outlet></router-outlet>
+
+    <div class="position-relative overflow-hidden mt-5">
+      <span class="square square-flipped square-1"></span>
+      <span class="square square-flipped square-2"></span>
+      <app-footer></app-footer>
+    </div>
+
+  </div>
 </div>
-
-<app-footer></app-footer>
