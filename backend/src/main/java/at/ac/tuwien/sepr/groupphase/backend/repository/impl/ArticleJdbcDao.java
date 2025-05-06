@@ -34,24 +34,27 @@ public class ArticleJdbcDao implements ArticleDao {
             + " WHERE id = :id";
 
     private static final String SQL_SELECT_BY_SELLER_ID =
-        "DELETE FROM " + TABLE_NAME
+        "SELECT * FROM " + TABLE_NAME
             + " WHERE seller_id = :seller_id";
 
     private static final String SQL_SELECT_SEARCH =
-        "SELECT * FROM " + TABLE_NAME
-            + "WHERE ( "
-            + ":searchTerm IS NULL"
-            + "OR title           LIKE CONCAT('%', :searchTerm, '%') "
-            + "OR description     LIKE CONCAT('%', :searchTerm, '%')) "
-            + "AND   (:minPrice    IS NULL OR price       >= :minPrice) "
-            + "AND   (:maxPrice    IS NULL OR price       <= :maxPrice) "
-            + "AND   (:category    IS NULL OR category   =  :category) "
-            + "ORDER BY created_at DESC";
+        "SELECT * FROM " + TABLE_NAME + " "
+            + """
+            WHERE (
+            :searchTerm IS NULL
+            OR title LIKE :searchTerm
+            OR description LIKE :searchTerm
+            )
+            AND (:minPrice IS NULL OR price >= :minPrice)
+            AND (:maxPrice IS NULL OR price <= :maxPrice)
+            AND (:category IS NULL OR category = :category)
+            ORDER BY created_at DESC
+            """;
 
     private static final String SQL_CREATE =
         "INSERT INTO " + TABLE_NAME
             + "(title, description, price, created_at, status, category, seller_id)"
-            + " VALUES(:name, :description, :price, :created_at, :status, :category, :seller_id)";
+            + " VALUES(:title, :description, :price, :created_at, :status, :category, :seller_id)";
 
     private static final String SQL_UPDATE =
         "UPDATE " + TABLE_NAME
@@ -61,8 +64,8 @@ public class ArticleJdbcDao implements ArticleDao {
                   price = :price,
                   created_at = :created_at,
                   status = :status,
-                  seller = :seller_id,
-                  category = :category,
+                  seller_id = :seller_id,
+                  category = :category
               WHERE id = :id
           """;
 
@@ -85,11 +88,11 @@ public class ArticleJdbcDao implements ArticleDao {
             .list();
 
         if (articles.isEmpty()) {
-            throw new NotFoundException("No horse with ID %d found".formatted(id));
+            throw new NotFoundException("No article with ID %d found".formatted(id));
         }
         if (articles.size() > 1) {
             // This should never happen!!
-            throw new IllegalStateException("Too many horses with ID %d found".formatted(id));
+            throw new IllegalStateException("Too many articles with ID %d found".formatted(id));
         }
 
         return articles.getFirst();
@@ -105,7 +108,7 @@ public class ArticleJdbcDao implements ArticleDao {
             .update();
 
         if (rowsAffected < 1) {
-            throw new NotFoundException("No Article with ID %d found".formatted(id));
+            throw new NotFoundException("No article with ID %d found".formatted(id));
         }
         return deletedArticle;
     }
@@ -131,7 +134,7 @@ public class ArticleJdbcDao implements ArticleDao {
     public List<Article> search(ArticleSearchDto searchParams) {
 
         Map<String, Object> params = new HashMap<>();
-        params.put("searchTerm", searchParams.searchTerm());
+        params.put("searchTerm", "%" + searchParams.searchTerm() + "%");
         params.put("minPrice", searchParams.minPrice());
         params.put("maxPrice", searchParams.maxPrice());
         params.put("category", searchParams.category());
@@ -144,11 +147,13 @@ public class ArticleJdbcDao implements ArticleDao {
             params.put("limit", limit);
         }
 
-        return jdbcClient
+        List<Article> articles = jdbcClient
             .sql(query)
             .params(params)
             .query(this::mapRow)
             .list();
+
+        return articles;
     }
 
 
@@ -164,8 +169,8 @@ public class ArticleJdbcDao implements ArticleDao {
             .param("description", articleToCreate.description())
             .param("price", articleToCreate.price())
             .param("created_at", articleToCreate.createdAt())
-            .param("status", articleToCreate.status())
-            .param("category", articleToCreate.category())
+            .param("status", articleToCreate.status().toString())
+            .param("category", articleToCreate.category().toString())
             .param("seller_id", articleToCreate.sellerId())
             .update(keyHolder);
 
@@ -196,13 +201,13 @@ public class ArticleJdbcDao implements ArticleDao {
             .param("description", articleToUpdate.description())
             .param("price", articleToUpdate.price())
             .param("created_at", articleToUpdate.createdAt())
-            .param("status", articleToUpdate.status())
-            .param("category", articleToUpdate.category())
+            .param("status", articleToUpdate.status().toString())
+            .param("category", articleToUpdate.category().toString())
             .param("seller_id", articleToUpdate.seller() != null ? articleToUpdate.seller().id() : null)
             .update();
 
         if (updated == 0) {
-            throw new NotFoundException("Could not update horse with ID " + articleToUpdate.id() + ", because it does not exist");
+            throw new NotFoundException("Could not update article with ID " + articleToUpdate.id() + ", because it does not exist");
         }
 
         return new Article(
