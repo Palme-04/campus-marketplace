@@ -4,8 +4,8 @@ import java.time.LocalDateTime;
 
 public record ArticleSearchDto(
     String searchTerm,
-    int minPrice,
-    int maxPrice,
+    double minPrice,
+    double maxPrice,
     ArticleCategories category,
     Integer limit
 ) {
