@@ -8,6 +8,7 @@ import {AuthService} from '../../services/auth.service';
     standalone: false
 })
 export class HeaderComponent implements OnInit {
+  router: any;
 
   constructor(public authService: AuthService) { }
 
