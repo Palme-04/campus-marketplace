@@ -6,6 +6,7 @@ public record ArticleSearchDto(
     String searchTerm,
     int minPrice,
     int maxPrice,
-    ArticleCategories category
+    ArticleCategories category,
+    Integer limit
 ) {
 }

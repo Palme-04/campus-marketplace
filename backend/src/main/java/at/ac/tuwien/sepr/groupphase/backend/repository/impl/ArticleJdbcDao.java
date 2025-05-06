@@ -16,7 +16,9 @@ import org.springframework.stereotype.Repository;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Repository
 public class ArticleJdbcDao implements ArticleDao {
@@ -38,14 +40,12 @@ public class ArticleJdbcDao implements ArticleDao {
     private static final String SQL_SELECT_SEARCH =
         "SELECT * FROM " + TABLE_NAME
             + "WHERE ( "
-            + "title           LIKE CONCAT('%', :searchTerm, '%') "
+            + ":searchTerm IS NULL"
+            + "OR title           LIKE CONCAT('%', :searchTerm, '%') "
             + "OR description     LIKE CONCAT('%', :searchTerm, '%')) "
             + "AND   (:minPrice    IS NULL OR price       >= :minPrice) "
             + "AND   (:maxPrice    IS NULL OR price       <= :maxPrice) "
-            + "AND   (:startDate   IS NULL OR created_at >= :startDate) "
-            + "AND   (:endDate     IS NULL OR created_at <= :endDate) "
-            + "AND   (:status      IS NULL OR status      =  :status) "
-            + "AND   (:sellerId    IS NULL OR seller_id   =  :sellerId) "
+            + "AND   (:category    IS NULL OR category   =  :category) "
             + "ORDER BY created_at DESC";
 
     private static final String SQL_CREATE =
@@ -65,6 +65,8 @@ public class ArticleJdbcDao implements ArticleDao {
                   category = :category,
               WHERE id = :id
           """;
+
+    private static final String SQL_SELECT_SEARCH_LIMIT_CLAUSE = " LIMIT :limit";
 
     private final JdbcClient jdbcClient;
 
@@ -127,7 +129,25 @@ public class ArticleJdbcDao implements ArticleDao {
 
     @Override
     public List<Article> search(ArticleSearchDto searchParams) {
-        return List.of();
+        String query = SQL_SELECT_SEARCH;
+
+        Map<String, Object> params = new HashMap<>();
+        params.put("searchTerm", searchParams.searchTerm());
+        params.put("minPrice", searchParams.minPrice());
+        params.put("maxPrice", searchParams.maxPrice());
+        params.put("category", searchParams.category());
+
+        Integer limit = searchParams.limit();
+        if (limit != null) {
+            query += SQL_SELECT_SEARCH_LIMIT_CLAUSE;
+            params.put("limit", limit);
+        }
+
+        return jdbcClient
+            .sql(query)
+            .params(params)
+            .query(this::mapRow)
+            .list();
     }
 
 
