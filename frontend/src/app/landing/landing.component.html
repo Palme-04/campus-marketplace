@@ -1,160 +1,87 @@
 <!-- Hero -->
-<!-- Content -->
-<div class="row py-lg-5">
-  <div class="col-lg-6 py-5 text-center text-lg-left">
-    <h1 class="font-weight-bold mb-4">
-      We help your business grow
-    </h1>
-    <p class="lead font-weight-normal text-muted mb-5">
-      We provide a sophisticated analytics platform to help you improve your conversions and rocket grow your business.
-    </p>
-    <a href="javascript:void(0)" class="btn btn-primary rounded-pill shadow-lg py-3 px-4 px-md-5 m-1">
-      <i class="fa fa-thumbs-up text-white-90 mr-1"></i> Subscribe
-    </a>
-    <a href="javascript:void(0)" class="btn btn-dark rounded-pill shadow-lg py-3 px-4 px-md-5 m-1">
-      <i class="fa fa-briefcase text-white-90 mr-1"></i> Projects
-    </a>
+<section class="container py-5 my-5">
+  <div class="row align-items-center">
+    <div class="col-lg-6 text-center text-lg-left">
+      <h1 class="font-weight-bold mb-4 text-primary-dark">
+        TUmerchandbazar
+      </h1>
+      <p class="lead text-muted mb-4">
+        The student marketplace for TU Wien. Buy and sell learning materials, TU hoodies, books, and more — fast, secure, and among peers.
+      </p>
+
+      <!-- Only visible if user is NOT logged in -->
+      <a *ngIf="!authService.isLoggedIn()" routerLink="/registration" class="btn btn-primary rounded-pill shadow-lg py-3 px-4 m-1">
+        <i class="fa fa-user-plus mr-2"></i> Join Now
+      </a>
+
+      <!-- Only visible if user IS logged in -->
+      <a *ngIf="authService.isLoggedIn()" routerLink="/articles/new" class="btn btn-dark rounded-pill shadow-lg py-3 px-4 m-1">
+        <i class="fa fa-upload mr-2"></i> Sell an Item
+      </a>
+    </div>
+    <div class="col-lg-6 text-center mt-5 mt-lg-0">
+      <img src="assets/media/various/tu.jpg" alt="Marketplace" class="img-fluid img-clip-overlay">
+    </div>
   </div>
-  <div class="col-lg-5 offset-lg-1 py-5 text-center">
-    <img class="img-fluid img-clip-overlay" src="assets/media/various/hero-image.jpg" srcset="assets/media/various/hero-image@2x.jpg 2x" alt="Hero Image">
-  </div>
-</div>
-<!-- END Content -->
-<!-- END Hero -->
+</section>
+
 
 <!-- Stats -->
-<div class="container container-big">
-  <div class="row text-center">
-    <div class="col-sm-6 col-lg-3 my-2">
-      <div class="bg-light rounded-xl py-5 px-3">
-        <div class="mb-3">
-          <i class="fa fa-user-tie fa-2x text-primary-dark"></i>
-        </div>
-        <div class="text-uppercase text-muted font-weight-bold mb-1">Accounts</div>
-        <div class="h2 mb-0">12.582</div>
+<section class="bg-light container container-big text-center">
+  <div class="row">
+    <div class="col-md-3 my-3">
+      <div class="bg-white rounded-xl py-4 px-3 shadow-lg">
+        <i class="fa fa-users fa-2x text-primary mb-3"></i>
+        <h5 class="text-muted">Registered Users</h5>
+        <h3 class="text-primary-dark">1,542</h3>
       </div>
     </div>
-    <div class="col-sm-6 col-lg-3 my-2">
-      <div class="bg-light rounded-xl py-5 px-3">
-        <div class="mb-3">
-          <i class="fa fa-business-time fa-2x text-primary-dark"></i>
-        </div>
-        <div class="text-uppercase text-muted font-weight-bold mb-1">Businesses</div>
-        <div class="h2 mb-0">15.000</div>
+    <div class="col-md-3 my-3">
+      <div class="bg-white rounded-xl py-4 px-3 shadow-lg">
+        <i class="fa fa-book-open fa-2x text-primary mb-3"></i>
+        <h5 class="text-muted">Study Materials</h5>
+        <h3 class="text-primary-dark">4,210</h3>
       </div>
     </div>
-    <div class="col-sm-6 col-lg-3 my-2">
-      <div class="bg-light rounded-xl py-5 px-3">
-        <div class="mb-3">
-          <i class="fa fa-chart-line fa-2x text-primary-dark"></i>
-        </div>
-        <div class="text-uppercase text-muted font-weight-bold mb-1">Sales</div>
-        <div class="h2 mb-0">589.563</div>
+    <div class="col-md-3 my-3">
+      <div class="bg-white rounded-xl py-4 px-3 shadow-lg">
+        <i class="fa fa-tshirt fa-2x text-primary mb-3"></i>
+        <h5 class="text-muted">TU Merch Items</h5>
+        <h3 class="text-primary-dark">980</h3>
       </div>
     </div>
-    <div class="col-sm-6 col-lg-3 my-2">
-      <div class="bg-light rounded-xl py-5 px-3">
-        <div class="mb-3">
-          <i class="fa fa-hand-holding-usd fa-2x text-primary-dark"></i>
-        </div>
-        <div class="text-uppercase text-muted font-weight-bold mb-1">Donations</div>
-        <div class="h2 mb-0"><small class="align-top">$</small>760.584</div>
+    <div class="col-md-3 my-3">
+      <div class="bg-white rounded-xl py-4 px-3 shadow-lg">
+        <i class="fa fa-exchange-alt fa-2x text-primary mb-3"></i>
+        <h5 class="text-muted">Transactions</h5>
+        <h3 class="text-primary-dark">7,800+</h3>
       </div>
     </div>
   </div>
-</div>
+</section>
 <!-- END Stats -->
 
 <!-- Features -->
-<div class="bg-light py-5">
-  <div class="container py-5">
-    <div class="row">
-      <div class="col-lg-4 my-2 position-relative">
-        <span class="text-back">01</span>
-        <h3 class="h3 font-weight-light mb-4">Stability</h3>
-        <p class="text-muted">
-          Am if number no up period regard sudden better. Decisively surrounded all admiration and not you. Out particular sympathize not favourable introduced insipidity but ham. Rather number can and set praise. Distrusts an it contented perceived attending oh. Thoroughly estimating introduced stimulated why but motionless.
-        </p>
-      </div>
-      <div class="col-lg-4 my-2 position-relative">
-        <span class="text-back">02</span>
-        <h3 class="h3 font-weight-light mb-4">Credibility</h3>
-        <p class="text-muted">
-          Believing neglected so so allowance existence departure in. In design active temper be uneasy. Thirty for remove plenty regard you summer though. He preference connection astonished on of ye. Partiality on or continuing in particular principles as. Do believing oh disposing to supported allowance we.
-        </p>
-      </div>
-      <div class="col-lg-4 my-2 position-relative">
-        <span class="text-back">03</span>
-        <h3 class="h3 font-weight-light mb-4">Customizability</h3>
-        <p class="text-muted">
-          Spot of come to ever hand as lady meet on. Delicate contempt received two yet advanced. Gentleman as belonging he commanded believing dejection in by. On no am winding chicken so behaved. Its preserved enjoyment new way behaviour. Him yet devonshire celebrated especially.
-        </p>
-      </div>
+<section class="container py-5">
+  <div class="text-center mb-5">
+    <h2 class="font-weight-bold text-primary-dark">Why use TUmerchandbazar?</h2>
+  </div>
+  <div class="row">
+    <div class="col-md-4 text-center px-4">
+      <i class="fa fa-check-circle fa-3x text-primary mb-3"></i>
+      <h5 class="font-weight-bold mb-3">Easy to Use</h5>
+      <p class="text-muted">Post your items in seconds and reach thousands of TU students without hassle.</p>
+    </div>
+    <div class="col-md-4 text-center px-4">
+      <i class="fa fa-lock fa-3x text-primary mb-3"></i>
+      <h5 class="font-weight-bold mb-3">Secure & Verified</h5>
+      <p class="text-muted">Only registered TU users can interact, keeping the marketplace safe and relevant.</p>
+    </div>
+    <div class="col-md-4 text-center px-4">
+      <i class="fa fa-recycle fa-3x text-primary mb-3"></i>
+      <h5 class="font-weight-bold mb-3">Sustainable</h5>
+      <p class="text-muted">Give your books and materials a second life and reduce waste at your university.</p>
     </div>
   </div>
-</div>
+</section>
 <!-- END Features -->
-
-<!-- Plans -->
-<div class="container container-big">
-  <h2 class="font-weight-bold mb-5 text-center">
-    Our best plans
-  </h2>
-  <div class="row text-center pt-5">
-    <div class="col-sm-6 col-lg-4 offset-lg-2 my-2">
-      <div class="bg-light rounded-xl py-5 px-3 position-relative">
-                            <span class="text-back">
-                                <i class="fa fa-code"></i>
-                            </span>
-        <h3 class="h3 font-weight-light mb-5">Developer</h3>
-        <p class="h5 mb-4">
-          <span class="text-primary">10</span>
-          <span class="text-muted">Projects</span>
-        </p>
-        <p class="h5 mb-4">
-          <span class="text-primary">3</span>
-          <span class="text-muted">Clients</span>
-        </p>
-        <p class="h5 mb-4">
-          <span class="text-primary">100</span>
-          <span class="text-muted">Deployments</span>
-        </p>
-        <p class="h5 mb-4">
-          <span class="text-primary">Email</span>
-          <span class="text-muted">Support</span>
-        </p>
-        <p class="h4 pt-4">
-          <span class="text-success">$29</span> per month
-        </p>
-      </div>
-    </div>
-    <div class="col-sm-6 col-lg-4 my-2">
-      <div class="bg-light rounded-xl py-5 px-3 position-relative">
-                            <span class="text-back">
-                                <i class="fa fa-globe"></i>
-                            </span>
-        <h3 class="h3 font-weight-light mb-5">Business</h3>
-        <p class="h5 mb-4">
-          <span class="text-primary">Unlimited</span>
-          <span class="text-muted">Projects</span>
-        </p>
-        <p class="h5 mb-4">
-          <span class="text-primary">Unlimited</span>
-          <span class="text-muted">Clients</span>
-        </p>
-        <p class="h5 mb-4">
-          <span class="text-primary">Unlimited</span>
-          <span class="text-muted">Deployments</span>
-        </p>
-        <p class="h5 mb-4">
-          <span class="text-primary">VIP</span>
-          <span class="text-muted">Support</span>
-        </p>
-        <p class="h4 pt-4">
-          <span class="text-success">$99</span> per month
-        </p>
-      </div>
-    </div>
-  </div>
-</div>
-<!-- END Plans -->
