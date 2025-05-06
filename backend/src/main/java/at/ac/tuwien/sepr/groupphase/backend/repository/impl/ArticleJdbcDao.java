@@ -1,0 +1,137 @@
+package at.ac.tuwien.sepr.groupphase.backend.repository.impl;
+
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleStatus;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Article;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
+import at.ac.tuwien.sepr.groupphase.backend.repository.ArticleDao;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Repository;
+
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+
+@Repository
+public class ArticleJdbcDao implements ArticleDao {
+
+    private static final String TABLE_NAME = "article";
+
+    private static final String SQL_SELECT_BY_ID =
+        "SELECT * FROM " + TABLE_NAME
+            + " WHERE ID = :id";
+
+    private static final String SQL_DELETE_BY_ID =
+        "DELETE FROM " + TABLE_NAME
+            + " WHERE id = :id";
+
+    private static final String SQL_SELECT_BY_SELLER_ID =
+        "DELETE FROM " + TABLE_NAME
+            + " WHERE seller_id = :seller_id";
+
+    //TODO: genauer überlegen wie die Suche funktionieren soll
+    private static final String SQL_SELECT_SEARCH =
+        "SELECT * FROM " + TABLE_NAME
+            + "WHERE ("
+            + "    :searchTerm     IS NULL"
+            + "  OR title           LIKE CONCAT('%', :searchTerm, '%')"
+            + "  OR description     LIKE CONCAT('%', :searchTerm, '%')) "
+            + "AND   (:minPrice    IS NULL OR price       >= :minPrice) "
+            + "AND   (:maxPrice    IS NULL OR price       <= :maxPrice) "
+            + "AND   (:startDate   IS NULL OR created_at >= :startDate) "
+            + "AND   (:endDate     IS NULL OR created_at <= :endDate) "
+            + "AND   (:status      IS NULL OR status      =  :status) "
+            + "AND   (:sellerId    IS NULL OR seller_id   =  :sellerId) "
+            + "ORDER BY created_at DESC";
+
+    private static final String SQL_CREATE =
+        "INSERT INTO " + TABLE_NAME
+            + "(title, description, price, created_at, status, seller_id)"
+            + " VALUES(:name, :description, :price, :created_at, :status, :seller_id)";
+
+    private static final String SQL_UPDATE =
+        "UPDATE " + TABLE_NAME
+            + """
+              SET title = :title,
+                  description = :description,
+                  price = :price,
+                  created_at = :created_at,
+                  status = :status,
+                  seller = :seller_id
+              WHERE id = :id
+          """;
+
+    private final JdbcClient jdbcClient;
+
+    @Autowired
+    public ArticleJdbcDao(JdbcClient jdbcClient) {
+        this.jdbcClient = jdbcClient;
+    }
+
+
+    @Override
+    public Article getById(int id) {
+        return null;
+    }
+
+    @Override
+    public Article deleteById(int id) {
+        Article deletedArticle = getById(id);
+
+        int rowsAffected = jdbcClient
+            .sql(SQL_DELETE_BY_ID)
+            .param("id", id)
+            .update();
+
+        if (rowsAffected < 1) {
+            throw new NotFoundException("No Article with ID %d found".formatted(id));
+        }
+        return deletedArticle;
+    }
+
+    @Override
+    public List<Article> getAllBySellerId(int sellerId) {
+        List<Article> articles = jdbcClient
+            .sql(SQL_SELECT_BY_SELLER_ID)
+            .param("seller_id", sellerId)
+            .query(this::mapRow)
+            .list();
+
+        if (articles.isEmpty()) {
+            throw new NotFoundException("No article with ID %d found".formatted(sellerId));
+        }
+
+        return articles;
+    }
+
+
+
+    @Override
+    public List<Article> search(ArticleDetailDto searchParams) {
+        return List.of();
+    }
+
+    @Override
+    public Article create(ArticleCreateDto articleToCreate) {
+        return null;
+    }
+
+    @Override
+    public Article update(ArticleDetailDto articleToUpdate) {
+        return null;
+    }
+
+    private Article mapRow(ResultSet result, int rownum) throws SQLException {
+        return new Article(
+            result.getInt("id"),
+            result.getString("title"),
+            result.getString("description"),
+            result.getDouble("price"),
+            result.getTimestamp("created_at").toLocalDateTime(),
+            ArticleStatus.valueOf(result.getString("status")),
+            result.getInt("seller_id"));
+    }
+}

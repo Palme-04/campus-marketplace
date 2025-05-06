@@ -1,14 +1,17 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
-import java.math.BigDecimal;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleStatus;
+
 import java.time.LocalDateTime;
 
-public class Article {
-    private int id;
-    private String title;
-    private String description;
-    private BigDecimal price;
-    private int ownerId; // User ID
-    private LocalDateTime createdAt;
+public record Article(
+    int id,
+    String title,
+    String description,
+    double price,
+    LocalDateTime createdAt,
+    ArticleStatus status,
+    int sellerId
+) {
 }
 
