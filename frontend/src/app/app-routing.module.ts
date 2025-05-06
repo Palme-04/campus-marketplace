@@ -13,7 +13,7 @@ const routes: Routes = [
   {path: 'login', component: LoginComponent},
   {path: 'registration', component: RegistrationComponent},
   {path: 'message', canActivate: mapToCanActivate([AuthGuard]), component: MessageComponent},
-  { path: 'articles/new', component: ArticleCreateComponent },
+  { path: 'articles/new', canActivate: [AuthGuard], component: ArticleCreateComponent },
 ];
 
 @NgModule({
