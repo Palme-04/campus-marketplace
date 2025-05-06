@@ -77,7 +77,7 @@ public class AccountJdbcDaoImpl implements AccountJdbcDao {
             INSERT INTO app_user (username, email, password, role, status)
             VALUES (?, ?, ?, ?, ?)
             """;
-        jdbcTemplate.update(sql, user.username(), user.email(), user.password(), user.role(), user.role());
+        jdbcTemplate.update(sql, user.username(), user.email(), user.password(), user.role(), user.status());
 
         // Return generated ID
         return jdbcTemplate.queryForObject("SELECT id FROM app_user WHERE email = ?", Integer.class, user.email());
