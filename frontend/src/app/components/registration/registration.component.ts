@@ -57,24 +57,19 @@ export class RegistrationComponent {
   /**
    * Send registration data to the registrationService. If the registration was successfully, the user will be registered in the system
    *
-   * @param RegistrationRequest authentication data from the user login form
+   * @param regRequest
    */
   registrateUser(regRequest: RegistrationRequest) {
     console.log('Try to registrate user: ' + regRequest.username + ' with email: ' + regRequest.email);
     this.authService.registrateUser(regRequest).subscribe({
       next: (user: UserDetail) => {
         console.log('Successfully registered user: ' + user);
-        this.router.navigate(['/login']);
+        this.router.navigate(['/']);
       },
       error: error => {
         console.log('Could not register due to:');
         console.log(error);
         this.error = true;
-        if (typeof error.error === 'object') {
-          this.errorMessage = error.error.error;
-        } else {
-          this.errorMessage = error.error;
-        }
       }
     });
   }

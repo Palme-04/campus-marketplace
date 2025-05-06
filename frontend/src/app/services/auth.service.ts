@@ -16,6 +16,7 @@ export class AuthService {
   private authBaseUri: string = this.globals.backendUri + '/authentication';
   private loginUri: string = this.authBaseUri + '/login';
   private registerUri: string = this.authBaseUri + '/register';
+  private router: any;
   constructor(private httpClient: HttpClient, private globals: Globals) {
   }
 
@@ -51,6 +52,7 @@ export class AuthService {
   logoutUser() {
     console.log('Logout');
     localStorage.removeItem('authToken');
+    this.router.navigate(['/']);
   }
 
   getToken() {

@@ -15,11 +15,10 @@ export class AuthInterceptor implements HttpInterceptor {
     const loginUri = authUri + '/login';
     const registerUri = authUri + '/register';
 
-    // Do not intercept login / register  requests
-    if (req.url === authUri || req.url === loginUri || req.url === registerUri) {
+    // Do not intercept login / register requests
+    if (req.url === loginUri || req.url === registerUri) {
       return next.handle(req);
     }
-
 
     const authReq = req.clone({
       headers: req.headers.set('Authorization', 'Bearer ' + this.authService.getToken())
@@ -27,4 +26,5 @@ export class AuthInterceptor implements HttpInterceptor {
 
     return next.handle(authReq);
   }
+
 }
