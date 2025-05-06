@@ -13,7 +13,7 @@ public class ArticleValidator {
         if (request.title() == null || request.title().isBlank()) {
             throw new ValidationException("Title must not be empty");
         }
-        if (request.price() == null || request.price().compareTo(BigDecimal.ZERO) <= 0) {
+        if (request.price() == null || request.price() <= 0) {
             throw new ValidationException("Price must be greater than 0");
         }
     }

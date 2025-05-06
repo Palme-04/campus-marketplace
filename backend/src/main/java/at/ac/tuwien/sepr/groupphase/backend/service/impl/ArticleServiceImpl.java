@@ -1,7 +1,8 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleCreateDto;
-import at.ac.tuwien.sepr.groupphase.backend.repository.ArticleJdbcDao;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleStatus;
+import at.ac.tuwien.sepr.groupphase.backend.repository.ArticleDao;
 import at.ac.tuwien.sepr.groupphase.backend.service.ArticleService;
 import at.ac.tuwien.sepr.groupphase.backend.service.ArticleValidator;
 import org.springframework.stereotype.Service;
@@ -11,17 +12,22 @@ import java.time.LocalDateTime;
 @Service
 public class ArticleServiceImpl implements ArticleService {
 
-    private final ArticleJdbcDao articleJdbcDao;
+    private final ArticleDao articleDao;
     private final ArticleValidator validator;
 
-    public ArticleServiceImpl(ArticleJdbcDao articleJdbcDao, ArticleValidator validator) {
-        this.articleJdbcDao = articleJdbcDao;
+    public ArticleServiceImpl(ArticleDao articleJdbcDao, ArticleValidator validator) {
+        this.articleDao = articleJdbcDao;
         this.validator = validator;
     }
 
     @Override
     public int createArticle(ArticleCreateDto dto, int userId) {
         validator.validate(dto);
-        return articleJdbcDao.create(dto, userId, LocalDateTime.now());
+
+        var now = LocalDateTime.now();
+        var status = ArticleStatus.AVAILABLE;
+
+        return articleDao.create(dto.title(), dto.description(), dto.price(), now, status, userId);
     }
+
 }

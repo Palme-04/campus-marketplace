@@ -6,132 +6,124 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleStatus;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Article;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ArticleDao;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.ArrayList;
+import java.sql.Statement;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 
 @Repository
 public class ArticleJdbcDao implements ArticleDao {
 
-    private static final String TABLE_NAME = "article";
+    private final JdbcTemplate jdbcTemplate;
 
-    private static final String SQL_SELECT_BY_ID =
-        "SELECT * FROM " + TABLE_NAME
-            + " WHERE ID = :id";
-
-    private static final String SQL_DELETE_BY_ID =
-        "DELETE FROM " + TABLE_NAME
-            + " WHERE id = :id";
-
-    private static final String SQL_SELECT_BY_SELLER_ID =
-        "DELETE FROM " + TABLE_NAME
-            + " WHERE seller_id = :seller_id";
-
-    //TODO: genauer überlegen wie die Suche funktionieren soll
-    private static final String SQL_SELECT_SEARCH =
-        "SELECT * FROM " + TABLE_NAME
-            + "WHERE ("
-            + "    :searchTerm     IS NULL"
-            + "  OR title           LIKE CONCAT('%', :searchTerm, '%')"
-            + "  OR description     LIKE CONCAT('%', :searchTerm, '%')) "
-            + "AND   (:minPrice    IS NULL OR price       >= :minPrice) "
-            + "AND   (:maxPrice    IS NULL OR price       <= :maxPrice) "
-            + "AND   (:startDate   IS NULL OR created_at >= :startDate) "
-            + "AND   (:endDate     IS NULL OR created_at <= :endDate) "
-            + "AND   (:status      IS NULL OR status      =  :status) "
-            + "AND   (:sellerId    IS NULL OR seller_id   =  :sellerId) "
-            + "ORDER BY created_at DESC";
-
-    private static final String SQL_CREATE =
-        "INSERT INTO " + TABLE_NAME
-            + "(title, description, price, created_at, status, seller_id)"
-            + " VALUES(:name, :description, :price, :created_at, :status, :seller_id)";
-
-    private static final String SQL_UPDATE =
-        "UPDATE " + TABLE_NAME
-            + """
-              SET title = :title,
-                  description = :description,
-                  price = :price,
-                  created_at = :created_at,
-                  status = :status,
-                  seller = :seller_id
-              WHERE id = :id
-          """;
-
-    private final JdbcClient jdbcClient;
-
-    @Autowired
-    public ArticleJdbcDao(JdbcClient jdbcClient) {
-        this.jdbcClient = jdbcClient;
+    public ArticleJdbcDao(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
     }
-
 
     @Override
     public Article getById(int id) {
-        return null;
+        String sql = "SELECT * FROM article WHERE id = ?";
+        List<Article> results = jdbcTemplate.query(sql, this::mapRow, id);
+
+        if (results.isEmpty()) {
+            throw new NotFoundException("No article found with id: " + id);
+        }
+
+        return results.get(0);
     }
 
     @Override
     public Article deleteById(int id) {
-        Article deletedArticle = getById(id);
+        Article toDelete = getById(id);
 
-        int rowsAffected = jdbcClient
-            .sql(SQL_DELETE_BY_ID)
-            .param("id", id)
-            .update();
+        String sql = "DELETE FROM article WHERE id = ?";
+        int affected = jdbcTemplate.update(sql, id);
 
-        if (rowsAffected < 1) {
-            throw new NotFoundException("No Article with ID %d found".formatted(id));
+        if (affected < 1) {
+            throw new NotFoundException("Failed to delete article with id: " + id);
         }
-        return deletedArticle;
+
+        return toDelete;
     }
 
     @Override
     public List<Article> getAllBySellerId(int sellerId) {
-        List<Article> articles = jdbcClient
-            .sql(SQL_SELECT_BY_SELLER_ID)
-            .param("seller_id", sellerId)
-            .query(this::mapRow)
-            .list();
-
-        if (articles.isEmpty()) {
-            throw new NotFoundException("No article with ID %d found".formatted(sellerId));
-        }
-
-        return articles;
+        String sql = "SELECT * FROM article WHERE seller_id = ?";
+        return jdbcTemplate.query(sql, this::mapRow, sellerId);
     }
-
-
 
     @Override
     public List<Article> search(ArticleDetailDto searchParams) {
+        // Placeholder: empty implementation
         return List.of();
     }
 
     @Override
-    public Article create(ArticleCreateDto articleToCreate) {
-        return null;
+    public int create(String title, String description, Double price, LocalDateTime createdAt, ArticleStatus status, int sellerId) {
+        String sql = """
+        INSERT INTO article (title, description, price, created_at, status, seller_id)
+        VALUES (?, ?, ?, ?, ?, ?)
+    """;
+
+        KeyHolder keyHolder = new GeneratedKeyHolder();
+
+        jdbcTemplate.update(con -> {
+            PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+            ps.setString(1, title);
+            ps.setString(2, description);
+            ps.setDouble(3, price);
+            ps.setObject(4, createdAt);
+            ps.setString(5, status.name());
+            ps.setInt(6, sellerId);
+            return ps;
+        }, keyHolder);
+
+        return Objects.requireNonNull(keyHolder.getKey()).intValue();
     }
+
 
     @Override
-    public Article update(ArticleDetailDto articleToUpdate) {
-        return null;
+    public Article update(ArticleDetailDto dto) {
+        String sql = """
+            UPDATE article
+            SET title = ?, description = ?, price = ?, created_at = ?, status = ?, seller_id = ?
+            WHERE id = ?
+        """;
+
+        int affected = jdbcTemplate.update(sql,
+            dto.title(),
+            dto.description(),
+            dto.price(),
+            dto.createdAt(),
+            dto.status().name(),
+            dto.seller().id(),
+            dto.id()
+        );
+
+        if (affected < 1) {
+            throw new NotFoundException("Failed to update article with id: " + dto.id());
+        }
+
+        return getById(dto.id());
     }
 
-    private Article mapRow(ResultSet result, int rownum) throws SQLException {
+    private Article mapRow(ResultSet rs, int rowNum) throws SQLException {
         return new Article(
-            result.getInt("id"),
-            result.getString("title"),
-            result.getString("description"),
-            result.getDouble("price"),
-            result.getTimestamp("created_at").toLocalDateTime(),
-            ArticleStatus.valueOf(result.getString("status")),
-            result.getInt("seller_id"));
+            rs.getInt("id"),
+            rs.getString("title"),
+            rs.getString("description"),
+            rs.getDouble("price"),
+            rs.getTimestamp("created_at").toLocalDateTime(),
+            ArticleStatus.valueOf(rs.getString("status")),
+            rs.getInt("seller_id")
+        );
     }
 }

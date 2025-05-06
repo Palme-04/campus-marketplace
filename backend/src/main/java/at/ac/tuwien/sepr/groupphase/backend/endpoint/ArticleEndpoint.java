@@ -24,8 +24,11 @@ public class ArticleEndpoint {
     }
 
     @PostMapping
-    public ResponseEntity<?> createArticle(@RequestBody ArticleCreateDto dto) {
-        int id = service.createArticle(dto, 1);
+    public ResponseEntity<?> createArticle(@RequestBody ArticleCreateDto dto,
+                                           @AuthenticationPrincipal UserPrincipal user) {
+        int userId = 1; // TODO: extract from user
+        int id = service.createArticle(dto, userId);
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("id", id));
     }
+
 }

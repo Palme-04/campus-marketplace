@@ -2,8 +2,10 @@ package at.ac.tuwien.sepr.groupphase.backend.repository;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleStatus;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Article;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 public interface ArticleDao {
@@ -15,7 +17,8 @@ public interface ArticleDao {
 
     List<Article> search(ArticleDetailDto searchParams);
 
-    Article create(ArticleCreateDto articleToCreate);
+    int create(String title, String description, Double price, LocalDateTime createdAt, ArticleStatus status, int sellerId);
 
-    Article update(ArticleDetailDto articleToUpdate);
+
+    Article update(ArticleDetailDto dto);
 }
