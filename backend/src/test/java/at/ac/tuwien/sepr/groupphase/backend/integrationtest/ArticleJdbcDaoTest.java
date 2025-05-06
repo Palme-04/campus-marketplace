@@ -9,15 +9,19 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.jdbc.Sql;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@ActiveProfiles({"test", "datagen"})
 @SpringBootTest
-@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@TestPropertySource("classpath:application-test.yml")
+@Transactional
+@Sql(scripts = "/sql/insertData.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
 public class ArticleJdbcDaoTest {
     @Autowired
     private JdbcTemplate jdbcTemplate;
@@ -29,11 +33,6 @@ public class ArticleJdbcDaoTest {
 
     @BeforeEach
     void setUp() {
-        jdbcTemplate.update("""
-        INSERT INTO app_user (username, email, password, role, status)
-        VALUES (?, ?, ?, ?, ?)
-        """, "testuser", "user@example.com", "secret", "USER", "ACTIVE");
-
         sampleArticle = new ArticleCreateDto(
           "Test Article",
           "This is a test description",
@@ -44,7 +43,7 @@ public class ArticleJdbcDaoTest {
 
     @Test
     void createArticle_shouldReturnGeneratedId() {
-        int userId = 1;
+        int userId = 1;  // Benutzer-ID ist jetzt sicher vorhanden
         int generatedId = articleJdbcDao.create(
           sampleArticle.title(),
           sampleArticle.description(),
@@ -57,4 +56,5 @@ public class ArticleJdbcDaoTest {
         assertThat(generatedId).isGreaterThan(0);
     }
 }
+
 
