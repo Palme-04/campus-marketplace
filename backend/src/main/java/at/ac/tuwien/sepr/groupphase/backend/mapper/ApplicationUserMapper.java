@@ -29,7 +29,7 @@ public class ApplicationUserMapper {
      * @param user the application User entity to convert
      * @return the converted {@link ApplicationUserDetailDto}
      */
-    public ApplicationUserDetailDto entityToDetailDto(
+    public static ApplicationUserDetailDto entityToDetailDto(
         ApplicationUser user) {
         LOGGER.trace("entityToDto({})", user);
         if (user == null) {

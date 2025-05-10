@@ -16,6 +16,7 @@ import {NgbModule} from '@ng-bootstrap/ng-bootstrap';
 import {httpInterceptorProviders} from './interceptors';
 import {RegistrationComponent} from "./components/registration/registration.component";
 
+
 @NgModule({ declarations: [
         AppComponent,
         HeaderComponent,
