@@ -41,6 +41,13 @@ public class ApplicationUserMapper {
             user.getUsername(),
             user.getEmail(),
             user.getRole(),
-            user.getStatus());
+            user.getStatus(),
+            user.getImagePath(),
+            user.getZipCode(),
+            user.getCity(),
+            user.getFirstname(),
+            user.getLastname(),
+            user.getDescription()
+            );
     }
 }

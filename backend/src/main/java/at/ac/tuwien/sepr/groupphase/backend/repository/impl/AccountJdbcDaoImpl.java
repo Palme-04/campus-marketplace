@@ -2,18 +2,24 @@ package at.ac.tuwien.sepr.groupphase.backend.repository.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.repository.AccountJdbcDao;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
+import java.lang.invoke.MethodHandles;
+
 @Repository
 public class AccountJdbcDaoImpl implements AccountJdbcDao {
 
     private final JdbcTemplate jdbcTemplate;
+    private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
     public AccountJdbcDaoImpl(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
@@ -27,6 +33,13 @@ public class AccountJdbcDaoImpl implements AccountJdbcDao {
         user.setPassword(rs.getString("password"));
         user.setRole(rs.getString("role"));
         user.setStatus(rs.getString("status"));
+        user.setImagePath(rs.getString("image_path"));
+        user.setImageMediaType(rs.getString("image_media_type"));
+        user.setZipCode(rs.getString("zip_code"));
+        user.setCity(rs.getString("city"));
+        user.setDescription(rs.getString("description"));
+        user.setFirstname(rs.getString("firstname"));
+        user.setLastname(rs.getString("lastname"));
         return user;
     };
 
@@ -36,7 +49,13 @@ public class AccountJdbcDaoImpl implements AccountJdbcDao {
             rs.getString("username"),
             rs.getString("email"),
             rs.getString("role"),
-            rs.getString("status")
+            rs.getString("status"),
+            rs.getString("image_path"),
+            rs.getString("image_media_type"),
+            rs.getString("zip_code"),
+            rs.getString("description"),
+            rs.getString("firstname"),
+            rs.getString("lastname")
         );
 
     @Override
@@ -51,7 +70,13 @@ public class AccountJdbcDaoImpl implements AccountJdbcDao {
 
     @Override
     public ApplicationUserDetailDto getById(int id) {
-        String sql = "SELECT id, username, email, role, status FROM app_user WHERE id = ?";
+        String sql = """
+            SELECT id, username, email, role, status,
+                   report_log, image_path, image_media_type,
+                   zip_code, description, firstname, lastname
+            FROM app_user
+            WHERE id = ?
+            """;
         return jdbcTemplate.queryForObject(sql, DETAIL_ROW_MAPPER, id);
     }
 
@@ -81,6 +106,46 @@ public class AccountJdbcDaoImpl implements AccountJdbcDao {
 
         // Return generated ID
         return jdbcTemplate.queryForObject("SELECT id FROM app_user WHERE email = ?", Integer.class, user.email());
+    }
+
+    @Override
+    public ApplicationUser updateById(int id, ApplicationUserUpdateDto userData) {
+        String sql = """
+                UPDATE app_user SET
+                    username = ?,
+                    email = ?,
+                    image_path = ?,
+                    zip_code = ?,
+                    city = ?,
+                    firstname = ?,
+                    lastname = ?,
+                    description = ?
+                WHERE id = ?
+            """;
+
+        int rowsAffected = jdbcTemplate.update(sql,
+            userData.username(),
+            userData.email(),
+            userData.imagePath(),
+            userData.zipCode(),
+            userData.city(),
+            userData.firstName(),
+            userData.lastName(),
+            userData.description(),
+            id
+        );
+        LOGGER.info("Updated rows: {}", rowsAffected);
+        if (rowsAffected == 0) {
+            return null;
+        }
+
+
+        try {
+            String selectSql = "SELECT * FROM app_user WHERE id = ?";
+            return jdbcTemplate.queryForObject(selectSql, USER_ROW_MAPPER, id);
+        } catch (EmptyResultDataAccessException e) {
+            return null;
+        }
     }
 
 }

@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.repository;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 
 public interface AccountJdbcDao {
@@ -15,4 +16,6 @@ public interface AccountJdbcDao {
     ApplicationUserDetailDto getByEmail(String email);
 
     int create(ApplicationUserCreateDto user);
+
+    ApplicationUser updateById(int id, ApplicationUserUpdateDto user);
 }

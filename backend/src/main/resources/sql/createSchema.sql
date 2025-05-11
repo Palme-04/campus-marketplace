@@ -15,7 +15,14 @@ CREATE TABLE IF NOT EXISTS app_user (
                                         password VARCHAR(100) NOT NULL,
                                         role VARCHAR(20) NOT NULL,
                                         status VARCHAR(20) NOT NULL,
-                                        report_log VARCHAR(20)
+                                        report_log VARCHAR(20),
+                                        image_path VARCHAR(512),
+                                        image_media_type VARCHAR(255),
+                                        zip_code VARCHAR(4),
+                                        city VARCHAR(255),
+                                        description VARCHAR(4095),
+                                        firstname VARCHAR(50),
+                                        lastname VARCHAR(50)
 );
 
 CREATE TABLE IF NOT EXISTS article (

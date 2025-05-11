@@ -2,11 +2,13 @@ package at.ac.tuwien.sepr.groupphase.backend.service;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.web.multipart.MultipartFile;
 
 public interface UserService extends UserDetailsService {
 
@@ -30,6 +32,26 @@ public interface UserService extends UserDetailsService {
      * @return a application user
      */
     ApplicationUser findApplicationUserByEmail(String email);
+
+
+    /**
+     * Find an application user based on the id.
+     *
+     * @param id the id of the user
+     * @return a application user
+     */
+    ApplicationUserDetailDto findApplicationUserById(int id);
+
+
+    /**
+     * Updates an existing application user with the specified ID using the provided user data and optional profile image.
+     *
+     * @param id        the ID of the application user to update
+     * @param userData  the data to update the user with, such as name, email, or other relevant fields
+     * @param image     an optional profile image file to associate with the user
+     * @return          the updated {@link ApplicationUser} containing the user's new details
+     */
+    ApplicationUser updateApplicationUserById(int id, ApplicationUserUpdateDto userData, MultipartFile image);
 
     /**
      * Log in a user.

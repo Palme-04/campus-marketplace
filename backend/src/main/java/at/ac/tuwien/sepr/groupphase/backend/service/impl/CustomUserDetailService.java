@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
@@ -21,6 +22,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.lang.invoke.MethodHandles;
 import java.util.List;
@@ -69,6 +71,33 @@ public class CustomUserDetailService implements UserService {
             return applicationUser;
         }
         throw new NotFoundException(String.format("Could not find the user with the email address %s", email));
+    }
+
+
+    public ApplicationUserDetailDto findApplicationUserById(int id) {
+        LOGGER.debug("Find application user by Id");
+        ApplicationUserDetailDto applicationUser = accountJdbcDao.getById(id);
+        if (applicationUser != null) {
+            return applicationUser;
+        }
+        throw new NotFoundException(String.format("Could not find the user with the id %s", id));
+    }
+
+    @Override
+    public ApplicationUser updateApplicationUserById(int id, ApplicationUserUpdateDto userData, MultipartFile image) {
+        LOGGER.debug("Update application user by Id");
+
+        if (usernameAlreadyTaken(userData.username())) {
+            throw new UserAlreadyTakenException("Username already in use");
+        }
+        if (emailAlreadyTaken(userData.email())) {
+            throw new UserAlreadyTakenException("Email already in use");
+        }
+        ApplicationUser applicationUser = accountJdbcDao.updateById(id, userData);
+        if (applicationUser != null) {
+            return applicationUser;
+        }
+        throw new NotFoundException(String.format("Could not find the user with the id %s", id));
     }
 
     private boolean emailAlreadyTaken(String email) {
