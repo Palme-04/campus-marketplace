@@ -19,6 +19,7 @@ public interface ArticleDao {
 
     int create(String title, String description, Double price, LocalDateTime createdAt, ArticleStatus status, int sellerId);
 
+    List<Article> getAll();
 
     Article update(ArticleDetailDto dto);
 }

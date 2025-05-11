@@ -1,0 +1,10 @@
+<div class="container mt-4">
+  <h2>Marketplace</h2>
+  <div *ngFor="let article of articles" class="card mb-3">
+    <div class="card-body">
+      <h5 class="card-title">{{ article.title }}</h5>
+      <p class="card-text">{{ article.description }}</p>
+      <span class="badge bg-primary">{{ article.price }} €</span>
+    </div>
+  </div>
+</div>

@@ -9,6 +9,15 @@ export interface ArticleCreateDto {
     description: string;
     price: number;
 }
+export interface Article {
+    id: number;
+    title: string;
+    description: string;
+    price: number;
+    createdAt: string;
+    status: string;
+    sellerId: number;
+}
 
 const baseUri = environment.backendUrl + '/api/articles';
 
@@ -20,5 +29,9 @@ export class ArticleService {
 
     createArticle(dto: ArticleCreateDto): Observable<{ id: number }> {
         return this.http.post<{ id: number }>(baseUri, dto);
+    }
+
+    getAllArticles(): Observable<Article[]> {
+        return this.http.get<Article[]>(baseUri);
     }
 }
