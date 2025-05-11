@@ -4,10 +4,14 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleStatus;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Article;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ArticleDao;
+import at.ac.tuwien.sepr.groupphase.backend.repository.ArticleImageDao;
+import at.ac.tuwien.sepr.groupphase.backend.service.ArticleImageService;
 import at.ac.tuwien.sepr.groupphase.backend.service.ArticleService;
 import at.ac.tuwien.sepr.groupphase.backend.service.ArticleValidator;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -15,10 +19,14 @@ import java.util.List;
 public class ArticleServiceImpl implements ArticleService {
 
     private final ArticleDao articleDao;
+    private final ArticleImageDao articleImageDao;
+    private final ArticleImageService articleImageService;
     private final ArticleValidator validator;
 
-    public ArticleServiceImpl(ArticleDao articleJdbcDao, ArticleValidator validator) {
+    public ArticleServiceImpl(ArticleDao articleJdbcDao, ArticleImageDao articleImageDao, ArticleImageService articleImageService, ArticleValidator validator) {
         this.articleDao = articleJdbcDao;
+        this.articleImageDao = articleImageDao;
+        this.articleImageService = articleImageService;
         this.validator = validator;
     }
 
@@ -36,5 +44,23 @@ public class ArticleServiceImpl implements ArticleService {
     public List<Article> getAllArticles() {
         return articleDao.getAll();
     }
+
+    @Override
+    public int createArticleWithImages(ArticleCreateDto dto, int userId, List<MultipartFile> images) throws IOException {
+        validator.validate(dto);
+        var now = LocalDateTime.now();
+
+        int articleId = articleDao.create(dto.title(), dto.description(), dto.price(), now, ArticleStatus.AVAILABLE, userId);
+
+        if (images != null && !images.isEmpty()) {
+            List<String> filenames = articleImageService.saveImages(articleId, images.stream().limit(5).toList());
+            for (String filename : filenames) {
+                articleImageDao.save(articleId, filename);
+            }
+        }
+
+        return articleId;
+    }
+
 
 }

@@ -31,6 +31,17 @@ export class ArticleService {
         return this.http.post<{ id: number }>(baseUri, dto);
     }
 
+    createArticleWithImages(dto: ArticleCreateDto, images: File[]): Observable<{ id: number }> {
+        const formData = new FormData();
+        formData.append('article', new Blob([JSON.stringify(dto)], { type: 'application/json' }));
+
+        images.forEach((file, index) => {
+            formData.append('images', file); // key stays "images" for multiple files
+        });
+
+        return this.http.post<{ id: number }>(baseUri, formData);
+    }
+
     getAllArticles(): Observable<Article[]> {
         return this.http.get<Article[]>(baseUri);
     }

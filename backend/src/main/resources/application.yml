@@ -29,6 +29,10 @@ spring:
       mode: never
       schema-locations: classpath:/sql/createSchema.sql
 
+article:
+  images:
+    path: ./uploads
+
 security:
   auth:
     header: Authorization
@@ -72,3 +76,5 @@ spring:
     timeout-per-shutdown-phase: 30s
 server:
   shutdown: graceful
+
+
