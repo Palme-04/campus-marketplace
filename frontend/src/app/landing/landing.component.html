@@ -18,6 +18,10 @@
       <a *ngIf="authService.isLoggedIn()" routerLink="/articles/new" class="btn btn-dark rounded-pill shadow-lg py-3 px-4 m-1">
         <i class="fa fa-upload mr-2"></i> Sell an Item
       </a>
+      <a *ngIf="authService.isLoggedIn()" routerLink="/articles" class="btn btn-outline-primary rounded-pill shadow-lg py-3 px-4 m-1">
+        <i class="fa fa-store mr-2"></i> Browse Marketplace
+      </a>
+
     </div>
     <div class="col-lg-6 text-center mt-5 mt-lg-0">
       <img src="assets/media/various/tu.jpg" alt="Marketplace" class="img-fluid img-clip-overlay">
