@@ -1,9 +1,8 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Article;
-import at.ac.tuwien.sepr.groupphase.backend.service.ArticleService;
+import at.ac.tuwien.sepr.groupphase.backend.service.WishlistService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -34,32 +33,34 @@ public class WishlistEndpoint {
 
     @PostMapping("/{articleId}")
     @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
-    public ResponseEntity<?> addArticleToWishlist(@PathVariable Long articleId) {
+    public ResponseEntity<?> addArticleToWishlist(@PathVariable("articleId") int articleId) {
         ApplicationUser user = (ApplicationUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         LOGGER.info("Authenticated user '{}' (ID: {}) is adding an article to the wishlist", user.getEmail(), user.getId());
 
         int userId = user.getId();
-        // service.addArticleToWishlistOfUser(userId, articleId)
+        service.addArticleToWishlistOfUser(userId, articleId);
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
     @DeleteMapping("/{articleId}")
     @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
-    public ResponseEntity<?> deleteArticleFromWishlist(@PathVariable Long articleId) {
+    public ResponseEntity<?> deleteArticleFromWishlist(@PathVariable("articleId") int articleId) {
         ApplicationUser user = (ApplicationUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         LOGGER.info("Authenticated user '{}' (ID: {}) is removing an article form the wishlist", user.getEmail(), user.getId());
 
         int userId = user.getId();
-        int id = service.createArticle(dto, userId);
+        service.removeArticleFromWishlistOfUser(userId, articleId);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 
     @GetMapping
-    public List<Article> getWishlist() { ApplicationUser user = (ApplicationUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+    @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
+    public List<Article> getWishlist() {
+        ApplicationUser user = (ApplicationUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         LOGGER.info("Authenticated user '{}' (ID: {}) is retrieving all article form the wishlist", user.getEmail(), user.getId());
 
         int userId = user.getId();
 
-        return service.getArticlesInWishlist(userId);
+        return service.getAllArticlesInWishlist(userId);
     }
 }
