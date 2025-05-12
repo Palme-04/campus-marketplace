@@ -4,6 +4,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserCreateDt
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.AccountJdbcDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -82,7 +83,13 @@ public class AccountJdbcDaoImpl implements AccountJdbcDao {
 
     @Override
     public ApplicationUserDetailDto getByEmail(String email) {
-        String sql = "SELECT id, username, email, role, status FROM app_user WHERE email = ?";
+        String sql = """
+            SELECT id, username, email, role, status,
+                   image_path, image_media_type, zip_code,
+                   city, description, firstname, lastname
+            FROM app_user
+             WHERE email = ?
+            """;
         return jdbcTemplate.queryForObject(sql, DETAIL_ROW_MAPPER, email);
     }
 
@@ -151,6 +158,17 @@ public class AccountJdbcDaoImpl implements AccountJdbcDao {
             return jdbcTemplate.queryForObject(selectSql, USER_ROW_MAPPER, id);
         } catch (EmptyResultDataAccessException e) {
             return null;
+        }
+    }
+
+
+    @Override
+    public void removeImagePath(int userId) throws NotFoundException {
+
+        int updated = jdbcTemplate.update("UPDATE horse SET image_path = NULL, image_media_type = NULL WHERE id = ?", userId);
+
+        if (updated == 0) {
+            throw new NotFoundException("No horse with ID " + userId + " found to remove image path.");
         }
     }
 

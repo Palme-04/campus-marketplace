@@ -10,6 +10,8 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+
 public interface UserService extends UserDetailsService {
 
     /**
@@ -51,7 +53,7 @@ public interface UserService extends UserDetailsService {
      * @param image     an optional profile image file to associate with the user
      * @return          the updated {@link ApplicationUser} containing the user's new details
      */
-    ApplicationUser updateApplicationUserById(int id, ApplicationUserUpdateDto userData, MultipartFile image);
+    ApplicationUser updateApplicationUserById(int id, ApplicationUserUpdateDto userData, MultipartFile image) throws IOException;
 
     /**
      * Log in a user.

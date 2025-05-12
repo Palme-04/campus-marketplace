@@ -11,6 +11,7 @@ public record ApplicationUserUpdateDto(
     @Email(message = "Email is not in a correct format")
     String email,
     String imagePath,
+    String imageMediaType,
     String zipCode,
     String city,
     String firstName,

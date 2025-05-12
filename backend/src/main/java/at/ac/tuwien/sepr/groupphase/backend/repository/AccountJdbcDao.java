@@ -18,4 +18,6 @@ public interface AccountJdbcDao {
     int create(ApplicationUserCreateDto user);
 
     ApplicationUser updateById(int id, ApplicationUserUpdateDto user);
+
+    void removeImagePath(int userId);
 }

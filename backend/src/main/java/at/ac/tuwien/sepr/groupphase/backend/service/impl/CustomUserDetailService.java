@@ -7,9 +7,11 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.UserAlreadyTakenException;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.ApplicationUserMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.AccountJdbcDao;
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtTokenizer;
+import at.ac.tuwien.sepr.groupphase.backend.service.UserImageService;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,6 +26,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.util.List;
 import java.util.Objects;
@@ -36,12 +39,16 @@ public class CustomUserDetailService implements UserService {
     private final AccountJdbcDao accountJdbcDao;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenizer jwtTokenizer;
+    private final ImageValidator imageValidator;
+    private final UserImageService imageService;
 
     @Autowired
-    public CustomUserDetailService(AccountJdbcDao accountJdbcDao, PasswordEncoder passwordEncoder, JwtTokenizer jwtTokenizer) {
+    public CustomUserDetailService(AccountJdbcDao accountJdbcDao, PasswordEncoder passwordEncoder, JwtTokenizer jwtTokenizer, ImageValidator imageValidator, UserImageService imageService) {
         this.accountJdbcDao = accountJdbcDao;
         this.passwordEncoder = passwordEncoder;
         this.jwtTokenizer = jwtTokenizer;
+        this.imageValidator = imageValidator;
+        this.imageService = imageService;
     }
 
     @Override
@@ -84,11 +91,29 @@ public class CustomUserDetailService implements UserService {
     }
 
     @Override
-    public ApplicationUser updateApplicationUserById(int id, ApplicationUserUpdateDto userData, MultipartFile image) {
+    public ApplicationUser updateApplicationUserById(int id, ApplicationUserUpdateDto userData, MultipartFile image) throws IOException {
         LOGGER.debug("Update application user by Id");
 
 
-        ApplicationUser applicationUser = accountJdbcDao.updateById(id, userData);
+        ApplicationUserDetailDto existingUser = accountJdbcDao.getByEmail(userData.email());
+
+        if (image != null && !image.isEmpty()) {
+            var errors = imageValidator.validate(image);
+            if (!errors.isEmpty()) {
+                throw new ValidationException("Image validation failed");
+            }
+        }
+
+        String imagePath = (image != null && !image.isEmpty()) ? imageService.saveImage(image) : existingUser.imagePath();
+        String imageMediaType = (image != null && !image.isEmpty()) ? image.getContentType() : null;
+
+
+        ApplicationUserUpdateDto userUpdateDto = new ApplicationUserUpdateDto(
+            userData.username(), userData.email(), imagePath, imageMediaType, userData.zipCode(),
+            userData.city(), userData.firstName(), userData.lastName(), userData.description()
+        );
+
+        ApplicationUser applicationUser = accountJdbcDao.updateById(id, userUpdateDto);
         if (applicationUser != null) {
             return applicationUser;
         }
