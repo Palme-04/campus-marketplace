@@ -2,12 +2,16 @@ import { Component, OnInit } from '@angular/core';
 import { UserService, User } from 'src/app/services/user.service';
 import {FormsModule} from "@angular/forms";
 import {NgIf} from "@angular/common";
+import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
+import { ReactiveFormsModule } from '@angular/forms';
+
 
 @Component({
   selector: 'app-account',
   templateUrl: './account.component.html',
   imports: [
     FormsModule,
+    ReactiveFormsModule,
     NgIf
   ],
   styleUrls: ['./account.component.scss']
@@ -15,13 +19,26 @@ import {NgIf} from "@angular/common";
 export class AccountComponent implements OnInit {
   user!: User;
   isLoading = true;
+  accountForm!: UntypedFormGroup;
+  submitted = false;
 
-  constructor(private userService: UserService) {}
+
+  constructor(private userService: UserService,  private formBuilder: UntypedFormBuilder) {}
 
   ngOnInit(): void {
     this.userService.getCurrentUser().subscribe({
       next: (data) => {
         this.user = data;
+
+        this.accountForm = this.formBuilder.group({
+          username: [data.username, [Validators.required]],
+          email: [data.email, [Validators.required, Validators.email]],
+          firstName: [data.firstName],
+          lastName: [data.lastName],
+          zipCode: [data.zipCode],
+          city: [data.city],
+          description: [data.description]
+        });
         this.isLoading = false;
       },
       error: (err) => {
@@ -56,19 +73,39 @@ export class AccountComponent implements OnInit {
   }
 
   saveChanges() {
+
+    this.submitted = true;
+
+    if (this.accountForm.invalid) {
+      return;
+    }
+
+    const formValue = this.accountForm.value;
+
     const updateDto = {
-      username: this.user.username,
-      email: this.user.email,
+      username: formValue.username,
+      email: formValue.email,
       imagePath: this.user.imagePath,
-      zipCode: this.user.zipCode,
-      city: this.user.city,
-      firstName: this.user.firstName,
-      lastName: this.user.lastName,
-      description: this.user.description
+      zipCode: formValue.zipCode,
+      city: formValue.city,
+      firstName: formValue.firstName,
+      lastName: formValue.lastName,
+      description: formValue.description
     };
 
+    // const updateDto = {
+    //   username: this.user.username,
+    //   email: this.user.email,
+    //   imagePath: this.user.imagePath,
+    //   zipCode: this.user.zipCode,
+    //   city: this.user.city,
+    //   firstName: this.user.firstName,
+    //   lastName: this.user.lastName,
+    //   description: this.user.description
+    // };
+
     const formData = new FormData();
-    formData.append('horse', new Blob([JSON.stringify(updateDto)], { type: 'application/json' }));
+    formData.append('user', new Blob([JSON.stringify(updateDto)], { type: 'application/json' }));
 
     if (this.selectedImageFile) {
       formData.append('image', this.selectedImageFile);

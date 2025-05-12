@@ -89,7 +89,13 @@ public class AccountJdbcDaoImpl implements AccountJdbcDao {
     @Override
     public ApplicationUserDetailDto findByUsername(String username) {
         try {
-            String sql = "SELECT id, username, email, role, status FROM app_user WHERE username = ?";
+            String sql = """
+                    SELECT id, username, email, role, status,
+                           image_path, image_media_type, zip_code,
+                           city, description, firstname, lastname
+                    FROM app_user
+                    WHERE username = ?
+                """;
             return jdbcTemplate.queryForObject(sql, DETAIL_ROW_MAPPER, username);
         } catch (EmptyResultDataAccessException e) {
             return null;

@@ -87,12 +87,7 @@ public class CustomUserDetailService implements UserService {
     public ApplicationUser updateApplicationUserById(int id, ApplicationUserUpdateDto userData, MultipartFile image) {
         LOGGER.debug("Update application user by Id");
 
-        if (usernameAlreadyTaken(userData.username())) {
-            throw new UserAlreadyTakenException("Username already in use");
-        }
-        if (emailAlreadyTaken(userData.email())) {
-            throw new UserAlreadyTakenException("Email already in use");
-        }
+
         ApplicationUser applicationUser = accountJdbcDao.updateById(id, userData);
         if (applicationUser != null) {
             return applicationUser;

@@ -46,7 +46,7 @@ public class UserEndpoint {
     @PutMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
     public ResponseEntity<ApplicationUserDetailDto> updateCurrentUser(
-        @RequestPart("horse") ApplicationUserUpdateDto userData,
+        @RequestPart("user") ApplicationUserUpdateDto userData,
         @RequestPart(value = "image", required = false) MultipartFile image) {
         ApplicationUser user = (ApplicationUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         LOGGER.info("Authenticated user '{}' (ID: {}) requested update of profile data", user.getEmail(), user.getId());

@@ -39,65 +39,81 @@
 
           <!-- Edit mode -->
           <ng-template #editTemplate>
-            <div class="row align-items-start">
-              <!-- Image on the left -->
-              <div class="col-md-4 text-center">
-                <div class="border rounded mb-2"
-                     style="width: 200px; height: 200px; overflow: hidden; background-color: #f8f9fa; margin: auto;">
-                  <img *ngIf="previewUrl"
-                       [src]="previewUrl"
-                       class="img-fluid"
-                       style="width: 100%; height: 100%; object-fit: contain;" />
+            <form [formGroup]="accountForm" (ngSubmit)="saveChanges()" novalidate>
+              <div class="row align-items-start">
+                <!-- Bild links -->
+                <div class="col-md-4 text-center">
+                  <div class="border rounded mb-2"
+                       style="width: 200px; height: 200px; overflow: hidden; background-color: #f8f9fa; margin: auto;">
+                    <img *ngIf="previewUrl"
+                         [src]="previewUrl"
+                         class="img-fluid"
+                         style="width: 100%; height: 100%; object-fit: contain;" />
+                  </div>
+                  <label for="imageUpload" class="form-label mt-2">Profile Image</label>
+                  <input type="file" id="imageUpload" (change)="onImageSelected($event)" class="form-control">
                 </div>
-                <label for="imageUpload" class="form-label mt-2">Profile Image</label>
-                <input type="file" id="imageUpload" (change)="onImageSelected($event)" class="form-control">
+
+                <!-- Eingabefelder rechts -->
+                <div class="col-md-8">
+                  <div class="mb-3">
+                    <label for="username" class="form-label">Username</label>
+                    <input id="username" class="form-control" formControlName="username">
+                    <div *ngIf="submitted && accountForm.controls.username.invalid" class="text-danger">
+                      Username is required.
+                    </div>
+                  </div>
+
+                  <div class="mb-3">
+                    <label for="firstName" class="form-label">First Name</label>
+                    <input id="firstName" class="form-control" formControlName="firstName">
+                    <div *ngIf="submitted && accountForm.controls.firstName.invalid" class="text-danger">
+                      First name is required.
+                    </div>
+                  </div>
+
+                  <div class="mb-3">
+                    <label for="lastName" class="form-label">Last Name</label>
+                    <input id="lastName" class="form-control" formControlName="lastName">
+                    <div *ngIf="submitted && accountForm.controls.lastName.invalid" class="text-danger">
+                      Last name is required.
+                    </div>
+                  </div>
+
+                  <div class="mb-3">
+                    <label for="email" class="form-label">Email</label>
+                    <input id="email" class="form-control" formControlName="email">
+                    <div *ngIf="submitted && accountForm.controls.email.invalid" class="text-danger">
+                      <div *ngIf="accountForm.controls.email.errors?.['required']">Email is required.</div>
+                      <div *ngIf="accountForm.controls.email.errors?.['email']">Email format is invalid.</div>
+                    </div>
+                  </div>
+
+                  <div class="row mb-3">
+                    <div class="col">
+                      <label for="zip" class="form-label">ZIP</label>
+                      <input id="zip" class="form-control" formControlName="zipCode">
+                    </div>
+                    <div class="col">
+                      <label for="city" class="form-label">City</label>
+                      <input id="city" class="form-control" formControlName="city">
+                    </div>
+                  </div>
+
+                  <div class="mb-3">
+                    <label for="description" class="form-label">Description</label>
+                    <textarea id="description" class="form-control" formControlName="description" rows="3"></textarea>
+                  </div>
+                </div>
               </div>
 
-              <!-- Input fields on the right -->
-              <div class="col-md-8">
-                <div class="mb-3">
-                  <label for="username" class="form-label">Username</label>
-                  <input id="username" [(ngModel)]="user.username" class="form-control">
-                </div>
-
-                <div class="mb-3">
-                  <label for="firstName" class="form-label">First Name</label>
-                  <input id="firstName" [(ngModel)]="user.firstName" class="form-control">
-                </div>
-
-                <div class="mb-3">
-                  <label for="lastName" class="form-label">Last Name</label>
-                  <input id="lastName" [(ngModel)]="user.lastName" class="form-control">
-                </div>
-
-                <div class="mb-3">
-                  <label for="email" class="form-label">Email</label>
-                  <input id="email" [(ngModel)]="user.email" class="form-control">
-                </div>
-
-                <div class="row mb-3">
-                  <div class="col">
-                    <label for="zip" class="form-label">ZIP</label>
-                    <input id="zip" [(ngModel)]="user.zipCode" class="form-control">
-                  </div>
-                  <div class="col">
-                    <label for="city" class="form-label">City</label>
-                    <input id="city" [(ngModel)]="user.city" class="form-control">
-                  </div>
-                </div>
-
-                <div class="mb-3">
-                  <label for="description" class="form-label">Description</label>
-                  <textarea id="description" [(ngModel)]="user.description" class="form-control" rows="3"></textarea>
-                </div>
+              <div class="text-center mt-3">
+                <button type="submit" class="btn btn-success me-2">Save</button>
+                <button type="button" (click)="toggleEditMode()" class="btn btn-secondary">Cancel</button>
               </div>
-            </div>
-
-            <div class="text-center mt-3">
-              <button (click)="saveChanges()" class="btn btn-success me-2">Save</button>
-              <button (click)="toggleEditMode()" class="btn btn-secondary">Cancel</button>
-            </div>
+            </form>
           </ng-template>
+
 
         </div>
       </div>
