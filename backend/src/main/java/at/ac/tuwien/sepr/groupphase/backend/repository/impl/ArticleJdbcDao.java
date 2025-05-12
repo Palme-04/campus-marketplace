@@ -115,6 +115,12 @@ public class ArticleJdbcDao implements ArticleDao {
         return getById(dto.id());
     }
 
+    @Override
+    public List<Article> getAll() {
+        String sql = "SELECT * FROM article";
+        return jdbcTemplate.query(sql, this::mapRow);
+    }
+
     private Article mapRow(ResultSet rs, int rowNum) throws SQLException {
         return new Article(
             rs.getInt("id"),

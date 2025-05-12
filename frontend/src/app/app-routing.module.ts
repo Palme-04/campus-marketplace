@@ -7,6 +7,7 @@ import {AuthGuard} from './guards/auth.guard';
 import {MessageComponent} from './components/message/message.component';
 import {RegistrationComponent} from "./components/registration/registration.component";
 import {ArticleCreateComponent} from "./components/article/article-create/article-create.component";
+import {ArticleListComponent} from "./components/article/article-list/article-list.component";
 import {AccountComponent} from "./components/account/account.component";
 
 const routes: Routes = [
@@ -14,7 +15,8 @@ const routes: Routes = [
   {path: 'login', component: LoginComponent},
   {path: 'registration', component: RegistrationComponent},
   {path: 'message', canActivate: mapToCanActivate([AuthGuard]), component: MessageComponent},
-  { path: 'articles/new', canActivate: [AuthGuard], component: ArticleCreateComponent },
+  {path: 'articles/new', canActivate: [AuthGuard], component: ArticleCreateComponent },
+  {path: 'articles', canActivate: [AuthGuard], component: ArticleListComponent},
   {path: 'account', canActivate: mapToCanActivate([AuthGuard]),component: AccountComponent},
 ];
 

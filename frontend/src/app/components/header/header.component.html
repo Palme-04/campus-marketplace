@@ -15,9 +15,11 @@
     <!-- Navigation Links -->
     <nav class="nav nav-header d-none d-lg-flex">
       <a class="nav-link" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
+      <a class="nav-link" routerLink="/articles" *ngIf="authService.isLoggedIn()">Marketplace</a>
       <a class="nav-link" routerLink="/articles/new" *ngIf="authService.isLoggedIn()">Sell</a>
       <a class="nav-link" routerLink="/account" *ngIf="authService.isLoggedIn()">My Profile</a>
     </nav>
+
 
     <!-- Auth Links -->
     <div class="d-flex align-items-center">
