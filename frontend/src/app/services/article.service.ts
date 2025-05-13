@@ -17,6 +17,7 @@ export interface Article {
     createdAt: string;
     status: string;
     sellerId: number;
+    imageFilenames?: string[];
 }
 
 const baseUri = environment.backendUrl + '/api/articles';

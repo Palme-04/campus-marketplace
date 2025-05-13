@@ -1,5 +1,6 @@
+
 import { Component } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ArticleService } from '../../../services/article.service';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -8,11 +9,13 @@ import { CommonModule } from '@angular/common';
   selector: 'app-article-create',
   standalone: true,
   imports: [ReactiveFormsModule, CommonModule],
-  templateUrl: './article-create.component.html'
+  templateUrl: './article-create.component.html',
+  styleUrls: ['./article-create.component.scss']
 })
 export class ArticleCreateComponent {
   form: FormGroup;
   selectedImages: File[] = [];
+  imagePreviews: string[] = [];
 
   constructor(
       private fb: FormBuilder,
@@ -26,22 +29,30 @@ export class ArticleCreateComponent {
     });
   }
 
-  onImageSelected(event: Event) {
+  onImageSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     if (!input.files) return;
 
-    const files = Array.from(input.files).slice(0, 5);
-    this.selectedImages = files;
+    this.selectedImages = Array.from(input.files);
+    this.imagePreviews = [];
+
+    for (const file of this.selectedImages) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        this.imagePreviews.push(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
   }
 
   onSubmit() {
     if (this.form.valid) {
       this.articleService.createArticleWithImages(this.form.value, this.selectedImages).subscribe({
-        next: response => {
+        next: (response) => {
           alert('Artikel erfolgreich erstellt!');
           this.router.navigate(['/articles', response.id]);
         },
-        error: err => {
+        error: (err) => {
           console.error('Error creating article:', err);
           alert('Fehler beim Erstellen: ' + (err.error?.message ?? 'Unbekannter Fehler'));
         }
