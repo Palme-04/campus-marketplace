@@ -9,13 +9,15 @@ import {RegistrationComponent} from "./components/registration/registration.comp
 import {ArticleCreateComponent} from "./components/article/article-create/article-create.component";
 import {ArticleListComponent} from "./components/article/article-list/article-list.component";
 import {WishlistComponent} from "./components/wishlist/wishlist.component";
+import {ArticleDetailComponent} from "./components/article/article-detail/article-detail.component";
 
 const routes: Routes = [
   {path: '', component: LandingComponent},
   {path: 'login', component: LoginComponent},
   {path: 'registration', component: RegistrationComponent},
   {path: 'message', canActivate: mapToCanActivate([AuthGuard]), component: MessageComponent},
-  {path: 'articles/new', canActivate: [AuthGuard], component: ArticleCreateComponent },
+  {path: 'articles/new', canActivate: [AuthGuard], component: ArticleCreateComponent},
+  {path: 'articles/:id', canActivate: [AuthGuard], component: ArticleDetailComponent},
   {path: 'articles', canActivate: [AuthGuard], component: ArticleListComponent},
   {path: 'wishlist', canActivate: [AuthGuard], component: WishlistComponent},
 ];

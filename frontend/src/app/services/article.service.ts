@@ -19,6 +19,25 @@ export interface Article {
     sellerId: number;
 }
 
+export interface ArticleDetailDto {
+  id: number;
+  title: string;
+  description: string;
+  price: number;
+  createdAt: string;
+  status: string;
+  imageFiles: string[];
+  seller: Seller;
+}
+
+export interface Seller {
+  id: number;
+  username: string;
+  email: string;
+  role: string;
+  status: string;
+}
+
 const baseUri = environment.backendUrl + '/api/articles';
 
 @Injectable({
@@ -33,5 +52,9 @@ export class ArticleService {
 
     getAllArticles(): Observable<Article[]> {
         return this.http.get<Article[]>(baseUri);
+    }
+
+    getArticleById(id: number): Observable<ArticleDetailDto> {
+        return this.http.get<ArticleDetailDto>(`${baseUri}/${id}`);
     }
 }

@@ -1,0 +1,67 @@
+import {Component, OnInit} from '@angular/core';
+import {CommonModule} from "@angular/common";
+import {ActivatedRoute, RouterModule} from "@angular/router";
+import {ArticleDetailDto, ArticleService} from "../../../services/article.service";
+import {WishlistService} from "../../../services/wishlist.service";
+
+@Component({
+  selector: 'app-article-detail',
+  standalone: true,
+  imports: [CommonModule, RouterModule],
+  templateUrl: './article-detail.component.html',
+  styleUrl: './article-detail.component.scss'
+})
+export class ArticleDetailComponent implements OnInit {
+  article: ArticleDetailDto | null = null;
+  isInWishlist: boolean = false;
+
+  constructor(
+    private route: ActivatedRoute,
+    private articleService: ArticleService,
+    private wishlistService: WishlistService
+  ) {}
+
+  ngOnInit(): void {
+    const id = Number(this.route.snapshot.paramMap.get('id'));
+
+    this.articleService.getArticleById(id).subscribe(dto => {
+      this.article = dto;
+
+      this.wishlistService.getArticlesInWishlist().subscribe(wishlist => {
+        this.isInWishlist = wishlist.some(a => a.id === dto.id);
+      });
+    });
+  }
+
+  toggleWishlist(): void {
+    if (!this.article) return;
+
+    const articleId = this.article.id;
+
+    if (this.isInWishlist) {
+      this.wishlistService.removeArticleFromWishlistById(articleId).subscribe(() => {
+        this.isInWishlist = false;
+      });
+    } else {
+      this.wishlistService.addArticleToWishlistById(articleId).subscribe(() => {
+        this.isInWishlist = true;
+      });
+    }
+  }
+
+  selectedImageIndex = 0;
+
+  prevImage(): void {
+    if (this.article) {
+      this.selectedImageIndex =
+        (this.selectedImageIndex - 1 + this.article.imageFiles.length) % this.article.imageFiles.length;
+    }
+  }
+
+  nextImage(): void {
+    if (this.article) {
+      this.selectedImageIndex =
+        (this.selectedImageIndex + 1) % this.article.imageFiles.length;
+    }
+  }
+}

@@ -1,0 +1,52 @@
+<div *ngIf="article" class="container mt-5">
+  <div class="d-flex" style="gap: 2rem; max-width: 1200px; width: 100%;">
+
+    <div class="d-flex flex-column align-items-center" style="flex: 2;">
+      <img [src]="'data:image/jpeg;base64,' + article.imageFiles[selectedImageIndex]"
+           class="img-thumbnail mb-3"
+           style="max-height: 400px; object-fit: contain;" />
+
+      <div class="d-flex gap-2 mb-2">
+        <img *ngFor="let img of article.imageFiles; let i = index"
+             (click)="selectedImageIndex = i"
+             [src]="'data:image/jpeg;base64,' + img"
+             [class.border]="selectedImageIndex === i"
+             class="img-thumbnail"
+             style="height: 50px; width: 50px; object-fit: cover; cursor: pointer;" />
+      </div>
+      <div>
+        <button class="btn btn-link" (click)="prevImage()">←</button>
+        Picture {{ selectedImageIndex + 1 }} of {{ article.imageFiles.length }}
+        <button class="btn btn-link" (click)="nextImage()">→</button>
+      </div>
+    </div>
+
+    <div class="p-3 text-white rounded" style="flex: 1; min-width: 300px; background-color: #5ed3d3;">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <h4 class="fw-bold fst-italic m-0">{{ article.title }}</h4>
+        <button class="btn btn-danger btn-sm">Report</button>
+      </div>
+      <p><strong>Condition:</strong> mildly used</p>
+      <p><strong>Description:</strong><br>{{ article.description }}</p>
+
+      <div class="bg-light text-dark p-2 rounded mb-3">
+        <div class="d-flex align-items-center justify-content-between">
+          <div>
+            <strong>Seller:</strong> {{ article.seller.username }}
+          </div>
+          <button class="btn btn-secondary btn-sm">Go To Profile</button>
+        </div>
+        <div class="mt-2" style="width: 40px; height: 40px; background-color: green;"></div>
+      </div>
+
+      <p class="fw-bold fst-italic"><strong>Status:</strong><br>{{ article.status }}</p>
+      <h5>{{ article.price | currency:'EUR' }}</h5>
+
+      <button (click)="toggleWishlist()" class="btn btn-outline-secondary w-100 mb-2">
+        <i class="bi" [ngClass]="isInWishlist ? 'bi-star-fill text-warning' : 'bi-star'"></i>
+        {{ isInWishlist ? 'Remove from Wishlist' : 'Add to Wishlist' }}
+      </button>
+      <button class="btn btn-warning w-100">Contact Seller</button>
+    </div>
+  </div>
+</div>

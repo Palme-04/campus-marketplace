@@ -4,13 +4,15 @@ import { CommonModule } from '@angular/common';
 import { ArticleService, Article } from '../../services/article.service';
 import { HttpClientModule } from '@angular/common/http';
 import {WishlistService} from "../../services/wishlist.service";
+import {RouterLink} from "@angular/router";
 
 @Component({
   selector: 'app-wishlist',
   standalone: true,
-    imports: [
-        NgForOf
-    ],
+  imports: [
+    NgForOf,
+    RouterLink
+  ],
   templateUrl: './wishlist.component.html',
   styleUrl: './wishlist.component.scss'
 })
