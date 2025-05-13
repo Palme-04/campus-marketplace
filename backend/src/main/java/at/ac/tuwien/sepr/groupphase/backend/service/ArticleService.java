@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleListDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Article;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -14,4 +15,7 @@ public interface ArticleService {
     List<Article> getAllArticles();
 
     int createArticleWithImages(ArticleCreateDto dto, int userId, List<MultipartFile> images) throws IOException;
+
+    List<ArticleListDto> getAllArticlesWithImages();
+
 }

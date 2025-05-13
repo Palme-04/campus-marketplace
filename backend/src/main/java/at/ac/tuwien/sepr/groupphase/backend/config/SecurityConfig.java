@@ -42,6 +42,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/v1/messages").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/articles").authenticated()
                 .requestMatchers("/health").permitAll()
+                .requestMatchers("/api/images/**").permitAll()
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtAuthorizationFilter, UsernamePasswordAuthenticationFilter.class)

@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleStatus;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Article;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ArticleDao;
@@ -62,5 +63,20 @@ public class ArticleServiceImpl implements ArticleService {
         return articleId;
     }
 
+    @Override
+    public List<ArticleListDto> getAllArticlesWithImages() {
+        List<Article> articles = articleDao.getAll();
+
+        return articles.stream().map(article -> new ArticleListDto(
+          article.id(),
+          article.title(),
+          article.description(),
+          article.price(),
+          article.createdAt(),
+          article.status(),
+          article.sellerId(),
+          articleImageDao.findByArticleId(article.id())
+        )).toList();
+    }
 
 }

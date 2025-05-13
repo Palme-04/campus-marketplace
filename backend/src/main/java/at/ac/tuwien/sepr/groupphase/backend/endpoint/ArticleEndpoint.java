@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleListDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Article;
 import at.ac.tuwien.sepr.groupphase.backend.service.ArticleService;
@@ -45,10 +46,12 @@ public class ArticleEndpoint {
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("id", id));
     }
 */
+
     @GetMapping
-    public List<Article> getAllArticles() {
-        return service.getAllArticles();
+    public List<ArticleListDto> getAllArticles() {
+        return service.getAllArticlesWithImages();
     }
+
 
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ArticleService, Article } from '../../../services/article.service';
 import { HttpClientModule } from '@angular/common/http';
 import {WishlistService} from "../../../services/wishlist.service";
+import { environment } from '../../../../environments/environment';
 
 
 @Component({
@@ -15,6 +16,7 @@ import {WishlistService} from "../../../services/wishlist.service";
 export class ArticleListComponent implements OnInit {
   articles: Article[] = [];
   wishlistArticleIds: Set<number> = new Set();
+  backendUrl = environment.backendUrl;
 
   constructor(
     private articleService: ArticleService,
