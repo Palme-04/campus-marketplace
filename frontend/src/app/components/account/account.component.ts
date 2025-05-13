@@ -30,6 +30,10 @@ export class AccountComponent implements OnInit {
       next: (data) => {
         this.user = data;
 
+        if (data.imagePath) {
+          this.previewUrl = "http://localhost:8080/images/" + data.imagePath;
+        }
+
         this.accountForm = this.formBuilder.group({
           username: [data.username, [Validators.required]],
           email: [data.email, [Validators.required, Validators.email]],
@@ -114,6 +118,9 @@ export class AccountComponent implements OnInit {
     this.userService.updateCurrentUser(formData).subscribe({
       next: (updatedUser) => {
         this.user = updatedUser;
+        if (updatedUser.imagePath) {
+          this.previewUrl = "http://localhost:8080/images/" + updatedUser.imagePath;
+        }
         this.editMode = false;
         console.log('User profile updated:', updatedUser);
       },

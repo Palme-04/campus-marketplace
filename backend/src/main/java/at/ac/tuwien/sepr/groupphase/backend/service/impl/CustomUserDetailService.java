@@ -110,7 +110,7 @@ public class CustomUserDetailService implements UserService {
 
         ApplicationUserUpdateDto userUpdateDto = new ApplicationUserUpdateDto(
             userData.username(), userData.email(), imagePath, imageMediaType, userData.zipCode(),
-            userData.city(), userData.firstName(), userData.lastName(), userData.description()
+            userData.city(), userData.description(), userData.firstName(), userData.lastName()
         );
 
         ApplicationUser applicationUser = accountJdbcDao.updateById(id, userUpdateDto);

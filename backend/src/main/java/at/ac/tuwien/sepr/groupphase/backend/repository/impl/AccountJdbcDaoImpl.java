@@ -52,11 +52,11 @@ public class AccountJdbcDaoImpl implements AccountJdbcDao {
             rs.getString("role"),
             rs.getString("status"),
             rs.getString("image_path"),
-            rs.getString("image_media_type"),
             rs.getString("zip_code"),
-            rs.getString("description"),
+            rs.getString("city"),
             rs.getString("firstname"),
-            rs.getString("lastname")
+            rs.getString("lastname"),
+            rs.getString("description")
         );
 
     @Override
@@ -73,8 +73,8 @@ public class AccountJdbcDaoImpl implements AccountJdbcDao {
     public ApplicationUserDetailDto getById(int id) {
         String sql = """
             SELECT id, username, email, role, status,
-                   report_log, image_path, image_media_type,
-                   zip_code, description, firstname, lastname
+                   image_path, zip_code,
+                   city, firstname, lastname, description
             FROM app_user
             WHERE id = ?
             """;
@@ -84,9 +84,9 @@ public class AccountJdbcDaoImpl implements AccountJdbcDao {
     @Override
     public ApplicationUserDetailDto getByEmail(String email) {
         String sql = """
-            SELECT id, username, email, role, status,
-                   image_path, image_media_type, zip_code,
-                   city, description, firstname, lastname
+          SELECT id, username, email, role, status,
+                   image_path, zip_code,
+                   city, firstname, lastname, description
             FROM app_user
              WHERE email = ?
             """;
@@ -97,9 +97,9 @@ public class AccountJdbcDaoImpl implements AccountJdbcDao {
     public ApplicationUserDetailDto findByUsername(String username) {
         try {
             String sql = """
-                    SELECT id, username, email, role, status,
-                           image_path, image_media_type, zip_code,
-                           city, description, firstname, lastname
+               SELECT id, username, email, role, status,
+                   image_path, zip_code,
+                   city, firstname, lastname, description
                     FROM app_user
                     WHERE username = ?
                 """;
@@ -128,11 +128,12 @@ public class AccountJdbcDaoImpl implements AccountJdbcDao {
                     username = ?,
                     email = ?,
                     image_path = ?,
+                    image_media_type = ?,
                     zip_code = ?,
                     city = ?,
+                    description = ?,
                     firstname = ?,
-                    lastname = ?,
-                    description = ?
+                    lastname = ?
                 WHERE id = ?
             """;
 
@@ -140,11 +141,12 @@ public class AccountJdbcDaoImpl implements AccountJdbcDao {
             userData.username(),
             userData.email(),
             userData.imagePath(),
+            userData.imageMediaType(),
             userData.zipCode(),
             userData.city(),
+            userData.description(),
             userData.firstName(),
             userData.lastName(),
-            userData.description(),
             id
         );
         LOGGER.info("Updated rows: {}", rowsAffected);

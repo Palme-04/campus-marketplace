@@ -14,8 +14,8 @@ public record ApplicationUserUpdateDto(
     String imageMediaType,
     String zipCode,
     String city,
+    String description,
     String firstName,
-    String lastName,
-    String description
+    String lastName
 ) {
 }
