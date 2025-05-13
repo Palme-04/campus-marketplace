@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleListDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Article;
 import at.ac.tuwien.sepr.groupphase.backend.service.ArticleService;
@@ -13,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestPart;
@@ -65,6 +67,12 @@ public class ArticleEndpoint {
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("id", id));
     }
 
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ArticleDetailDto> getArticleById(@PathVariable("id") int id) {
+        ArticleDetailDto dto = service.getArticleById(id);
+        return ResponseEntity.ok(dto);
+    }
 
 }
 

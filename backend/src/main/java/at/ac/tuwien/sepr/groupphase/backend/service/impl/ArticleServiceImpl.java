@@ -1,9 +1,12 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleListDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleStatus;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Article;
+import at.ac.tuwien.sepr.groupphase.backend.repository.AccountJdbcDao;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ArticleDao;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ArticleImageDao;
 import at.ac.tuwien.sepr.groupphase.backend.service.ArticleImageService;
@@ -23,12 +26,15 @@ public class ArticleServiceImpl implements ArticleService {
     private final ArticleImageDao articleImageDao;
     private final ArticleImageService articleImageService;
     private final ArticleValidator validator;
+    private final AccountJdbcDao accountJdbcDao;
 
     public ArticleServiceImpl(ArticleDao articleJdbcDao, ArticleImageDao articleImageDao, ArticleImageService articleImageService, ArticleValidator validator) {
+    public ArticleServiceImpl(ArticleDao articleJdbcDao, ArticleValidator validator, AccountJdbcDao accountJdbcDao) {
         this.articleDao = articleJdbcDao;
         this.articleImageDao = articleImageDao;
         this.articleImageService = articleImageService;
         this.validator = validator;
+        this.accountJdbcDao = accountJdbcDao;
     }
 
     @Override
@@ -77,6 +83,24 @@ public class ArticleServiceImpl implements ArticleService {
           article.sellerId(),
           articleImageDao.findByArticleId(article.id())
         )).toList();
+    }
+
+    @Override
+    public ArticleDetailDto getArticleById(int id) {
+        Article a = articleDao.getById(id);
+        ApplicationUserDetailDto seller = accountJdbcDao.getById(a.sellerId());
+        byte[][] images = new byte[0][];
+
+        return new ArticleDetailDto(
+            a.id(),
+            a.title(),
+            a.description(),
+            a.price(),
+            a.createdAt(),
+            a.status(),
+            images,
+            seller
+        );
     }
 
 }
