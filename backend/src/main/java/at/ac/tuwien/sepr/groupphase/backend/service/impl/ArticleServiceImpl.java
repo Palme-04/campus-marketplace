@@ -28,8 +28,7 @@ public class ArticleServiceImpl implements ArticleService {
     private final ArticleValidator validator;
     private final AccountJdbcDao accountJdbcDao;
 
-    public ArticleServiceImpl(ArticleDao articleJdbcDao, ArticleImageDao articleImageDao, ArticleImageService articleImageService, ArticleValidator validator) {
-    public ArticleServiceImpl(ArticleDao articleJdbcDao, ArticleValidator validator, AccountJdbcDao accountJdbcDao) {
+    public ArticleServiceImpl(ArticleDao articleJdbcDao, ArticleImageDao articleImageDao, ArticleImageService articleImageService, ArticleValidator validator, AccountJdbcDao accountJdbcDao) {
         this.articleDao = articleJdbcDao;
         this.articleImageDao = articleImageDao;
         this.articleImageService = articleImageService;
