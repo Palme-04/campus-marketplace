@@ -88,18 +88,20 @@ public class ArticleServiceImpl implements ArticleService {
     public ArticleDetailDto getArticleById(int id) {
         Article a = articleDao.getById(id);
         ApplicationUserDetailDto seller = accountJdbcDao.getById(a.sellerId());
-        byte[][] images = new byte[0][];
+
+        List<String> imageFilenames = articleImageDao.findByArticleId(a.id());
 
         return new ArticleDetailDto(
-            a.id(),
-            a.title(),
-            a.description(),
-            a.price(),
-            a.createdAt(),
-            a.status(),
-            images,
-            seller
+          a.id(),
+          a.title(),
+          a.description(),
+          a.price(),
+          a.createdAt(),
+          a.status(),
+          imageFilenames,
+          seller
         );
     }
+
 
 }

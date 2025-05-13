@@ -4,12 +4,13 @@ import { ArticleService, Article } from '../../../services/article.service';
 import { HttpClientModule } from '@angular/common/http';
 import {WishlistService} from "../../../services/wishlist.service";
 import { environment } from '../../../../environments/environment';
+import {RouterLink} from "@angular/router";
 
 
 @Component({
   selector: 'app-article-list',
   standalone: true,
-  imports: [CommonModule, HttpClientModule],
+  imports: [CommonModule, HttpClientModule, RouterLink],
   templateUrl: './article-list.component.html',
   styleUrls: ['./article-list.component.scss']
 })

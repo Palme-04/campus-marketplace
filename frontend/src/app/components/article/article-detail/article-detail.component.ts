@@ -3,6 +3,7 @@ import {CommonModule} from "@angular/common";
 import {ActivatedRoute, RouterModule} from "@angular/router";
 import {ArticleDetailDto, ArticleService} from "../../../services/article.service";
 import {WishlistService} from "../../../services/wishlist.service";
+import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-article-detail',
@@ -14,6 +15,7 @@ import {WishlistService} from "../../../services/wishlist.service";
 export class ArticleDetailComponent implements OnInit {
   article: ArticleDetailDto | null = null;
   isInWishlist: boolean = false;
+  backendUrl = environment.backendUrl;
 
   constructor(
     private route: ActivatedRoute,
@@ -54,14 +56,15 @@ export class ArticleDetailComponent implements OnInit {
   prevImage(): void {
     if (this.article) {
       this.selectedImageIndex =
-        (this.selectedImageIndex - 1 + this.article.imageFiles.length) % this.article.imageFiles.length;
+        (this.selectedImageIndex - 1 + this.article.imageFilenames.length) % this.article.imageFilenames.length;
     }
   }
 
   nextImage(): void {
     if (this.article) {
       this.selectedImageIndex =
-        (this.selectedImageIndex + 1) % this.article.imageFiles.length;
+        (this.selectedImageIndex + 1) % this.article.imageFilenames.length;
     }
   }
+
 }

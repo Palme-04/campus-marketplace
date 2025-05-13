@@ -1,22 +1,31 @@
 <div *ngIf="article" class="container mt-5">
-  <div class="d-flex" style="gap: 2rem; max-width: 1200px; width: 100%;">
+  <div class="d-flex flex-wrap" style="gap: 2rem; max-width: 1200px; width: 100%;">
 
     <div class="d-flex flex-column align-items-center" style="flex: 2;">
-      <img [src]="'data:image/jpeg;base64,' + article.imageFiles[selectedImageIndex]"
+      <img *ngIf="article?.imageFilenames?.length"
+           [src]="'http://localhost:8080/api/images/' + article.imageFilenames[selectedImageIndex]"
            class="img-thumbnail mb-3"
-           style="max-height: 400px; object-fit: contain;" />
+           style="max-height: 400px; object-fit: contain;"  alt=""/>
+
 
       <div class="d-flex gap-2 mb-2">
-        <img *ngFor="let img of article.imageFiles; let i = index"
-             (click)="selectedImageIndex = i"
-             [src]="'data:image/jpeg;base64,' + img"
-             [class.border]="selectedImageIndex === i"
-             class="img-thumbnail"
-             style="height: 50px; width: 50px; object-fit: cover; cursor: pointer;" />
+        <ng-container *ngIf="article?.imageFilenames?.length">
+          <img *ngFor="let img of article.imageFilenames; let i = index"
+               (click)="selectedImageIndex = i"
+               [src]="'http://localhost:8080/api/images/' + img"
+               [class.border]="selectedImageIndex === i"
+               class="img-thumbnail"
+               style="height: 50px; width: 50px; object-fit: cover; cursor: pointer;"  alt=""/>
+        </ng-container>
+
       </div>
+
       <div>
         <button class="btn btn-link" (click)="prevImage()">←</button>
-        Picture {{ selectedImageIndex + 1 }} of {{ article.imageFiles.length }}
+        <ng-container *ngIf="article?.imageFilenames?.length">
+          Picture {{ selectedImageIndex + 1 }} of {{ article.imageFilenames.length }}
+        </ng-container>
+
         <button class="btn btn-link" (click)="nextImage()">→</button>
       </div>
     </div>
@@ -36,7 +45,6 @@
           </div>
           <button class="btn btn-secondary btn-sm">Go To Profile</button>
         </div>
-        <div class="mt-2" style="width: 40px; height: 40px; background-color: green;"></div>
       </div>
 
       <p class="fw-bold fst-italic"><strong>Status:</strong><br>{{ article.status }}</p>

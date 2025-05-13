@@ -20,13 +20,20 @@
                         <p class="card-text">{{ article.description }}</p>
                         <span class="badge bg-primary">{{ article.price }} €</span>
                     </div>
-                    <button
-                            (click)="toggleWishlist(article)"
-                            [class.text-warning]="inWishlist(article)"
-                            class="btn btn-outline-secondary btn-sm mt-2"
-                            [attr.title]="inWishlist(article) ? 'Remove from wishlist' : 'Add to wishlist'">
-                        <i class="bi" [ngClass]="inWishlist(article) ? 'bi-star-fill' : 'bi-star'"></i>
-                    </button>
+
+                    <div class="d-flex flex-column align-items-end gap-2">
+                        <button
+                                (click)="toggleWishlist(article)"
+                                [class.text-warning]="inWishlist(article)"
+                                class="btn btn-outline-secondary btn-sm"
+                                [attr.title]="inWishlist(article) ? 'Remove from wishlist' : 'Add to wishlist'">
+                            <i class="bi" [ngClass]="inWishlist(article) ? 'bi-star-fill' : 'bi-star'"></i>
+                        </button>
+
+                        <a [routerLink]="['/articles', article.id]" class="btn btn-primary btn-sm">
+                            View Details
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>

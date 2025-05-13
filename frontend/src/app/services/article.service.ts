@@ -27,7 +27,7 @@ export interface ArticleDetailDto {
   price: number;
   createdAt: string;
   status: string;
-  imageFiles: string[];
+  imageFilenames: string[]
   seller: Seller;
 }
 
