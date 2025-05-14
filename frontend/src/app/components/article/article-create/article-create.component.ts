@@ -4,6 +4,7 @@ import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angula
 import { ArticleService } from '../../../services/article.service';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
+import {ToastrService} from "ngx-toastr";
 
 @Component({
   selector: 'app-article-create',
@@ -20,7 +21,8 @@ export class ArticleCreateComponent {
   constructor(
       private fb: FormBuilder,
       private articleService: ArticleService,
-      private router: Router
+      private router: Router,
+      private toastr: ToastrService
   ) {
     this.form = this.fb.group({
       title: ['', Validators.required],
@@ -49,8 +51,9 @@ export class ArticleCreateComponent {
     if (this.form.valid) {
       this.articleService.createArticleWithImages(this.form.value, this.selectedImages).subscribe({
         next: (response) => {
-          alert('Artikel erfolgreich erstellt!');
-          this.router.navigate(['/articles', response.id]);
+          this.toastr.success('Article created successfully!');
+          this.router.navigate(['/articles']);
+          //this.router.navigate(['/articles', response.id]);
         },
         error: (err) => {
           console.error('Error creating article:', err);
