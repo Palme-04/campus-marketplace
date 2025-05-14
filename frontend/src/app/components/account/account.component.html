@@ -51,14 +51,14 @@
                          style="width: 100%; height: 100%; object-fit: contain;" />
                   </div>
                   <label for="imageUpload" class="form-label mt-2">Profile Image</label>
-                  <input type="file" id="imageUpload" (change)="onImageSelected($event)" class="form-control">
+                  <input type="file" maxlength="50" id="imageUpload" (change)="onImageSelected($event)" class="form-control">
                 </div>
 
                 <!-- Eingabefelder rechts -->
                 <div class="col-md-8">
                   <div class="mb-3">
                     <label for="username" class="form-label">Username</label>
-                    <input id="username" class="form-control" formControlName="username">
+                    <input id="username" maxlength="50" class="form-control" formControlName="username">
                     <div *ngIf="submitted && accountForm.controls.username.invalid" class="text-danger">
                       Username is required.
                     </div>
@@ -66,7 +66,7 @@
 
                   <div class="mb-3">
                     <label for="firstName" class="form-label">First Name</label>
-                    <input id="firstName" class="form-control" formControlName="firstName">
+                    <input id="firstName" maxlength="50" class="form-control" formControlName="firstName">
                     <div *ngIf="submitted && accountForm.controls.firstName.invalid" class="text-danger">
                       First name is required.
                     </div>
@@ -74,7 +74,7 @@
 
                   <div class="mb-3">
                     <label for="lastName" class="form-label">Last Name</label>
-                    <input id="lastName" class="form-control" formControlName="lastName">
+                    <input id="lastName" maxlength="50" class="form-control" formControlName="lastName">
                     <div *ngIf="submitted && accountForm.controls.lastName.invalid" class="text-danger">
                       Last name is required.
                     </div>
@@ -82,7 +82,7 @@
 
                   <div class="mb-3">
                     <label for="email" class="form-label">Email</label>
-                    <input id="email" class="form-control" formControlName="email">
+                    <input id="email" maxlength="50" class="form-control" formControlName="email">
                     <div *ngIf="submitted && accountForm.controls.email.invalid" class="text-danger">
                       <div *ngIf="accountForm.controls.email.errors?.['required']">Email is required.</div>
                       <div *ngIf="accountForm.controls.email.errors?.['email']">Email format is invalid.</div>
@@ -92,17 +92,17 @@
                   <div class="row mb-3">
                     <div class="col">
                       <label for="zip" class="form-label">ZIP</label>
-                      <input id="zip" class="form-control" formControlName="zipCode">
+                      <input id="zip" maxlength="50" class="form-control" formControlName="zipCode">
                     </div>
                     <div class="col">
                       <label for="city" class="form-label">City</label>
-                      <input id="city" class="form-control" formControlName="city">
+                      <input id="city" maxlength="50" class="form-control" formControlName="city">
                     </div>
                   </div>
 
                   <div class="mb-3">
                     <label for="description" class="form-label">Description</label>
-                    <textarea id="description" class="form-control" formControlName="description" rows="3"></textarea>
+                    <textarea id="description" maxlength="200" class="form-control" formControlName="description" rows="3"></textarea>
                   </div>
                 </div>
               </div>

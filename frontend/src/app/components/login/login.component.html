@@ -20,7 +20,7 @@
 
             <div class="form-group">
               <label for="inputUsername">Email</label>
-              <input type="text" name="username" formControlName="username" class="form-control" id="inputUsername"
+              <input type="text" name="username" maxlength="50" formControlName="username" class="form-control" id="inputUsername"
                      aria-describedby="usernameHelp" placeholder="Enter email">
               <div *ngIf="submitted && loginForm.controls.username.errors" class="error">
                 <small class="form-text text-warning" *ngIf="loginForm.controls.username.errors.required">Your email is
@@ -31,7 +31,7 @@
 
             <div class="form-group">
               <label for="password">Password</label>
-              <input type="password" name="password" formControlName="password" class="form-control" id="password"
+              <input type="password" name="password" maxlength="50" formControlName="password" class="form-control" id="password"
                      placeholder="Password">
               <div *ngIf="submitted && loginForm.controls.password.errors" class="error">
                 <small class="form-text text-warning" *ngIf="loginForm.controls.password.errors.required">Your password
