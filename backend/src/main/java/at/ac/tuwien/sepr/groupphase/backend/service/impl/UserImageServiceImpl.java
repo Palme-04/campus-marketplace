@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.AccountJdbcDao;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserImageService;
 import at.ac.tuwien.sepr.groupphase.backend.repository.UserImageRepository;
@@ -29,6 +30,7 @@ public class UserImageServiceImpl implements UserImageService {
 
     private final AccountJdbcDao dao;
     private final UserImageRepository imageRepo;
+    private final ImageValidator imageValidator;
 
     /**
      * Constructs a new instance of {@link UserImageServiceImpl}.
@@ -37,9 +39,10 @@ public class UserImageServiceImpl implements UserImageService {
      * @param imageRepo the {@link UserImageRepository} used for saving and deleting image files on disk
      */
     @Autowired
-    public UserImageServiceImpl(AccountJdbcDao dao, UserImageRepository imageRepo) {
+    public UserImageServiceImpl(AccountJdbcDao dao, UserImageRepository imageRepo, ImageValidator imageValidator) {
         this.dao = dao;
         this.imageRepo = imageRepo;
+        this.imageValidator = imageValidator;
     }
 
     /**
@@ -48,6 +51,12 @@ public class UserImageServiceImpl implements UserImageService {
     @Override
     public String saveImage(MultipartFile file) throws IOException {
         LOG.trace("saveImage(fileName={})", file.getOriginalFilename());
+
+        var errors = imageValidator.validate(file);
+        if (!errors.isEmpty()) {
+            throw new ValidationException(String.join("\n", errors));
+        }
+
         return imageRepo.save(file);
     }
 
