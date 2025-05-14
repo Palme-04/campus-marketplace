@@ -23,7 +23,7 @@ import java.util.UUID;
  */
 @Repository
 public class UserImageFileRepository implements UserImageRepository {
-    @Value("../uploads/users")
+    @Value("${article.images.path}")
     private String uploadDir;
 
     private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());

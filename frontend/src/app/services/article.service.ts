@@ -17,6 +17,26 @@ export interface Article {
     createdAt: string;
     status: string;
     sellerId: number;
+    imageFilenames?: string[];
+}
+
+export interface ArticleDetailDto {
+  id: number;
+  title: string;
+  description: string;
+  price: number;
+  createdAt: string;
+  status: string;
+  imageFilenames: string[]
+  seller: Seller;
+}
+
+export interface Seller {
+  id: number;
+  username: string;
+  email: string;
+  role: string;
+  status: string;
 }
 
 const baseUri = environment.backendUrl + '/api/articles';
@@ -31,7 +51,22 @@ export class ArticleService {
         return this.http.post<{ id: number }>(baseUri, dto);
     }
 
+    createArticleWithImages(dto: ArticleCreateDto, images: File[]): Observable<{ id: number }> {
+        const formData = new FormData();
+        formData.append('article', new Blob([JSON.stringify(dto)], { type: 'application/json' }));
+
+        images.forEach((file, index) => {
+            formData.append('images', file); // key stays "images" for multiple files
+        });
+
+        return this.http.post<{ id: number }>(baseUri, formData);
+    }
+
     getAllArticles(): Observable<Article[]> {
         return this.http.get<Article[]>(baseUri);
+    }
+
+    getArticleById(id: number): Observable<ArticleDetailDto> {
+        return this.http.get<ArticleDetailDto>(`${baseUri}/${id}`);
     }
 }

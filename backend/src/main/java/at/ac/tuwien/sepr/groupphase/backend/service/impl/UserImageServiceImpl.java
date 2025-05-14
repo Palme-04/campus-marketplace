@@ -23,7 +23,7 @@ import java.lang.invoke.MethodHandles;
 @Service
 public class UserImageServiceImpl implements UserImageService {
 
-    @Value("../uploads/users")
+    @Value("${article.images.path}")
     private String uploadDir;
     private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 

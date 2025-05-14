@@ -1,24 +1,26 @@
-// article-create.component.ts
+
 import { Component } from '@angular/core';
-import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ArticleService } from '../../../services/article.service';
 import { Router } from '@angular/router';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-article-create',
   standalone: true,
-  imports: [
-    ReactiveFormsModule
-  ],
-  templateUrl: './article-create.component.html'
+  imports: [ReactiveFormsModule, CommonModule],
+  templateUrl: './article-create.component.html',
+  styleUrls: ['./article-create.component.scss']
 })
 export class ArticleCreateComponent {
   form: FormGroup;
+  selectedImages: File[] = [];
+  imagePreviews: string[] = [];
 
   constructor(
-    private fb: FormBuilder,
-    private articleService: ArticleService,
-    private router: Router
+      private fb: FormBuilder,
+      private articleService: ArticleService,
+      private router: Router
   ) {
     this.form = this.fb.group({
       title: ['', Validators.required],
@@ -27,21 +29,34 @@ export class ArticleCreateComponent {
     });
   }
 
+  onImageSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (!input.files) return;
+
+    this.selectedImages = Array.from(input.files);
+    this.imagePreviews = [];
+
+    for (const file of this.selectedImages) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        this.imagePreviews.push(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
   onSubmit() {
     if (this.form.valid) {
-      console.log('Form Value:', this.form.value);
-      this.articleService.createArticle(this.form.value).subscribe({
-        next: response => {
-          console.log('Article created:', response);
+      this.articleService.createArticleWithImages(this.form.value, this.selectedImages).subscribe({
+        next: (response) => {
           alert('Artikel erfolgreich erstellt!');
           this.router.navigate(['/articles', response.id]);
         },
-        error: err => {
+        error: (err) => {
           console.error('Error creating article:', err);
           alert('Fehler beim Erstellen: ' + (err.error?.message ?? 'Unbekannter Fehler'));
         }
       });
     }
   }
-
 }

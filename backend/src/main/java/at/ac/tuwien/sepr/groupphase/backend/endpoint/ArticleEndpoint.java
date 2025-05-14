@@ -1,21 +1,27 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleListDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Article;
 import at.ac.tuwien.sepr.groupphase.backend.service.ArticleService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
@@ -31,7 +37,7 @@ public class ArticleEndpoint {
         this.service = service;
     }
 
-    @PostMapping
+    /*@PostMapping
     @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
     public ResponseEntity<?> createArticle(@RequestBody ArticleCreateDto dto) {
         ApplicationUser user = (ApplicationUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
@@ -41,10 +47,31 @@ public class ArticleEndpoint {
         int id = service.createArticle(dto, userId);
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("id", id));
     }
+*/
 
     @GetMapping
-    public List<Article> getAllArticles() {
-        return service.getAllArticles();
+    public List<ArticleListDto> getAllArticles() {
+        return service.getAllArticlesWithImages();
+    }
+
+
+
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
+    public ResponseEntity<?> createArticle(
+        @RequestPart("article") ArticleCreateDto dto,
+        @RequestPart(value = "images", required = false) List<MultipartFile> images) throws IOException {
+
+        ApplicationUser user = (ApplicationUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        int id = service.createArticleWithImages(dto, user.getId(), images);
+        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("id", id));
+    }
+
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ArticleDetailDto> getArticleById(@PathVariable("id") int id) {
+        ArticleDetailDto dto = service.getArticleById(id);
+        return ResponseEntity.ok(dto);
     }
 
 }

@@ -14,6 +14,7 @@ import { ReactiveFormsModule } from '@angular/forms';
     ReactiveFormsModule,
     NgIf
   ],
+  standalone: true,
   styleUrls: ['./account.component.scss']
 })
 export class AccountComponent implements OnInit {
@@ -31,7 +32,7 @@ export class AccountComponent implements OnInit {
         this.user = data;
 
         if (data.imagePath) {
-          this.previewUrl = "http://localhost:8080/images/" + data.imagePath;
+          this.previewUrl = "http://localhost:8080/api/images/" + data.imagePath;
         }
 
         this.accountForm = this.formBuilder.group({
@@ -119,7 +120,7 @@ export class AccountComponent implements OnInit {
       next: (updatedUser) => {
         this.user = updatedUser;
         if (updatedUser.imagePath) {
-          this.previewUrl = "http://localhost:8080/images/" + updatedUser.imagePath;
+          this.previewUrl = "http://localhost:8080/api/images/" + updatedUser.imagePath;
         }
         this.editMode = false;
         console.log('User profile updated:', updatedUser);
