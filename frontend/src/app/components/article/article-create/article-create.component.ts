@@ -57,7 +57,12 @@ export class ArticleCreateComponent {
         },
         error: (err) => {
           console.error('Error creating article:', err);
-          alert('Fehler beim Erstellen: ' + (err.error?.message ?? 'Unbekannter Fehler'));
+
+          const errors: string[] = err?.error?.errors || err?.error?.message?.split('\n') || ['Unknown error'];
+
+          errors.forEach(errorMsg => {
+            this.toastr.error(errorMsg);
+          });
         }
       });
     }
