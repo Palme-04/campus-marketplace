@@ -4,6 +4,7 @@ import {FormsModule} from "@angular/forms";
 import {NgIf} from "@angular/common";
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { ReactiveFormsModule } from '@angular/forms';
+import {ToastrService} from "ngx-toastr";
 
 
 @Component({
@@ -24,7 +25,7 @@ export class AccountComponent implements OnInit {
   submitted = false;
 
 
-  constructor(private userService: UserService,  private formBuilder: UntypedFormBuilder) {}
+  constructor(private userService: UserService,  private formBuilder: UntypedFormBuilder, private toastr: ToastrService) {}
 
   ngOnInit(): void {
     this.userService.getCurrentUser().subscribe({
@@ -123,12 +124,16 @@ export class AccountComponent implements OnInit {
           this.previewUrl = "http://localhost:8080/api/images/" + updatedUser.imagePath;
         }
         this.editMode = false;
-        console.log('User profile updated:', updatedUser);
+        this.toastr.success('Profile updated successfully!');
       },
       error: (err) => {
         console.error('Error updating data:', err);
+
+        const errors: string[] = err?.error?.errors || err?.error?.message?.split('\n') || ['Unexpected error'];
+        errors.forEach(e => this.toastr.error(e));
       }
     });
+
   }
 
 
