@@ -20,10 +20,27 @@ public class ArticleImageServiceImpl implements ArticleImageService {
     @Value("${article.images.path}")
     private String uploadPath;
 
+    private final ImageValidator imageValidator;
+
+    public ArticleImageServiceImpl(ImageValidator imageValidator) {
+        this.imageValidator = imageValidator;
+    }
+
     @Override
     public List<String> saveImages(int articleId, List<MultipartFile> images) throws IOException {
         if (images == null || images.isEmpty()) {
             return List.of();
+        }
+
+        List<String> allValidationErrors = new ArrayList<>();
+
+        for (MultipartFile image : images) {
+            List<String> validationErrors = imageValidator.validate(image);
+            allValidationErrors.addAll(validationErrors);
+        }
+
+        if (!allValidationErrors.isEmpty()) {
+            throw new IllegalArgumentException(String.join("\n", allValidationErrors));
         }
 
         Path dirPath = Paths.get(uploadPath);
@@ -41,3 +58,4 @@ public class ArticleImageServiceImpl implements ArticleImageService {
         return filenames;
     }
 }
+
