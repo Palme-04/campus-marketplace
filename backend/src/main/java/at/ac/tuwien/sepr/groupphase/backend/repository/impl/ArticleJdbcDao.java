@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.repository.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleStatus;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Article;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
@@ -61,7 +62,7 @@ public class ArticleJdbcDao implements ArticleDao {
     }
 
     @Override
-    public List<Article> search(ArticleDetailDto searchParams) {
+    public List<Article> search(ArticleSearchDto searchParams) {
         // Placeholder: empty implementation
         return List.of();
     }
