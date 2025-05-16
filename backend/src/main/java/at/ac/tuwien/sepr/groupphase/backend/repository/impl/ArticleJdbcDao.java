@@ -93,7 +93,9 @@ public class ArticleJdbcDao implements ArticleDao {
         if (searchParams.categories() != null && searchParams.categories().length > 0) {
             sql.append(" AND (");
             for (int i = 0; i < searchParams.categories().length; i++) {
-                if (i > 0) sql.append(" OR ");
+                if (i > 0) {
+                    sql.append(" OR ");
+                }
                 sql.append("category = ?");
                 args.add(searchParams.categories()[i].name());
             }

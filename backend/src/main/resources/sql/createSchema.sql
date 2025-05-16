@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS article (
                                        price DOUBLE NOT NULL,
                                        created_at TIMESTAMP NOT NULL,
                                        status VARCHAR(20) NOT NULL DEFAULT 'AVAILABLE',
-                                       category VARCHAR(20) NOT NULL,
+                                       category VARCHAR(20) NOT NULL DEFAULT 'AlgebraBooks',
                                        seller_id INT NOT NULL
 );
 

@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleCategory;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleStatus;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Article;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
@@ -60,6 +61,7 @@ public class WishlistJdbcDao implements WishlistDao {
             rs.getDouble("price"),
             rs.getTimestamp("created_at").toLocalDateTime(),
             ArticleStatus.valueOf(rs.getString("status")),
+            ArticleCategory.valueOf(rs.getString("category")),
             rs.getInt("seller_id")
         );
     }
