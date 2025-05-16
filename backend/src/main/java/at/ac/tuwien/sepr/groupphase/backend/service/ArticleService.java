@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.service;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Article;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -21,4 +22,6 @@ public interface ArticleService {
 
 
     ArticleDetailDto getArticleById(int id);
+
+    List<ArticleListDto> searchArticles(ArticleSearchDto searchParams);
 }

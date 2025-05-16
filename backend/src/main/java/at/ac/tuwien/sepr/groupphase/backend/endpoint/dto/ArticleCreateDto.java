@@ -4,6 +4,7 @@ public record ArticleCreateDto(
     String title,
     String description,
     Double price,
+    ArticleCategory category,
     byte[][] imageFiles
 ) {}
 

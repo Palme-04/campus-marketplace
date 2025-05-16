@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import org.springframework.stereotype.Component;
 
@@ -15,6 +16,21 @@ public class ArticleValidator {
         }
         if (request.price() == null || request.price() <= 0) {
             throw new ValidationException("Price must be greater than 0");
+        }
+    }
+
+    public void validateSearch(ArticleSearchDto searchDto) {
+        if (searchDto.searchTerm() != null && searchDto.searchTerm().length() > 255) {
+            throw new ValidationException("Search term is too long");
+        }
+        if (searchDto.minPrice() < 0 && searchDto.minPrice() != -1) {
+            throw new ValidationException("Minimum price cannot be negative");
+        }
+        if (searchDto.maxPrice() < 0 && searchDto.maxPrice() != -1) {
+            throw new ValidationException("Maximum price cannot be negative");
+        }
+        if (searchDto.maxPrice() > 0 && searchDto.minPrice() > searchDto.maxPrice()) {
+            throw new ValidationException("Minimum price cannot be greater than maximum price");
         }
     }
 }

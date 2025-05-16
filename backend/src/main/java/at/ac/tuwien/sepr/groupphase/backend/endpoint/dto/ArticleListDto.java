@@ -10,6 +10,7 @@ public record ArticleListDto(
     Double price,
     LocalDateTime createdAt,
     ArticleStatus status,
+    ArticleCategory category,
     int sellerId,
     List<String> imageFilenames
 ) {}

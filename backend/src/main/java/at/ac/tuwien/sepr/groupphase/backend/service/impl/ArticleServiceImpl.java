@@ -4,6 +4,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserDetailDt
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleStatus;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Article;
 import at.ac.tuwien.sepr.groupphase.backend.repository.AccountJdbcDao;
@@ -27,13 +28,16 @@ public class ArticleServiceImpl implements ArticleService {
     private final ArticleImageService articleImageService;
     private final ArticleValidator validator;
     private final AccountJdbcDao accountJdbcDao;
+    private final ArticleValidator articleValidator;
 
-    public ArticleServiceImpl(ArticleDao articleJdbcDao, ArticleImageDao articleImageDao, ArticleImageService articleImageService, ArticleValidator validator, AccountJdbcDao accountJdbcDao) {
+    public ArticleServiceImpl(ArticleDao articleJdbcDao, ArticleImageDao articleImageDao, ArticleImageService articleImageService, ArticleValidator validator, AccountJdbcDao accountJdbcDao,
+                              ArticleValidator articleValidator) {
         this.articleDao = articleJdbcDao;
         this.articleImageDao = articleImageDao;
         this.articleImageService = articleImageService;
         this.validator = validator;
         this.accountJdbcDao = accountJdbcDao;
+        this.articleValidator = articleValidator;
     }
 
     @Override
@@ -73,14 +77,15 @@ public class ArticleServiceImpl implements ArticleService {
         List<Article> articles = articleDao.getAll();
 
         return articles.stream().map(article -> new ArticleListDto(
-          article.id(),
-          article.title(),
-          article.description(),
-          article.price(),
-          article.createdAt(),
-          article.status(),
-          article.sellerId(),
-          articleImageDao.findByArticleId(article.id())
+            article.id(),
+            article.title(),
+            article.description(),
+            article.price(),
+            article.createdAt(),
+            article.status(),
+            article.category(),
+            article.sellerId(),
+            articleImageDao.findByArticleId(article.id())
         )).toList();
     }
 
@@ -98,9 +103,28 @@ public class ArticleServiceImpl implements ArticleService {
           a.price(),
           a.createdAt(),
           a.status(),
+          a.category(),
           imageFilenames,
           seller
         );
+    }
+
+    @Override
+    public List<ArticleListDto> searchArticles(ArticleSearchDto searchParams) {
+        articleValidator.validateSearch(searchParams);
+        List<Article> articles = articleDao.search(searchParams);
+
+        return articles.stream().map(article -> new ArticleListDto(
+            article.id(),
+            article.title(),
+            article.description(),
+            article.price(),
+            article.createdAt(),
+            article.status(),
+            article.category(),
+            article.sellerId(),
+            articleImageDao.findByArticleId(article.id())
+        )).toList();
     }
 
 

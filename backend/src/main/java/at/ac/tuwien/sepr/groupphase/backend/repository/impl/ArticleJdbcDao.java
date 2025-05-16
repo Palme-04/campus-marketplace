@@ -67,7 +67,7 @@ public class ArticleJdbcDao implements ArticleDao {
     public List<Article> search(ArticleSearchDto searchParams) {
         StringBuilder sql = new StringBuilder("SELECT * FROM article WHERE 1=1");
 
-        // Tokenisiere searchTerm (nach Leerzeichen)
+        // tokenize searchTerm (nach Leerzeichen)
         List<Object> args = new ArrayList<>();
         if (searchParams.searchTerm() != null && !searchParams.searchTerm().isBlank()) {
             String[] tokens = searchParams.searchTerm().trim().split("\\s+");
@@ -79,7 +79,7 @@ public class ArticleJdbcDao implements ArticleDao {
             }
         }
 
-        // Preisgrenzen
+        // price
         if (searchParams.minPrice() >= 0) {
             sql.append(" AND price >= ?");
             args.add(searchParams.minPrice());
@@ -89,7 +89,7 @@ public class ArticleJdbcDao implements ArticleDao {
             args.add(searchParams.maxPrice());
         }
 
-        // Kategorien
+        // categories
         if (searchParams.categories() != null && searchParams.categories().length > 0) {
             sql.append(" AND (");
             for (int i = 0; i < searchParams.categories().length; i++) {

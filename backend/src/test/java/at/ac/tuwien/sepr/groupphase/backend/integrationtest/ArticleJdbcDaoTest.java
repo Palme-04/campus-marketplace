@@ -41,6 +41,7 @@ public class ArticleJdbcDaoTest {
           "Test Article",
           "This is a test description",
           29.99,
+          ArticleCategory.LectureScriptCopies,
           null
         );
     }
@@ -100,5 +101,11 @@ public class ArticleJdbcDaoTest {
         searchDto = new ArticleSearchDto("new", categories, -1, 40.00);
         foundArticles = articleJdbcDao.search(searchDto);
         assertThat(foundArticles.size()).isEqualTo(1);
+
+        // no restrictions
+        categories = new ArticleCategory[]{ArticleCategory.AlgebraBooks, ArticleCategory.LectureScriptCopies};
+        searchDto = new ArticleSearchDto(" ", categories, -1, -1);
+        foundArticles = articleJdbcDao.search(searchDto);
+        assertThat(foundArticles.size()).isEqualTo(10);
     }
 }
