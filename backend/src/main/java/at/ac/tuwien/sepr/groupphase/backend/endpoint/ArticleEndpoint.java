@@ -1,8 +1,10 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleCategory;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Article;
 import at.ac.tuwien.sepr.groupphase.backend.service.ArticleService;
@@ -17,6 +19,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
@@ -72,6 +75,23 @@ public class ArticleEndpoint {
     public ResponseEntity<ArticleDetailDto> getArticleById(@PathVariable("id") int id) {
         ArticleDetailDto dto = service.getArticleById(id);
         return ResponseEntity.ok(dto);
+    }
+
+    @GetMapping("/search")
+    public List<ArticleListDto> searchArticles(
+        @RequestParam(required = false) String searchTerm,
+        @RequestParam(required = false) Double minPrice,
+        @RequestParam(required = false) Double maxPrice,
+        @RequestParam(required = false) List<ArticleCategory> categories
+    ) {
+        ArticleSearchDto searchDto = new ArticleSearchDto(
+            searchTerm,
+            categories != null ? categories.toArray(new ArticleCategory[0]) : new ArticleCategory[0],
+            minPrice != null ? minPrice : -1,
+            maxPrice != null ? maxPrice : -1
+        );
+
+        return service.searchArticles(searchDto);
     }
 
 }
