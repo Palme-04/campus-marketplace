@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleCategory;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleSearchDto;
@@ -17,6 +18,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -63,8 +65,41 @@ public class ArticleJdbcDao implements ArticleDao {
 
     @Override
     public List<Article> search(ArticleSearchDto searchParams) {
-        // Placeholder: empty implementation
-        return List.of();
+        StringBuilder sql = new StringBuilder("SELECT * FROM article WHERE 1=1");
+
+        // Tokenisiere searchTerm (nach Leerzeichen)
+        List<Object> args = new ArrayList<>();
+        if (searchParams.searchTerm() != null && !searchParams.searchTerm().isBlank()) {
+            String[] tokens = searchParams.searchTerm().trim().split("\\s+");
+            for (String token : tokens) {
+                sql.append(" AND (LOWER(title) LIKE ? OR LOWER(description) LIKE ?)");
+                String likePattern = "%" + token.toLowerCase() + "%";
+                args.add(likePattern);
+                args.add(likePattern);
+            }
+        }
+
+        // Preisgrenzen
+        if (searchParams.minPrice() >= 0) {
+            sql.append(" AND price >= ?");
+            args.add(searchParams.minPrice());
+        }
+        if (searchParams.maxPrice() >= 0) {
+            sql.append(" AND price <= ?");
+            args.add(searchParams.maxPrice());
+        }
+
+        // Kategorien
+        if (searchParams.categories() != null && searchParams.categories().length > 0) {
+            sql.append(" AND (");
+            for (int i = 0; i < searchParams.categories().length; i++) {
+                if (i > 0) sql.append(" OR ");
+                sql.append("category = ?");
+                args.add(searchParams.categories()[i].name());
+            }
+            sql.append(")");
+        }
+        return jdbcTemplate.query(sql.toString(), this::mapRow, args.toArray());
     }
 
     @Override
@@ -130,6 +165,7 @@ public class ArticleJdbcDao implements ArticleDao {
             rs.getDouble("price"),
             rs.getTimestamp("created_at").toLocalDateTime(),
             ArticleStatus.valueOf(rs.getString("status")),
+            ArticleCategory.valueOf(rs.getString("category")),
             rs.getInt("seller_id")
         );
     }
