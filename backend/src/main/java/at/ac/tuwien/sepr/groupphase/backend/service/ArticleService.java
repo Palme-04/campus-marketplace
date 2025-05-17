@@ -19,6 +19,7 @@ public interface ArticleService {
 
     List<ArticleListDto> getAllArticlesWithImages();
 
+    List<ArticleListDto> getAllArticlesWithImages(int userId);
 
     ArticleDetailDto getArticleById(int id);
 }

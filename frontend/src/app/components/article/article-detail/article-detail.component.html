@@ -61,17 +61,19 @@
                   <br />
                   <small>{{ article.seller.email }}</small>
                 </div>
-                <button class="btn btn-outline-dark btn-sm">Go To Profile</button>
+                <button *ngIf="!isOwnArticle" class="btn btn-outline-dark btn-sm"   [routerLink]="['/account', article.seller.id]">Go To Profile</button>
+                <button *ngIf="isOwnArticle" class="btn btn-outline-dark btn-sm"   [routerLink]="['/account', article.seller.id]">Go To My Profile</button>
+
               </div>
             </div>
 
             <!-- Buttons -->
             <div class="d-grid gap-2">
-              <button (click)="toggleWishlist()" class="btn btn-outline-secondary">
+              <button *ngIf="!isOwnArticle"  (click)="toggleWishlist()" class="btn btn-outline-secondary">
                 <i class="bi" [ngClass]="isInWishlist ? 'bi-star-fill text-warning' : 'bi-star'"></i>
                 {{ isInWishlist ? 'Remove from Wishlist' : 'Add to Wishlist' }}
               </button>
-              <button class="btn btn-primary">Contact Seller</button>
+              <button *ngIf="!isOwnArticle" class="btn btn-primary">Contact Seller</button>
             </div>
           </div>
         </div>

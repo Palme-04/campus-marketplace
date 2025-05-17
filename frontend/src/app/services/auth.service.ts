@@ -91,4 +91,16 @@ export class AuthService {
     return date;
   }
 
+  getCurrentUserEmail(): string | null {
+    const token = this.getToken();
+    if (token) {
+      const decoded: any = jwtDecode(token);
+      return decoded.sub || null;
+    }
+    return null;
+  }
+
+
+
+
 }

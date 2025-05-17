@@ -21,7 +21,10 @@ const routes: Routes = [
   {path: 'articles/:id', canActivate: [AuthGuard], component: ArticleDetailComponent},
   {path: 'articles', canActivate: [AuthGuard], component: ArticleListComponent},
   {path: 'wishlist', canActivate: [AuthGuard], component: WishlistComponent},
+  {path: 'account/:id', component: AccountComponent},
   {path: 'account', canActivate: mapToCanActivate([AuthGuard]),component: AccountComponent},
+
+
 ];
 
 @NgModule({

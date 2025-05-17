@@ -121,6 +121,13 @@ public class ArticleJdbcDao implements ArticleDao {
         return jdbcTemplate.query(sql, this::mapRow);
     }
 
+    public List<Article> getAllFromUser(int userId) {
+
+        String sql = "SELECT * FROM article WHERE seller_id = ?";
+
+        return jdbcTemplate.query(sql, this::mapRow, userId);
+    }
+
     private Article mapRow(ResultSet rs, int rowNum) throws SQLException {
         return new Article(
             rs.getInt("id"),

@@ -13,11 +13,13 @@ import org.springframework.security.core.context.SecurityContextHolder;
 
 import at.ac.tuwien.sepr.groupphase.backend.mapper.ApplicationUserMapper;
 
+
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -56,6 +58,15 @@ public class UserEndpoint {
 
         ApplicationUser entity = userService.updateApplicationUserById(user.getId(), userData, image);
         ApplicationUserDetailDto dto = ApplicationUserMapper.entityToDetailDto(entity);
+        return ResponseEntity.ok(dto);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ApplicationUserDetailDto> getUserById(@PathVariable("id") int id) {
+        LOGGER.info("Requested profile data of user with id: '{}'", id);
+
+
+        ApplicationUserDetailDto dto = userService.findApplicationUserById(id);
         return ResponseEntity.ok(dto);
     }
 }

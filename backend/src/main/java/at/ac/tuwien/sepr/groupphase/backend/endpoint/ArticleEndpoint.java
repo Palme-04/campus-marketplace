@@ -74,5 +74,12 @@ public class ArticleEndpoint {
         return ResponseEntity.ok(dto);
     }
 
+
+    @GetMapping("/user/{id}")
+    public List<ArticleListDto> getAllArticlesOfUser(@PathVariable("id") int userId) {
+        return service.getAllArticlesWithImages(userId);
+    }
+
+
 }
 

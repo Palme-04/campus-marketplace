@@ -66,6 +66,11 @@ export class ArticleService {
         return this.http.get<Article[]>(baseUri);
     }
 
+  getAllArticlesFromUser(id:string): Observable<Article[]> {
+
+    return this.http.get<Article[]>(`${baseUri}/user/${id}`);
+  }
+
     getArticleById(id: number): Observable<ArticleDetailDto> {
         return this.http.get<ArticleDetailDto>(`${baseUri}/${id}`);
     }

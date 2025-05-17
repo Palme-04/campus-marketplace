@@ -1,9 +1,14 @@
 import { Component, OnInit } from '@angular/core';
 import { UserService, User } from 'src/app/services/user.service';
 import {FormsModule} from "@angular/forms";
-import {NgIf} from "@angular/common";
+import {NgClass, NgForOf, NgIf} from "@angular/common";
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { ReactiveFormsModule } from '@angular/forms';
+import {Article, ArticleService} from "../../services/article.service";
+import {WishlistService} from "../../services/wishlist.service";
+import {environment} from "../../../environments/environment";
+import {ActivatedRoute, RouterLink} from "@angular/router";
+import {AuthService} from "../../services/auth.service";
 
 
 @Component({
@@ -12,7 +17,10 @@ import { ReactiveFormsModule } from '@angular/forms';
   imports: [
     FormsModule,
     ReactiveFormsModule,
-    NgIf
+    NgIf,
+    NgForOf,
+    NgClass,
+    RouterLink
   ],
   standalone: true,
   styleUrls: ['./account.component.scss']
@@ -22,12 +30,31 @@ export class AccountComponent implements OnInit {
   isLoading = true;
   accountForm!: UntypedFormGroup;
   submitted = false;
+  articles: Article[] = [];
+  wishlistArticleIds: Set<number> = new Set();
+  backendUrl = environment.backendUrl;
+  viewedUserId: string | null = null;
+  isOwnProfile: boolean = true;
 
 
-  constructor(private userService: UserService,  private formBuilder: UntypedFormBuilder) {}
+
+  constructor(private userService: UserService,
+              private formBuilder: UntypedFormBuilder,
+              private articleService: ArticleService,
+              private wishlistService: WishlistService,
+              private route: ActivatedRoute,
+              private authService: AuthService) {}
 
   ngOnInit(): void {
-    this.userService.getCurrentUser().subscribe({
+    this.viewedUserId = this.route.snapshot.paramMap.get('id');
+  if (this.viewedUserId){
+    this.isOwnProfile = false;
+  }
+
+
+
+    // get profile data
+    this.userService.getCurrentUser(this.viewedUserId).subscribe({
       next: (data) => {
         this.user = data;
 
@@ -45,12 +72,38 @@ export class AccountComponent implements OnInit {
           description: [data.description]
         });
         this.isLoading = false;
+
+        if ( this.authService.getCurrentUserEmail() == this.user.email){
+          this.isOwnProfile = true;
+
+        }
+        let userId = "";
+        if (this.isOwnProfile){
+          userId = this.user.id;
+        } else {
+          userId = this.viewedUserId;
+        }
+
+        // get articles
+        this.articleService.getAllArticlesFromUser(userId).subscribe({
+          next: data => this.articles = data,
+          error: err => console.error('Failed to load articles', err)
+        });
+        this.wishlistService.getArticlesInWishlist().subscribe({
+          next: articles => {
+            this.wishlistArticleIds = new Set(articles.map(a => a.id));
+          },
+          error: err => console.error('Failed to load wishlist', err)
+        });
       },
       error: (err) => {
         console.error('Fehler beim Laden des Users:', err);
         this.isLoading = false;
       }
     });
+
+
+
   }
 
   editMode = false;
@@ -98,17 +151,6 @@ export class AccountComponent implements OnInit {
       description: formValue.description
     };
 
-    // const updateDto = {
-    //   username: this.user.username,
-    //   email: this.user.email,
-    //   imagePath: this.user.imagePath,
-    //   zipCode: this.user.zipCode,
-    //   city: this.user.city,
-    //   firstName: this.user.firstName,
-    //   lastName: this.user.lastName,
-    //   description: this.user.description
-    // };
-
     const formData = new FormData();
     formData.append('user', new Blob([JSON.stringify(updateDto)], { type: 'application/json' }));
 
@@ -131,5 +173,23 @@ export class AccountComponent implements OnInit {
     });
   }
 
+  toggleWishlist(article: Article) {
+    const isInWishlist = this.wishlistArticleIds.has(article.id);
 
+    if (isInWishlist) {
+      this.wishlistService.removeArticleFromWishlistById(article.id).subscribe({
+        next: () => this.wishlistArticleIds.delete(article.id),
+        error: err => console.error('Failed to remove from wishlist', err)
+      });
+    } else {
+      this.wishlistService.addArticleToWishlistById(article.id).subscribe({
+        next: () => this.wishlistArticleIds.add(article.id),
+        error: err => console.error('Failed to add to wishlist', err)
+      });
+    }
+  }
+
+  inWishlist(article: Article): boolean {
+    return this.wishlistArticleIds.has(article.id);
+  }
 }

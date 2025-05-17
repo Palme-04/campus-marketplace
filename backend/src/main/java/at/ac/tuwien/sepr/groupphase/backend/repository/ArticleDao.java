@@ -22,4 +22,6 @@ public interface ArticleDao {
     List<Article> getAll();
 
     Article update(ArticleDetailDto dto);
+
+    List<Article> getAllFromUser(int userId);
 }

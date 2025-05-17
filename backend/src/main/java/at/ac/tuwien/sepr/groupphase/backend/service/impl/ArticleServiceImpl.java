@@ -85,6 +85,25 @@ public class ArticleServiceImpl implements ArticleService {
     }
 
     @Override
+    public List<ArticleListDto> getAllArticlesWithImages(int userId) {
+        List<Article> articles = articleDao.getAllFromUser(userId);
+
+        return articles.stream().map(article -> new ArticleListDto(
+            article.id(),
+            article.title(),
+            article.description(),
+            article.price(),
+            article.createdAt(),
+            article.status(),
+            article.sellerId(),
+            articleImageDao.findByArticleId(article.id())
+        )).toList();
+    }
+
+
+
+
+    @Override
     public ArticleDetailDto getArticleById(int id) {
         Article a = articleDao.getById(id);
         ApplicationUserDetailDto seller = accountJdbcDao.getById(a.sellerId());

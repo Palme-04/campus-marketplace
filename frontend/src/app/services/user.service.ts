@@ -5,6 +5,7 @@ import {Observable} from "rxjs";
 import {environment} from "../../environments/environment";
 
 export interface User {
+  id: string,
   zipCode: string;
   imagePath: string;
   city: string;
@@ -24,7 +25,10 @@ export class UserService {
 
   constructor(private http: HttpClient) {}
 
-  getCurrentUser(): Observable<User> {
+  getCurrentUser(userId : string): Observable<User> {
+    if (userId){
+      return this.http.get<User>(`${this.baseUrl}/${userId}`);
+    }
     return this.http.get<User>(`${this.baseUrl}`);
   }
 
