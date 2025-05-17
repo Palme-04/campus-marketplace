@@ -5,6 +5,7 @@ import { HttpClientModule } from '@angular/common/http';
 import {WishlistService} from "../../../services/wishlist.service";
 import { environment } from '../../../../environments/environment';
 import {RouterLink} from "@angular/router";
+import {AuthService} from "../../../services/auth.service";
 
 
 @Component({
@@ -18,10 +19,12 @@ export class ArticleListComponent implements OnInit {
   articles: Article[] = [];
   wishlistArticleIds: Set<number> = new Set();
   backendUrl = environment.backendUrl;
+  currentUserId: string;
 
   constructor(
     private articleService: ArticleService,
-    private wishlistService: WishlistService) {}
+    private wishlistService: WishlistService,
+    private authService: AuthService) {}
 
   toggleWishlist(article: Article) {
     const isInWishlist = this.wishlistArticleIds.has(article.id);
@@ -44,6 +47,8 @@ export class ArticleListComponent implements OnInit {
   }
 
   ngOnInit(): void {
+     this.currentUserId = this.authService.getCurrentUserId()
+
     this.articleService.getAllArticles().subscribe({
       next: data => this.articles = data,
       error: err => console.error('Failed to load articles', err)
@@ -51,6 +56,7 @@ export class ArticleListComponent implements OnInit {
     this.wishlistService.getArticlesInWishlist().subscribe({
       next: articles => {
         this.wishlistArticleIds = new Set(articles.map(a => a.id));
+
       },
       error: err => console.error('Failed to load wishlist', err)
     });

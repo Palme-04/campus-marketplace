@@ -41,14 +41,21 @@ public class CustomUserDetailService implements UserService {
     private final JwtTokenizer jwtTokenizer;
     private final ImageValidator imageValidator;
     private final UserImageService imageService;
+    private final UserValidator userValidator;
 
     @Autowired
-    public CustomUserDetailService(AccountJdbcDao accountJdbcDao, PasswordEncoder passwordEncoder, JwtTokenizer jwtTokenizer, ImageValidator imageValidator, UserImageService imageService) {
+    public CustomUserDetailService(AccountJdbcDao accountJdbcDao,
+                                   PasswordEncoder passwordEncoder,
+                                   JwtTokenizer jwtTokenizer,
+                                   ImageValidator imageValidator,
+                                   UserImageService imageService,
+                                   UserValidator userValidator) {
         this.accountJdbcDao = accountJdbcDao;
         this.passwordEncoder = passwordEncoder;
         this.jwtTokenizer = jwtTokenizer;
         this.imageValidator = imageValidator;
         this.imageService = imageService;
+        this.userValidator = userValidator;
     }
 
     @Override
@@ -91,11 +98,14 @@ public class CustomUserDetailService implements UserService {
     }
 
     @Override
-    public ApplicationUser updateApplicationUserById(int id, ApplicationUserUpdateDto userData, MultipartFile image) throws IOException {
+    public ApplicationUser updateApplicationUserById(int id, ApplicationUserUpdateDto userData, MultipartFile image) throws ValidationException, IOException {
         LOGGER.debug("Update application user by Id");
 
 
         ApplicationUserDetailDto existingUser = accountJdbcDao.getByEmail(userData.email());
+
+
+        userValidator.validateForUpdate(userData);
 
         if (image != null && !image.isEmpty()) {
             var errors = imageValidator.validate(image);
@@ -133,6 +143,9 @@ public class CustomUserDetailService implements UserService {
     @Override
     public String login(UserLoginDto userLoginDto) {
         UserDetails userDetails = loadUserByUsername(userLoginDto.getEmail());
+
+        ApplicationUserDetailDto userData = accountJdbcDao.getByEmail(userLoginDto.getEmail());
+
         if (userDetails != null
             && userDetails.isAccountNonExpired()
             && userDetails.isAccountNonLocked()
@@ -144,7 +157,7 @@ public class CustomUserDetailService implements UserService {
                 .stream()
                 .map(GrantedAuthority::getAuthority)
                 .toList();
-            return jwtTokenizer.getAuthToken(userDetails.getUsername(), roles);
+            return jwtTokenizer.getAuthToken(userDetails.getUsername(), roles, userData.id());
         }
         throw new BadCredentialsException("Username or password is incorrect or account is locked");
     }

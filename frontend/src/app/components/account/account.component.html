@@ -70,26 +70,11 @@
                   <div class="mb-3">
                     <label for="firstName" class="form-label">First Name</label>
                     <input id="firstName" class="form-control" formControlName="firstName">
-                    <div *ngIf="submitted && accountForm.controls.firstName.invalid" class="text-danger">
-                      First name is required.
-                    </div>
                   </div>
 
                   <div class="mb-3">
                     <label for="lastName" class="form-label">Last Name</label>
                     <input id="lastName" class="form-control" formControlName="lastName">
-                    <div *ngIf="submitted && accountForm.controls.lastName.invalid" class="text-danger">
-                      Last name is required.
-                    </div>
-                  </div>
-
-                  <div class="mb-3">
-                    <label for="email" class="form-label">Email</label>
-                    <input id="email" class="form-control" formControlName="email">
-                    <div *ngIf="submitted && accountForm.controls.email.invalid" class="text-danger">
-                      <div *ngIf="accountForm.controls.email.errors?.['required']">Email is required.</div>
-                      <div *ngIf="accountForm.controls.email.errors?.['email']">Email format is invalid.</div>
-                    </div>
                   </div>
 
                   <div class="row mb-3">
@@ -111,8 +96,9 @@
               </div>
 
               <div class="text-center mt-3">
-                <button type="submit" class="btn btn-success me-2">Save</button>
-                <button type="button" (click)="toggleEditMode()" class="btn btn-secondary">Cancel</button>
+
+                <button type="button" (click)="toggleEditMode()" class="btn btn-secondary me-2">Cancel</button>
+                  <button type="submit" class="btn btn-success ">Save</button>
               </div>
             </form>
           </ng-template>

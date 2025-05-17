@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserDetailDto;
 import org.slf4j.Logger;
@@ -23,6 +24,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+/**
+ * REST controller that provides endpoints for accessing and updating user profile information.
+ */
 
 @RestController
 @RequestMapping("/api/userprofile")
@@ -35,6 +39,12 @@ public class UserEndpoint {
         this.userService = userService;
     }
 
+
+    /**
+     * Retrieves the profile information of the currently authenticated user.
+     *
+     * @return a {@link ResponseEntity} containing the detailed user profile information
+     */
     @GetMapping
     @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
     public ResponseEntity<ApplicationUserDetailDto> getCurrentUser() {
@@ -46,20 +56,34 @@ public class UserEndpoint {
         return ResponseEntity.ok(dto);
     }
 
-
+    /**
+     * Updates the profile information of the currently authenticated user, including an optional profile image.
+     *
+     * @param userData the updated user profile data
+     * @param image an optional profile image to upload
+     * @return a {@link ResponseEntity} containing the updated user profile information
+     * @throws ValidationException if the provided data is invalid
+     * @throws IOException if an error occurs during file processing
+     */
     @PutMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
     public ResponseEntity<ApplicationUserDetailDto> updateCurrentUser(
         @RequestPart("user") ApplicationUserUpdateDto userData,
-        @RequestPart(value = "image", required = false) MultipartFile image) throws IOException {
+        @RequestPart(value = "image", required = false) MultipartFile image) throws ValidationException, IOException {
+
         ApplicationUser user = (ApplicationUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         LOGGER.info("Authenticated user '{}' (ID: {}) requested update of profile data", user.getEmail(), user.getId());
-
 
         ApplicationUser entity = userService.updateApplicationUserById(user.getId(), userData, image);
         ApplicationUserDetailDto dto = ApplicationUserMapper.entityToDetailDto(entity);
         return ResponseEntity.ok(dto);
     }
+    /**
+     * Retrieves the profile information of a user by their ID.
+     *
+     * @param id the ID of the user to retrieve
+     * @return a {@link ResponseEntity} containing the user profile information
+     */
 
     @GetMapping("/{id}")
     public ResponseEntity<ApplicationUserDetailDto> getUserById(@PathVariable("id") int id) {
