@@ -31,7 +31,7 @@ public class UserValidator {
 
         if (!errors.isEmpty()) {
             String errorMessage = String.join("\n", errors);
-            throw new ValidationException("Validation of user for update failed: " +  errorMessage);
+            throw new ValidationException("Validation failed: " +  errorMessage);
         }
     }
 
@@ -48,7 +48,7 @@ public class UserValidator {
         } else {
             if (Objects.equals(nameField, "Username")) {
                 assert name != null;
-                if (!name.matches("^[a-zA-ZäöüÄÖÜß\\-\\s]+$")) {
+                if (!name.matches("^[a-zA-ZäöüÄÖÜß0-9\\-\\\\s]+$")) {
                     errors.add(nameField + " contains invalid characters.");
                 }
             }

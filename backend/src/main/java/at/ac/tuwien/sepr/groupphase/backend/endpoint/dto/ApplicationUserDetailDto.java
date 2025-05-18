@@ -14,5 +14,18 @@ public record ApplicationUserDetailDto(
         String lastName,
         String description
 ) {
+
+    public ApplicationUserDetailDto() {
+        this(0, null, null, null, null, null, null, null, null, null, null);
+    }
+
+    public int getId() {
+        return id;
+    }
+
+
+    public String getEmail() {
+        return email;
+    }
 }
 

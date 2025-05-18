@@ -9,6 +9,7 @@ import {WishlistService} from "../../services/wishlist.service";
 import {environment} from "../../../environments/environment";
 import {ActivatedRoute, RouterLink} from "@angular/router";
 import {AuthService} from "../../services/auth.service";
+import {ToastrService} from "ngx-toastr";
 
 
 @Component({
@@ -35,6 +36,8 @@ export class AccountComponent implements OnInit {
   backendUrl = environment.backendUrl;
   viewedUserId: string | null = null;
   isOwnProfile: boolean = true;
+  error = false;
+  errorMessage = '';
 
 
 
@@ -43,7 +46,8 @@ export class AccountComponent implements OnInit {
               private articleService: ArticleService,
               private wishlistService: WishlistService,
               private route: ActivatedRoute,
-              private authService: AuthService) {}
+              private authService: AuthService,
+              private toastr: ToastrService) {}
 
   ngOnInit(): void {
     this.viewedUserId = this.route.snapshot.paramMap.get('id');
@@ -63,13 +67,34 @@ export class AccountComponent implements OnInit {
         }
 
         this.accountForm = this.formBuilder.group({
-          username: [data.username, [Validators.required]],
-          email: [data.email, [Validators.required, Validators.email]],
-          firstName: [data.firstName],
-          lastName: [data.lastName],
-          zipCode: [data.zipCode],
-          city: [data.city],
-          description: [data.description]
+          username: [data.username, [
+            Validators.required,
+            Validators.minLength(2),
+            Validators.maxLength(255),
+            this.usernameValidator.bind(this)
+          ]],
+          email: [data.email, [
+            Validators.required,
+            Validators.email
+          ]],
+          firstName: [data.firstName, [
+            Validators.minLength(2),
+            Validators.maxLength(255)
+          ]],
+          lastName: [data.lastName, [
+            Validators.minLength(2),
+            Validators.maxLength(255)
+          ]],
+          zipCode: [data.zipCode, [
+            this.zipCodeValidator.bind(this)
+          ]],
+          city: [data.city, [
+            Validators.minLength(2),
+            Validators.maxLength(255)
+          ]],
+          description: [data.description, [
+            Validators.maxLength(4095)
+          ]]
         });
         this.isLoading = false;
 
@@ -89,12 +114,14 @@ export class AccountComponent implements OnInit {
           next: data => this.articles = data,
           error: err => console.error('Failed to load articles', err)
         });
-        this.wishlistService.getArticlesInWishlist().subscribe({
-          next: articles => {
-            this.wishlistArticleIds = new Set(articles.map(a => a.id));
-          },
-          error: err => console.error('Failed to load wishlist', err)
-        });
+
+
+        // this.wishlistService.getArticlesInWishlist().subscribe({
+        //   next: articles => {
+        //     this.wishlistArticleIds = new Set(articles.map(a => a.id));
+        //   },
+        //   error: err => console.error('Failed to load wishlist', err)
+        // });
       },
       error: (err) => {
         console.error('Fehler beim Laden des Users:', err);
@@ -169,9 +196,24 @@ export class AccountComponent implements OnInit {
       },
       error: (err) => {
         console.error('Error updating data:', err);
+        this.error = true;
+
+
+        if (err.error && typeof err.error === 'string') {
+          this.errorMessage = err.error;
+        } else {
+          this.errorMessage = 'An unexpected error occurred while saving changes.';
+        }
+
+        this.toastr.error(this.errorMessage, 'Update failed');
       }
     });
   }
+
+  vanishError() {
+    this.error = false;
+  }
+
 
   toggleWishlist(article: Article) {
     const isInWishlist = this.wishlistArticleIds.has(article.id);
@@ -192,4 +234,27 @@ export class AccountComponent implements OnInit {
   inWishlist(article: Article): boolean {
     return this.wishlistArticleIds.has(article.id);
   }
+
+  usernameValidator(control: any) {
+    const value = control.value;
+    if (!value) return null;
+
+    const valid = /^[a-zA-ZäöüÄÖÜß0-9\-\\s]+$/.test(value);
+    return valid ? null : { invalidUsername: true };
+  }
+
+  zipCodeValidator(control: any) {
+    const value = control.value;
+    if (!value) return null;
+
+    const valid = /^\d{4}$/.test(value);
+    return valid ? null : { invalidZipCode: true };
+  }
+
+  removeImage(): void {
+    this.previewUrl = null;
+    this.accountForm.patchValue({ profileImage: null }); // optional, falls du einen FormControl hast
+
+  }
+
 }

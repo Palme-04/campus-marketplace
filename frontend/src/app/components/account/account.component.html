@@ -1,3 +1,11 @@
+
+<div *ngIf="error" class="alert alert-warning alert-dismissible fade show" role="alert">
+    <strong>Edit account failed!</strong> {{ errorMessage }}
+    <button type="button" (click)="vanishError()" class="close" data-dismiss="alert" aria-label="Close">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</div>
+
 <div class="container mt-5">
   <div class="row justify-content-center">
     <div class="col-md-8 col-lg-10">
@@ -55,6 +63,12 @@
                   </div>
                   <label for="imageUpload" class="form-label mt-2">Profile Image</label>
                   <input type="file" id="imageUpload" (change)="onImageSelected($event)" class="form-control">
+                    <button type="button"
+                            class="btn btn-outline-danger btn-sm"
+                            (click)="removeImage()"
+                            [disabled]="!previewUrl">
+                        Profilbild entfernen
+                    </button>
                 </div>
 
                 <!-- Eingabefelder rechts -->
@@ -62,35 +76,61 @@
                   <div class="mb-3">
                     <label for="username" class="form-label">Username</label>
                     <input id="username" class="form-control" formControlName="username">
-                    <div *ngIf="submitted && accountForm.controls.username.invalid" class="text-danger">
-                      Username is required.
-                    </div>
+                      <div *ngIf="submitted && accountForm.get('username')?.invalid" class="text-danger">
+                          <div *ngIf="accountForm.get('username')?.errors?.['required']">Username is required.</div>
+                          <div *ngIf="accountForm.get('username')?.errors?.['minlength']">Username must be at least 2 characters.</div>
+                          <div *ngIf="accountForm.get('username')?.errors?.['maxlength']">Username must be at most 255 characters.</div>
+                          <div *ngIf="accountForm.get('username')?.errors?.['invalidUsername']">Only letters, spaces and hyphens are allowed.</div>
+                      </div>
                   </div>
 
                   <div class="mb-3">
                     <label for="firstName" class="form-label">First Name</label>
                     <input id="firstName" class="form-control" formControlName="firstName">
+                      <div *ngIf="submitted && accountForm.get('firstName')?.invalid" class="text-danger">
+                          <div *ngIf="accountForm.get('firstName')?.errors?.['minlength']">First name must be at least 2 characters.</div>
+                          <div *ngIf="accountForm.get('firstName')?.errors?.['maxlength']">First name must be at most 255 characters.</div>
+                      </div>
+
                   </div>
 
                   <div class="mb-3">
                     <label for="lastName" class="form-label">Last Name</label>
                     <input id="lastName" class="form-control" formControlName="lastName">
+                      <div *ngIf="submitted && accountForm.get('lastName')?.invalid" class="text-danger">
+                          <div *ngIf="accountForm.get('lastName')?.errors?.['minlength']">Last name must be at least 2 characters.</div>
+                          <div *ngIf="accountForm.get('lastName')?.errors?.['maxlength']">Last name must be at most 255 characters.</div>
+                      </div>
+
                   </div>
 
                   <div class="row mb-3">
                     <div class="col">
                       <label for="zip" class="form-label">ZIP</label>
                       <input id="zip" class="form-control" formControlName="zipCode">
+                        <div *ngIf="submitted && accountForm.get('zipCode')?.invalid" class="text-danger">
+                            <div *ngIf="accountForm.get('zipCode')?.errors?.['invalidZipCode']">ZIP code must be exactly 4 digits.</div>
+                        </div>
+
                     </div>
                     <div class="col">
                       <label for="city" class="form-label">City</label>
                       <input id="city" class="form-control" formControlName="city">
+                        <div *ngIf="submitted && accountForm.get('city')?.invalid" class="text-danger">
+                            <div *ngIf="accountForm.get('city')?.errors?.['minlength']">City must be at least 2 characters.</div>
+                            <div *ngIf="accountForm.get('city')?.errors?.['maxlength']">City must be at most 255 characters.</div>
+                        </div>
+
                     </div>
                   </div>
 
                   <div class="mb-3">
                     <label for="description" class="form-label">Description</label>
                     <textarea id="description" class="form-control" formControlName="description" rows="3"></textarea>
+                      <div *ngIf="submitted && accountForm.get('description')?.invalid" class="text-danger">
+                          <div *ngIf="accountForm.get('description')?.errors?.['maxlength']">Description must be at most 4095 characters.</div>
+                      </div>
+
                   </div>
                 </div>
               </div>
