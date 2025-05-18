@@ -102,19 +102,23 @@ public class CustomUserDetailService implements UserService {
         LOGGER.debug("Update application user by Id");
 
 
-        ApplicationUserDetailDto existingUser = accountJdbcDao.getByEmail(userData.email());
-
 
         userValidator.validateForUpdate(userData);
 
         if (image != null && !image.isEmpty()) {
             var errors = imageValidator.validate(image);
             if (!errors.isEmpty()) {
-                throw new ValidationException("Image validation failed");
+                throw new ValidationException("Image validation failed " + errors);
             }
         }
 
-        String imagePath = (image != null && !image.isEmpty()) ? imageService.saveImage(image) : existingUser.imagePath();
+        ApplicationUserDetailDto existingUser = accountJdbcDao.getByEmail(userData.email());
+
+        if (existingUser.imagePath() != null && image == null) {
+            imageService.deleteImage(existingUser.imagePath());
+        }
+
+        String imagePath = (image != null && !image.isEmpty()) ? imageService.saveImage(image) : null;
         String imageMediaType = (image != null && !image.isEmpty()) ? image.getContentType() : null;
 
 

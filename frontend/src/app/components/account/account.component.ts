@@ -38,6 +38,8 @@ export class AccountComponent implements OnInit {
   isOwnProfile: boolean = true;
   error = false;
   errorMessage = '';
+  previewUrl?: string;
+  selectedImageFile?: File;
 
 
 
@@ -140,8 +142,7 @@ export class AccountComponent implements OnInit {
   }
 
 
-  previewUrl?: string;
-  selectedImageFile?: File;
+
 
 
   onImageSelected(event: any) {
@@ -158,7 +159,7 @@ export class AccountComponent implements OnInit {
   }
 
   saveChanges() {
-
+    if (!this.user) return;
     this.submitted = true;
 
     if (this.accountForm.invalid) {
@@ -254,7 +255,7 @@ export class AccountComponent implements OnInit {
   removeImage(): void {
     this.previewUrl = null;
     this.accountForm.patchValue({ profileImage: null }); // optional, falls du einen FormControl hast
-
+    this.selectedImageFile = null;
   }
 
 }
