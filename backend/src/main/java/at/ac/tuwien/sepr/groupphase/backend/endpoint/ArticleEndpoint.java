@@ -79,10 +79,10 @@ public class ArticleEndpoint {
 
     @GetMapping("/search")
     public List<ArticleListDto> searchArticles(
-        @RequestParam(required = false) String searchTerm,
-        @RequestParam(required = false) Double minPrice,
-        @RequestParam(required = false) Double maxPrice,
-        @RequestParam(required = false) List<ArticleCategory> categories
+        @RequestParam(name = "searchTerm", required = false) String searchTerm,
+        @RequestParam(name = "minPrice", required = false) Double minPrice,
+        @RequestParam(name = "maxPrice", required = false) Double maxPrice,
+        @RequestParam(name = "categories", required = false) List<ArticleCategory> categories
     ) {
         ArticleSearchDto searchDto = new ArticleSearchDto(
             searchTerm,
