@@ -1,6 +1,45 @@
 <div class="container mt-4">
     <h2>Marketplace</h2>
 
+  <form class="mb-4" (ngSubmit)="onFilterSubmit(searchTerm, minPrice, maxPrice, selectedCategories)">
+    <div class="row g-3 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label">Search Term</label>
+        <input type="text" class="form-control" name="searchTerm" [(ngModel)]="searchTerm">
+      </div>
+
+      <div class="col-md-2">
+        <label class="form-label">Min Price (€)</label>
+        <input type="number" class="form-control" name="minPrice" [(ngModel)]="minPrice">
+      </div>
+
+      <div class="col-md-2">
+        <label class="form-label">Max Price (€)</label>
+        <input type="number" class="form-control" name="maxPrice" [(ngModel)]="maxPrice">
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label">Categories</label>
+        <div *ngFor="let category of allCategories">
+          <div class="form-check">
+            <input
+              type="checkbox"
+              class="form-check-input"
+              [value]="category"
+              [checked]="selectedCategories.includes(category)"
+              (change)="onCategoryChange(category, $event)">
+            <label class="form-check-label">{{ category }}</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-primary w-100">Apply Filters</button>
+      </div>
+    </div>
+  </form>
+
+
     <div *ngFor="let article of articles" class="card mb-3">
         <div class="row g-0">
             <div class="col-auto">

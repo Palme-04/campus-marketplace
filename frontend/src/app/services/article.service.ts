@@ -69,4 +69,25 @@ export class ArticleService {
     getArticleById(id: number): Observable<ArticleDetailDto> {
         return this.http.get<ArticleDetailDto>(`${baseUri}/${id}`);
     }
+
+    search(searchTerm: string, minPrice: number, maxPrice:number, categories: string[]): Observable<Article[]> {
+      let url = `${baseUri}/search?`;
+      if(searchTerm) {
+        url += `searchTerm=${searchTerm}`;
+      }
+      if(minPrice) {
+        if(url[url.length - 1] !== '?') url += '&'
+          url += `minPrice=${minPrice}`;
+      }
+      if(maxPrice) {
+        if(url[url.length - 1] !== '?') url += '&'
+        url += `maxPrice=${maxPrice}`;
+      }
+      for (let i = 0; i < categories.length; i++) {
+        if(url[url.length - 1] !== '?') url += '&'
+        url += `categories=${categories[i]}`;
+      }
+      return this.http.get<Article[]>(url);
+    }
+
 }
