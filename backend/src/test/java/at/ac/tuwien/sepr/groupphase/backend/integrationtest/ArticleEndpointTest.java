@@ -6,6 +6,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 
 import org.springframework.test.context.jdbc.Sql;
@@ -14,6 +15,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
@@ -28,19 +31,19 @@ public class ArticleEndpointTest {
     @Autowired
     private MockMvc mockMvc;
 
-    //    @Test
-    //    void search_shouldReturnExpectedResults() throws Exception {
-    //        mockMvc.perform(get("/api/articles/search")
-    //                .with(user("testuser").roles("USER"))
-    //                .param("searchTerm", "lamp")
-    //                .param("minPrice", "10")
-    //                .param("maxPrice", "1000")
-    //                .param("categories", "LectureScriptCopies")
-    //                .param("categories", "AlgebraBooks")
-    //                .accept(MediaType.APPLICATION_JSON))
-    //            .andExpect(status().isOk())
-    //            .andExpect(jsonPath("$.length()").value(1))
-    //            .andExpect(jsonPath("$[0].title").value("Desk Lamp"));
-    //    }
+    @Test
+    @WithMockUser(roles = "USER")
+    void search_shouldReturnExpectedResults() throws Exception {
+        mockMvc.perform(get("/api/articles/search")
+                .param("searchTerm", "lamp")
+                .param("minPrice", "10")
+                .param("maxPrice", "1000")
+                .param("categories", "LectureScriptCopies")
+                .param("categories", "AlgebraBooks")
+                .accept(MediaType.APPLICATION_JSON))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(1))
+            .andExpect(jsonPath("$[0].title").value("Desk Lamp"));
+    }
 
 }
