@@ -140,11 +140,14 @@ public class CustomUserDetailService implements UserService {
             && passwordEncoder.matches(userLoginDto.getPassword(), userDetails.getPassword())
         ) {
             LOGGER.warn("Here");
+
+            ApplicationUser applicationUser = findApplicationUserByEmail(userLoginDto.getEmail());
+
             List<String> roles = userDetails.getAuthorities()
                 .stream()
                 .map(GrantedAuthority::getAuthority)
                 .toList();
-            return jwtTokenizer.getAuthToken(userDetails.getUsername(), roles);
+            return jwtTokenizer.getAuthToken(userDetails.getUsername(), roles, applicationUser.getId());
         }
         throw new BadCredentialsException("Username or password is incorrect or account is locked");
     }

@@ -1,23 +1,25 @@
 // article.service.ts
-import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import {HttpClient} from '@angular/common/http';
+import {Injectable} from '@angular/core';
+import {Observable} from 'rxjs';
 import {environment} from "../../environments/environment";
+import {ArticleStatus} from "../dtos/status";
 
 export interface ArticleCreateDto {
-    title: string;
-    description: string;
-    price: number;
+  title: string;
+  description: string;
+  price: number;
 }
+
 export interface Article {
-    id: number;
-    title: string;
-    description: string;
-    price: number;
-    createdAt: string;
-    status: string;
-    sellerId: number;
-    imageFilenames?: string[];
+  id: number;
+  title: string;
+  description: string;
+  price: number;
+  createdAt: string;
+  status: string;
+  sellerId: number;
+  imageFilenames?: string[];
 }
 
 export interface ArticleDetailDto {
@@ -31,6 +33,14 @@ export interface ArticleDetailDto {
   seller: Seller;
 }
 
+export interface ArticleUpdateDto {
+  id: number;
+  title: string;
+  description: string;
+  price: number;
+  status: ArticleStatus;
+}
+
 export interface Seller {
   id: number;
   username: string;
@@ -42,31 +52,51 @@ export interface Seller {
 const baseUri = environment.backendUrl + '/api/articles';
 
 @Injectable({
-    providedIn: 'root'
+  providedIn: 'root'
 })
 export class ArticleService {
-    constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) {
+  }
 
-    createArticle(dto: ArticleCreateDto): Observable<{ id: number }> {
-        return this.http.post<{ id: number }>(baseUri, dto);
+  createArticle(dto: ArticleCreateDto): Observable<{ id: number }> {
+    return this.http.post<{ id: number }>(baseUri, dto);
+  }
+
+  createArticleWithImages(dto: ArticleCreateDto, images: File[]): Observable<{ id: number }> {
+    const formData = new FormData();
+    formData.append('article', new Blob([JSON.stringify(dto)], {type: 'application/json'}));
+
+    images.forEach((file, index) => {
+      formData.append('images', file); // key stays "images" for multiple files
+    });
+
+    return this.http.post<{ id: number }>(baseUri, formData);
+  }
+
+  getAllArticles(): Observable<Article[]> {
+    return this.http.get<Article[]>(baseUri);
+  }
+
+  getArticleById(id: number): Observable<ArticleDetailDto> {
+    return this.http.get<ArticleDetailDto>(`${baseUri}/${id}`);
+  }
+
+  updateArticleWithImages(id: number, dto: ArticleUpdateDto, newImages: File[], deleteImages: string[]): Observable<void> {
+    const formData = new FormData();
+    formData.append('article', new Blob([JSON.stringify(dto)], {type: 'application/json'}));
+
+    newImages.forEach(file => {
+      formData.append('images', file);
+    });
+
+    if (deleteImages.length > 0) {
+      formData.append('deleteImages', new Blob([JSON.stringify(deleteImages)], {type: 'application/json'}));
     }
 
-    createArticleWithImages(dto: ArticleCreateDto, images: File[]): Observable<{ id: number }> {
-        const formData = new FormData();
-        formData.append('article', new Blob([JSON.stringify(dto)], { type: 'application/json' }));
+    return this.http.put<void>(`${baseUri}/${id}`, formData);
+  }
 
-        images.forEach((file, index) => {
-            formData.append('images', file); // key stays "images" for multiple files
-        });
-
-        return this.http.post<{ id: number }>(baseUri, formData);
-    }
-
-    getAllArticles(): Observable<Article[]> {
-        return this.http.get<Article[]>(baseUri);
-    }
-
-    getArticleById(id: number): Observable<ArticleDetailDto> {
-        return this.http.get<ArticleDetailDto>(`${baseUri}/${id}`);
-    }
+  deleteArticle(id: number): Observable<void> {
+    return this.http.delete<void>(`${baseUri}/${id}`);
+  }
 }

@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.service;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Article;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -19,6 +20,9 @@ public interface ArticleService {
 
     List<ArticleListDto> getAllArticlesWithImages();
 
-
     ArticleDetailDto getArticleById(int id);
+
+    void updateArticleWithImages(ArticleUpdateDto dto, int userId, List<MultipartFile> images, List<String> deleteImages) throws IOException;
+
+    void deleteArticleById(int articleId, int userId) throws IOException;
 }

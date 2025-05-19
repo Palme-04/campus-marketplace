@@ -1,8 +1,8 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository.impl;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleStatus;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Article;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ArticleDao;
@@ -91,10 +91,10 @@ public class ArticleJdbcDao implements ArticleDao {
 
 
     @Override
-    public Article update(ArticleDetailDto dto) {
+    public Article update(ArticleUpdateDto dto) {
         String sql = """
             UPDATE article
-            SET title = ?, description = ?, price = ?, created_at = ?, status = ?, seller_id = ?
+            SET title = ?, description = ?, price = ?, status = ?
             WHERE id = ?
             """;
 
@@ -102,9 +102,7 @@ public class ArticleJdbcDao implements ArticleDao {
             dto.title(),
             dto.description(),
             dto.price(),
-            dto.createdAt(),
             dto.status().name(),
-            dto.seller().id(),
             dto.id()
         );
 

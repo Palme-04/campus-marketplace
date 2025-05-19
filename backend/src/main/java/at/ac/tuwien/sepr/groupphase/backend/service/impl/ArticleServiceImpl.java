@@ -5,13 +5,16 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleStatus;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Article;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.AccountJdbcDao;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ArticleDao;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ArticleImageDao;
 import at.ac.tuwien.sepr.groupphase.backend.service.ArticleImageService;
 import at.ac.tuwien.sepr.groupphase.backend.service.ArticleService;
 import at.ac.tuwien.sepr.groupphase.backend.service.ArticleValidator;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -103,5 +106,52 @@ public class ArticleServiceImpl implements ArticleService {
         );
     }
 
+    @Override
+    public void updateArticleWithImages(ArticleUpdateDto dto, int userId, List<MultipartFile> images, List<String> deleteImages) throws IOException {
+        Article existing = articleDao.getById(dto.id());
+        if (existing == null) {
+            throw new NotFoundException("Article not found with id: " + dto.id());
+        }
+        if (existing.sellerId() != userId) {
+            throw new AccessDeniedException("You are not allowed to update this article");
+        }
+
+        validator.validate(dto);
+
+        articleDao.update(dto);
+
+        if (deleteImages != null && !deleteImages.isEmpty()) {
+            for (String filename : deleteImages) {
+                articleImageService.deleteImage(filename);
+                articleImageDao.deleteByFilename(filename);
+            }
+        }
+
+        if (images != null && !images.isEmpty()) {
+            List<String> filenames = articleImageService.saveImages(dto.id(), images.stream().limit(5).toList());
+            for (String filename : filenames) {
+                articleImageDao.save(dto.id(), filename);
+            }
+        }
+    }
+
+    @Override
+    public void deleteArticleById(int articleId, int userId) throws IOException{
+        Article article = articleDao.getById(articleId);
+        if (article == null) {
+            throw new NotFoundException("Article not found");
+        }
+        if (article.sellerId() != userId) {
+            throw new AccessDeniedException("You are not allowed to delete this article");
+        }
+
+        List<String> imageFilenames = articleImageDao.findByArticleId(articleId);
+
+        for (String filename : imageFilenames) {
+            articleImageService.deleteImage(filename);
+        }
+
+        articleDao.deleteById(articleId);
+    }
 
 }

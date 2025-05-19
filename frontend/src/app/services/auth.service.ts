@@ -91,4 +91,14 @@ export class AuthService {
     return date;
   }
 
+  getUserId(): number | null {
+    if (this.getToken() != null) {
+      const decoded: any = jwtDecode(this.getToken());
+      if (decoded.id !== undefined && decoded.id !== null) {
+        return decoded.id;
+      }
+    }
+    return null;
+  }
+
 }

@@ -57,5 +57,16 @@ public class ArticleImageServiceImpl implements ArticleImageService {
 
         return filenames;
     }
+
+    @Override
+    public void deleteImage(String filename) throws IOException {
+        if (filename == null || filename.isBlank()) return;
+        Path filePath = Paths.get(uploadPath).resolve(filename);
+        try {
+            Files.deleteIfExists(filePath);
+        } catch (IOException e) {
+            throw new IOException("Failed to delete image: " + filename, e);
+        }
+    }
 }
 

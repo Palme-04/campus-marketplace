@@ -89,9 +89,9 @@ CREATE TABLE IF NOT EXISTS violations_map (
 
 -- foreign keys
 ALTER TABLE wishlist_map
-    ADD FOREIGN KEY (user_id) REFERENCES app_user(id);
+    ADD FOREIGN KEY (user_id) REFERENCES app_user(id) ON DELETE CASCADE;
 ALTER TABLE wishlist_map
-  ADD FOREIGN KEY (article_id) REFERENCES article(id);
+  ADD FOREIGN KEY (article_id) REFERENCES article(id) ON DELETE CASCADE;
 
 ALTER TABLE article
     ADD FOREIGN KEY (seller_id) REFERENCES app_user(id);

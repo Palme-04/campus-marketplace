@@ -7,5 +7,7 @@ public interface ArticleImageDao {
     void save(int articleId, String url);
 
     List<String> findByArticleId(int articleId);
+
+    void deleteByFilename(String filename);
 }
 
