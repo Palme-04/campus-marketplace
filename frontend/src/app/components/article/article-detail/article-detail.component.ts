@@ -4,6 +4,7 @@ import {ActivatedRoute, RouterModule} from "@angular/router";
 import {ArticleDetailDto, ArticleService} from "../../../services/article.service";
 import {WishlistService} from "../../../services/wishlist.service";
 import { environment } from '../../../../environments/environment';
+import {AuthService} from "../../../services/auth.service";
 
 @Component({
   selector: 'app-article-detail',
@@ -16,18 +17,25 @@ export class ArticleDetailComponent implements OnInit {
   article: ArticleDetailDto | null = null;
   isInWishlist: boolean = false;
   backendUrl = environment.backendUrl;
+  currentUserId: number | null = null;
+  canEdit: boolean = false;
 
   constructor(
     private route: ActivatedRoute,
     private articleService: ArticleService,
-    private wishlistService: WishlistService
+    private wishlistService: WishlistService,
+    private authService: AuthService
   ) {}
 
   ngOnInit(): void {
+    this.currentUserId = this.authService.getUserId();
+
     const id = Number(this.route.snapshot.paramMap.get('id'));
 
     this.articleService.getArticleById(id).subscribe(dto => {
       this.article = dto;
+
+      this.canEdit = (this.currentUserId === dto.seller.id);
 
       this.wishlistService.getArticlesInWishlist().subscribe(wishlist => {
         this.isInWishlist = wishlist.some(a => a.id === dto.id);
