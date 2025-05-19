@@ -16,6 +16,8 @@ import org.springframework.stereotype.Repository;
 
 import java.lang.invoke.MethodHandles;
 
+import java.util.List;
+
 @Repository
 public class AccountJdbcDaoImpl implements AccountJdbcDao {
 
@@ -174,4 +176,9 @@ public class AccountJdbcDaoImpl implements AccountJdbcDao {
         }
     }
 
+    @Override
+    public List<ApplicationUser> getAll() {
+        String sql = "SELECT * FROM app_user";
+        return jdbcTemplate.query(sql, USER_ROW_MAPPER);
+    }
 }
