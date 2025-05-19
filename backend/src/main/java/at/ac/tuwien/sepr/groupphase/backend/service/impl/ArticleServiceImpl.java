@@ -136,7 +136,7 @@ public class ArticleServiceImpl implements ArticleService {
     }
 
     @Override
-    public void deleteArticleById(int articleId, int userId) throws IOException{
+    public void deleteArticleById(int articleId, int userId) throws IOException {
         Article article = articleDao.getById(articleId);
         if (article == null) {
             throw new NotFoundException("Article not found");
