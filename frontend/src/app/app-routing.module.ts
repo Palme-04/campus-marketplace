@@ -12,6 +12,7 @@ import {WishlistComponent} from "./components/wishlist/wishlist.component";
 import {ArticleDetailComponent} from "./components/article/article-detail/article-detail.component";
 import {AccountComponent} from "./components/account/account.component";
 import {AdminUserListComponent} from "./components/admin/admin-user-list/admin-user-list.component";
+import {AdminReportListComponent} from "./components/admin/admin-report-list/admin-report-list.component";
 
 const routes: Routes = [
   {path: '', component: LandingComponent},
@@ -24,6 +25,7 @@ const routes: Routes = [
   {path: 'wishlist', canActivate: [AuthGuard], component: WishlistComponent},
   {path: 'account', canActivate: mapToCanActivate([AuthGuard]),component: AccountComponent},
   {path: 'admin/users', canActivate: [AuthGuard], component: AdminUserListComponent},
+  {path: 'admin/reports', canActivate: [AuthGuard], component: AdminReportListComponent}
 ];
 
 @NgModule({

@@ -1,0 +1,16 @@
+package at.ac.tuwien.sepr.groupphase.backend.service;
+
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportListEntryDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportUpdateDto;
+
+import java.util.List;
+
+public interface ReportService {
+
+    List<ReportListEntryDto> getAllReports();
+
+    void updateReportStatus(ReportUpdateDto dto);
+
+    int createReport(ReportCreateDto dto);
+}
