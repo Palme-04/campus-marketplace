@@ -1,6 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserUpdateDto;
+
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
@@ -49,7 +49,9 @@ public class UserEndpointIntegrationTest {
             return Mockito.mock(UserService.class);
         }
     }
-
+    /**
+     * Tests that an authenticated user can successfully retrieve their own profile data.
+     */
     @Tag("IntegrationTest")
     @Test
     void getCurrentUser_withAuthenticatedUser_shouldReturnUserProfile() throws Exception {
@@ -75,6 +77,10 @@ public class UserEndpointIntegrationTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.email").value("user@example.com"));
     }
+
+    /**
+     * Tests that unauthenticated users are forbidden from accessing the profile endpoint.
+     */
     @Tag("IntegrationTest")
     @Test
     void getCurrentUser_withoutAuthentication_shouldReturnForbidden() throws Exception {
@@ -82,7 +88,9 @@ public class UserEndpointIntegrationTest {
                 .accept(MediaType.APPLICATION_JSON))
             .andExpect(status().isForbidden());
     }
-
+    /**
+     * Tests that an authenticated user can update their profile data and receive the updated result.
+     */
     @Tag("IntegrationTest")
     @Test
     void updateCurrentUser_withValidData_shouldReturnUpdatedUser() throws Exception {
@@ -132,7 +140,9 @@ public class UserEndpointIntegrationTest {
             .andExpect(jsonPath("$.lastName").value("Doe"))
             .andExpect(jsonPath("$.username").value("johnny"));
     }
-
+    /**
+     * Tests that unauthenticated users cannot perform an update and receive a 403 Forbidden response.
+     */
     @Tag("IntegrationTest")
     @Test
     void updateCurrentUser_withoutAuthentication_shouldReturnForbidden() throws Exception {

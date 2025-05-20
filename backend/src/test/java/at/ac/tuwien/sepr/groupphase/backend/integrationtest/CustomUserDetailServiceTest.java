@@ -13,7 +13,7 @@ import at.ac.tuwien.sepr.groupphase.backend.service.UserImageService;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.UserValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
+
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.mock.web.MockMultipartFile;
@@ -29,8 +29,6 @@ import static org.mockito.Mockito.*;
 class CustomUserDetailServiceTest {
 
     private AccountJdbcDao accountJdbcDao;
-    private PasswordEncoder passwordEncoder;
-    private JwtTokenizer jwtTokenizer;
     private ImageValidator imageValidator;
     private UserImageService imageService;
     private UserValidator userValidator;
@@ -40,8 +38,8 @@ class CustomUserDetailServiceTest {
     @BeforeEach
     void setUp() {
         accountJdbcDao = mock(AccountJdbcDao.class);
-        passwordEncoder = mock(PasswordEncoder.class);
-        jwtTokenizer = mock(JwtTokenizer.class);
+        PasswordEncoder passwordEncoder = mock(PasswordEncoder.class);
+        JwtTokenizer jwtTokenizer = mock(JwtTokenizer.class);
         imageValidator = mock(ImageValidator.class);
         imageService = mock(UserImageService.class);
         userValidator = mock(UserValidator.class);
@@ -50,7 +48,9 @@ class CustomUserDetailServiceTest {
             accountJdbcDao, passwordEncoder, jwtTokenizer, imageValidator, imageService, userValidator
         );
     }
-
+    /**
+     * Tests that a valid user update with an image successfully returns the updated user entity.
+     */
     @Test
     void updateApplicationUserById_validData_shouldUpdateAndReturnUser() throws ValidationException, IOException {
         // Arrange
@@ -61,7 +61,6 @@ class CustomUserDetailServiceTest {
 
         MockMultipartFile mockImage = new MockMultipartFile("image", "bild.jpg", "image/jpeg", new byte[]{1, 2, 3});
         String savedImagePath = "saved/path/image.jpg";
-        String savedMediaType = "image/jpeg";
 
         ApplicationUserDetailDto existingUserDto = new ApplicationUserDetailDto(
             userId, "oldUsername", "old@email.com", "USER", "ACTIVE", "old/path/image.jpg", "1010", "Wien", "Max", "Mustermann", "Altbeschreibung"
@@ -93,7 +92,9 @@ class CustomUserDetailServiceTest {
         verify(accountJdbcDao).updateById(eq(userId), any());
     }
 
-
+    /**
+     * Tests that an invalid image during update triggers a ValidationException and halts processing.
+     */
     @Test
     void updateApplicationUserById_withInvalidImage_shouldThrowValidationException() throws IOException {
         // Arrange
@@ -121,7 +122,9 @@ class CustomUserDetailServiceTest {
         verify(imageService, never()).saveImage(any());
         verify(accountJdbcDao, never()).updateById(anyInt(), any());
     }
-
+    /**
+     * Tests that invalid user data (e.g., wrong format or missing fields) results in a ValidationException.
+     */
     @Test
     void updateApplicationUserById_withInvalidUserData_shouldThrowValidationException() throws IOException {
         // Arrange
@@ -149,7 +152,9 @@ class CustomUserDetailServiceTest {
         verify(imageService, never()).saveImage(any());
         verify(accountJdbcDao, never()).updateById(anyInt(), any());
     }
-
+    /**
+     * Tests that a valid user ID returns the expected {@link ApplicationUserDetailDto}.
+     */
     @Test
     void findApplicationUserById_withValidId_shouldReturnUserDetailDto() {
         // Arrange
@@ -168,7 +173,9 @@ class CustomUserDetailServiceTest {
         verify(accountJdbcDao).getById(userId);
     }
 
-
+    /**
+     * Tests that a nonexistent user ID results in a {@link NotFoundException}.
+     */
     @Test
     void findApplicationUserById_withInvalidId_shouldThrowNotFoundException() {
         // Arrange

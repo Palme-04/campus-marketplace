@@ -1,12 +1,8 @@
 package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.UserEndpoint;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
@@ -16,6 +12,7 @@ import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.*;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.core.Authentication;
@@ -23,6 +20,7 @@ import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.io.IOException;
+import java.util.Objects;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -40,10 +38,18 @@ public class UserEndpointTest {
     @InjectMocks
     private UserEndpoint userEndpoint;
 
+    private AutoCloseable closeable;
+
     @BeforeEach
     void setup() {
-        MockitoAnnotations.openMocks(this);
+        closeable = MockitoAnnotations.openMocks(this);
     }
+
+    @AfterEach
+    void tearDown() throws Exception {
+        closeable.close();
+    }
+
 
     private void mockAuthenticatedUser(int id, String email) {
         ApplicationUser mockUser = new ApplicationUser();
@@ -57,6 +63,9 @@ public class UserEndpointTest {
         when(securityContext.getAuthentication()).thenReturn(authentication);
         SecurityContextHolder.setContext(securityContext);
     }
+    /**
+     * Tests that an authenticated user can successfully retrieve their own profile data.
+     */
     @Tag("UnitTest")
     @Test
     void getCurrentUser_authenticatedUser_shouldReturnUserProfile() {
@@ -73,10 +82,13 @@ public class UserEndpointTest {
         ResponseEntity<ApplicationUserDetailDto> response = userEndpoint.getCurrentUser();
 
         // Assert
-        assertThat(response.getStatusCodeValue()).isEqualTo(200);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getBody()).isNotNull();
         assertThat(response.getBody().getEmail()).isEqualTo("user@example.com");
     }
+    /**
+     * Tests that updating the user profile with valid input and image returns the updated user data.
+     */
     @Tag("UnitTest")
     @Test
     void updateCurrentUser_validInput_shouldReturnUpdatedUserProfile() throws ValidationException, IOException {
@@ -98,9 +110,13 @@ public class UserEndpointTest {
         ResponseEntity<ApplicationUserDetailDto> response = userEndpoint.updateCurrentUser(updateDto, image);
 
         // Assert
-        assertThat(response.getStatusCodeValue()).isEqualTo(200);
-        assertThat(response.getBody().getEmail()).isEqualTo("updated@example.com");
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(Objects.requireNonNull(response.getBody()).getEmail()).isEqualTo("updated@example.com");
     }
+
+    /**
+     * Tests that updating the user profile with invalid input results in a ValidationException.
+     */
     @Tag("UnitTest")
     @Test
     void updateCurrentUser_invalidInput_shouldThrowValidationException() throws IOException {
@@ -119,6 +135,10 @@ public class UserEndpointTest {
             .isInstanceOf(ValidationException.class)
             .hasMessageContaining("Invalid input");
     }
+
+    /**
+     * Tests that retrieving a user by an existing ID returns the corresponding user profile data.
+     */
     @Tag("UnitTest")
     @Test
     void getUserById_existingId_shouldReturnUserProfile() {
@@ -133,8 +153,8 @@ public class UserEndpointTest {
         ResponseEntity<ApplicationUserDetailDto> response = userEndpoint.getUserById(userId);
 
         // Assert
-        assertThat(response.getStatusCodeValue()).isEqualTo(200);
-        assertThat(response.getBody().getEmail()).isEqualTo("byid@example.com");
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(Objects.requireNonNull(response.getBody()).getEmail()).isEqualTo("byid@example.com");
     }
 
 
