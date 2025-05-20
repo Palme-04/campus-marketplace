@@ -84,7 +84,7 @@ public class ReportJdbcDao implements ReportDao {
         KeyHolder keyHolder = new GeneratedKeyHolder();
 
         jdbc.update(con -> {
-            PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+            PreparedStatement ps = con.prepareStatement(sql, new String[]{"ID"});
             ps.setInt(1, reportToCreate.reportedId());
             ps.setInt(2, reportToCreate.reportedId());
             ps.setString(3, reportToCreate.reportMessage());

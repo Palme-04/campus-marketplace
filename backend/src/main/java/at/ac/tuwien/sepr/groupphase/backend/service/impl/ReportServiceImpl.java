@@ -6,6 +6,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportStatus;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ReportDao;
 import at.ac.tuwien.sepr.groupphase.backend.service.ReportService;
+import at.ac.tuwien.sepr.groupphase.backend.service.ReportValidator;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -14,9 +15,11 @@ import java.util.List;
 @Service
 public class ReportServiceImpl implements ReportService {
     private final ReportDao dao;
+    private final ReportValidator validator;
 
-    public ReportServiceImpl(ReportDao dao) {
+    public ReportServiceImpl(ReportDao dao, ReportValidator validator) {
         this.dao = dao;
+        this.validator = validator;
     }
 
     public List<ReportListEntryDto> getAllReports() {
@@ -28,6 +31,8 @@ public class ReportServiceImpl implements ReportService {
     }
 
     public int createReport(ReportCreateDto dto) {
+        validator.validateCreate(dto);
+
         ReportCreateDto toCreate = new ReportCreateDto(
             dto.reportedId(),
             dto.reporterId(),
@@ -40,7 +45,6 @@ public class ReportServiceImpl implements ReportService {
             dto.violation4()
         );
 
-        //TODO: add Validation
         return dao.create(toCreate);
     }
 }
