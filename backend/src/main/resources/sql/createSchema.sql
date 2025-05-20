@@ -77,15 +77,18 @@ CREATE TABLE IF NOT EXISTS report (
                                       id INT PRIMARY KEY AUTO_INCREMENT,
                                       reported_id INT NOT NULL,
                                       reporter_id INT NOT NULL,
-                                      report_message CLOB
+                                      report_message CLOB,
+                                      status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+                                      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                                      violation_1 BOOLEAN NOT NULL,
+                                      violation_2 BOOLEAN NOT NULL,
+                                      violation_3 BOOLEAN NOT NULL,
+                                      violation_4 BOOLEAN NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS violations_map (
-                                              user_id INT PRIMARY KEY,
-                                              violation_1 BOOLEAN NOT NULL,
-                                              violation_2 BOOLEAN NOT NULL,
-                                              violation_3 BOOLEAN NOT NULL,
-                                              violation_4 BOOLEAN NOT NULL
+                                              user_id INT PRIMARY KEY
+
 );
 
 -- foreign keys

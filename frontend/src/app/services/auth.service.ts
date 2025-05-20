@@ -75,6 +75,10 @@ export class AuthService {
     return 'UNDEFINED';
   }
 
+  isAdmin(): boolean {
+    return this.getUserRole() === 'ADMIN';
+  }
+
   private setToken(authResponse: string) {
     localStorage.setItem('authToken', authResponse);
   }

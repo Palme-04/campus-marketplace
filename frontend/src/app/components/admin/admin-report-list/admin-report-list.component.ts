@@ -1,0 +1,53 @@
+import {Component, OnInit} from '@angular/core';
+import {ReportListEntry, ReportService, ReportUpdateDto} from "../../../services/report.service";
+import {NgClass, NgForOf, NgIf} from "@angular/common";
+import {RouterLink} from "@angular/router";
+import {ReportStatus} from "../../../dtos/report-status";
+
+@Component({
+  selector: 'app-admin-report-list',
+  imports: [
+    NgClass,
+    RouterLink,
+    NgForOf,
+    NgIf
+  ],
+  templateUrl: './admin-report-list.component.html',
+  styleUrl: './admin-report-list.component.scss'
+})
+export class AdminReportListComponent implements OnInit {
+  reports: ReportListEntry[] = [];
+
+  constructor(private svc: ReportService) {}
+
+  ngOnInit(): void {
+    this.load();
+  }
+
+  load() {
+    this.svc.getAllReports().subscribe({
+      next: data => this.reports = data,
+      error: err => console.error('Failed to load reports', err)
+    });
+  }
+
+  resolve(report: ReportListEntry) {
+    if (report.status === ReportStatus.PENDING) {
+      const dto: ReportUpdateDto = {
+        reportedId:    report.reportedId,
+        reportMessage: report.reportMessage,
+        status:        ReportStatus.RESOLVED
+      };
+      this.svc.updateStatus(dto).subscribe({
+        next: updated => {
+          report.status = updated.status;
+        },
+        error: err => {
+          console.error('Failed to update report status', err);
+        }
+      });
+    }
+  }
+
+  protected readonly ReportStatus = ReportStatus;
+}

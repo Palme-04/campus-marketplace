@@ -1,0 +1,39 @@
+<div class="container mt-4">
+  <h2>Violation Reports</h2>
+
+  <div *ngFor="let report of reports" class="card mb-3">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <p><strong>User ID: </strong>
+            <a [routerLink]="['/admin/users', report.reportedId]">{{ report.reportedId }}</a>
+          </p>
+          <p><strong>Reason:</strong> {{ report.reportMessage }}</p>
+          <p *ngIf="report.violations?.length > 0">
+            <strong>Violations:</strong> {{ report.violations.join(', ') }}
+          </p>
+          <p *ngIf="!report.violations?.length">
+            <strong>Violations:</strong> None
+          </p>
+          <p><strong>Number of Reports:</strong> {{ report.reportCount }}</p>
+          <p>
+            <strong>Status:</strong>
+            <span [ngClass]="{
+              'badge bg-warning': report.status==='PENDING',
+              'badge bg-success': report.status==='RESOLVED'
+            }">
+              {{ report.status }}
+            </span>
+          </p>
+        </div>
+        <button
+          class="btn btn-sm btn-primary"
+          [disabled]="report.status === ReportStatus.RESOLVED"
+          (click)="resolve(report)"
+        >
+          Mark as solved
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

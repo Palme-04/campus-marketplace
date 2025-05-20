@@ -169,4 +169,11 @@ public class CustomUserDetailService implements UserService {
         return mapper.entityToDetailDto(applicationUser);
     }
 
+    @Override
+    public List<ApplicationUserDetailDto> getAllUsers() {
+        List<ApplicationUser> users = accountJdbcDao.getAll();
+        return users.stream()
+            .map(ApplicationUserMapper::entityToDetailDto)
+            .toList();
+    }
 }
