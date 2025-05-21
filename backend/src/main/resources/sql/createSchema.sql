@@ -1,4 +1,3 @@
-DROP TABLE IF EXISTS violations_map;
 DROP TABLE IF EXISTS report;
 DROP TABLE IF EXISTS payment;
 DROP TABLE IF EXISTS message;
@@ -7,6 +6,7 @@ DROP TABLE IF EXISTS article_image;
 DROP TABLE IF EXISTS wishlist_map;
 DROP TABLE IF EXISTS article;
 DROP TABLE IF EXISTS app_user;
+DROP TABLE IF EXISTS blocklist;
 
 CREATE TABLE IF NOT EXISTS app_user (
                                         id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -86,8 +86,10 @@ CREATE TABLE IF NOT EXISTS report (
                                       violation_4 BOOLEAN NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS violations_map (
-                                              user_id INT PRIMARY KEY
+CREATE TABLE IF NOT EXISTS blocklist (
+                                    id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+                                    user_id INT NOT NULL,
+                                    block_id INT NOT NULL
 
 );
 
@@ -125,5 +127,7 @@ ALTER TABLE report
 ALTER TABLE report
   ADD FOREIGN KEY (reporter_id) REFERENCES app_user(id);
 
-ALTER TABLE violations_map
+ALTER TABLE blocklist
     ADD FOREIGN KEY (user_id) REFERENCES app_user(id);
+ALTER TABLE blocklist
+    ADD FOREIGN KEY (block_id) REFERENCES app_user(id);
