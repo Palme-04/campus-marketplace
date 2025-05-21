@@ -9,7 +9,7 @@ DROP TABLE IF EXISTS article;
 DROP TABLE IF EXISTS app_user;
 
 CREATE TABLE IF NOT EXISTS app_user (
-                                        id INT PRIMARY KEY AUTO_INCREMENT,
+                                        id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
                                         username VARCHAR(50) UNIQUE NOT NULL,
                                         email VARCHAR(100) UNIQUE NOT NULL,
                                         password VARCHAR(100) NOT NULL,
@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS app_user (
 );
 
 CREATE TABLE IF NOT EXISTS article (
-                                       id INT PRIMARY KEY AUTO_INCREMENT,
+                                       id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
                                        title VARCHAR(100) NOT NULL,
                                        description CLOB NOT NULL,
                                        price DOUBLE NOT NULL,
@@ -37,26 +37,26 @@ CREATE TABLE IF NOT EXISTS article (
 );
 
 CREATE TABLE IF NOT EXISTS wishlist_map (
-                                            id INT PRIMARY KEY AUTO_INCREMENT,
+                                            id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
                                             user_id INT NOT NULL,
                                             article_id INT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS article_image (
-                                             id INT PRIMARY KEY AUTO_INCREMENT,
+                                             id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
                                              article_id INT NOT NULL,
                                              url CLOB NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS chat (
-                                    id INT PRIMARY KEY AUTO_INCREMENT,
+                                    id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
                                     article_id INT NOT NULL,
                                     user1_id INT NOT NULL,
                                     user2_id INT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS message (
-                                       id INT PRIMARY KEY AUTO_INCREMENT,
+                                       id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
                                        chat_id INT NOT NULL,
                                        sender_id INT NOT NULL,
                                        content CLOB NOT NULL,
@@ -64,7 +64,7 @@ CREATE TABLE IF NOT EXISTS message (
 );
 
 CREATE TABLE IF NOT EXISTS payment (
-                                       id INT PRIMARY KEY AUTO_INCREMENT,
+                                       id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
                                        buyer_id INT NOT NULL,
                                        article_id INT NOT NULL,
                                        amount DOUBLE NOT NULL,
@@ -74,7 +74,7 @@ CREATE TABLE IF NOT EXISTS payment (
 );
 
 CREATE TABLE IF NOT EXISTS report (
-                                      id INT PRIMARY KEY AUTO_INCREMENT,
+                                      id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
                                       reported_id INT NOT NULL,
                                       reporter_id INT NOT NULL,
                                       report_message CLOB,
