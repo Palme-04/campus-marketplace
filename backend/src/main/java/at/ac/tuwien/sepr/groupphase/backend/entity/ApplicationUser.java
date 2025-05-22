@@ -137,4 +137,12 @@ public class ApplicationUser {
     public void setDescription(String description) {
         this.description = description;
     }
+
+    public void setFirstName(String firstname) {
+        this.firstname = firstname;
+    }
+
+    public void setLastName(String lastname) {
+        this.lastname = lastname;
+    }
 }

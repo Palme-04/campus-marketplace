@@ -18,4 +18,5 @@ public record ApplicationUserUpdateDto(
     String firstName,
     String lastName
 ) {
+
 }

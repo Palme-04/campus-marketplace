@@ -5,6 +5,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserDetailDt
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -52,8 +53,10 @@ public interface UserService extends UserDetailsService {
      * @param userData  the data to update the user with, such as name, email, or other relevant fields
      * @param image     an optional profile image file to associate with the user
      * @return          the updated {@link ApplicationUser} containing the user's new details
+     * @throws ValidationException if the provided data is invalid
+     * @throws IOException if an error occurs during file processing
      */
-    ApplicationUser updateApplicationUserById(int id, ApplicationUserUpdateDto userData, MultipartFile image) throws IOException;
+    ApplicationUser updateApplicationUserById(int id, ApplicationUserUpdateDto userData, MultipartFile image) throws ValidationException, IOException;
 
     /**
      * Log in a user.

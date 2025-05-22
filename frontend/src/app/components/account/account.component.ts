@@ -1,11 +1,15 @@
 import { Component, OnInit } from '@angular/core';
 import { UserService, User } from 'src/app/services/user.service';
 import {FormsModule} from "@angular/forms";
-import {NgIf} from "@angular/common";
+import {NgClass, NgForOf, NgIf} from "@angular/common";
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { ReactiveFormsModule } from '@angular/forms';
 import {ToastrService} from "ngx-toastr";
-
+import {Article, ArticleService} from "../../services/article.service";
+import {WishlistService} from "../../services/wishlist.service";
+import {environment} from "../../../environments/environment";
+import {ActivatedRoute, RouterLink} from "@angular/router";
+import {AuthService} from "../../services/auth.service";
 
 @Component({
   selector: 'app-account',
@@ -13,7 +17,10 @@ import {ToastrService} from "ngx-toastr";
   imports: [
     FormsModule,
     ReactiveFormsModule,
-    NgIf
+    NgIf,
+    NgForOf,
+    NgClass,
+    RouterLink
   ],
   standalone: true,
   styleUrls: ['./account.component.scss']
@@ -23,12 +30,34 @@ export class AccountComponent implements OnInit {
   isLoading = true;
   accountForm!: UntypedFormGroup;
   submitted = false;
+  articles: Article[] = [];
+  wishlistArticleIds: Set<number> = new Set();
+  backendUrl = environment.backendUrl;
+  viewedUserId: string | null = null;
+  isOwnProfile: boolean = true;
+  error = false;
+  errorMessage = '';
+  previewUrl?: string;
+  selectedImageFile?: File;
 
-
-  constructor(private userService: UserService,  private formBuilder: UntypedFormBuilder, private toastr: ToastrService) {}
+  constructor(private userService: UserService,
+              private formBuilder: UntypedFormBuilder,
+              private articleService: ArticleService,
+              private wishlistService: WishlistService,
+              private route: ActivatedRoute,
+              private authService: AuthService,
+              private toastr: ToastrService) {}
 
   ngOnInit(): void {
-    this.userService.getCurrentUser().subscribe({
+    this.viewedUserId = this.route.snapshot.paramMap.get('id');
+  if (this.viewedUserId){
+    this.isOwnProfile = false;
+  }
+
+
+
+    // get profile data
+    this.userService.getCurrentUser(this.viewedUserId).subscribe({
       next: (data) => {
         this.user = data;
 
@@ -37,21 +66,70 @@ export class AccountComponent implements OnInit {
         }
 
         this.accountForm = this.formBuilder.group({
-          username: [data.username, [Validators.required]],
-          email: [data.email, [Validators.required, Validators.email]],
-          firstName: [data.firstName],
-          lastName: [data.lastName],
-          zipCode: [data.zipCode],
-          city: [data.city],
-          description: [data.description]
+          username: [data.username, [
+            Validators.required,
+            Validators.minLength(2),
+            Validators.maxLength(255),
+            this.usernameValidator.bind(this)
+          ]],
+          email: [data.email, [
+            Validators.required,
+            Validators.email
+          ]],
+          firstName: [data.firstName, [
+            Validators.minLength(2),
+            Validators.maxLength(255)
+          ]],
+          lastName: [data.lastName, [
+            Validators.minLength(2),
+            Validators.maxLength(255)
+          ]],
+          zipCode: [data.zipCode, [
+            this.zipCodeValidator.bind(this)
+          ]],
+          city: [data.city, [
+            Validators.minLength(2),
+            Validators.maxLength(255)
+          ]],
+          description: [data.description, [
+            Validators.maxLength(4095)
+          ]]
         });
         this.isLoading = false;
+
+        if ( this.authService.getCurrentUserEmail() == this.user.email){
+          this.isOwnProfile = true;
+
+        }
+        let userId = "";
+        if (this.isOwnProfile){
+          userId = this.user.id;
+        } else {
+          userId = this.viewedUserId;
+        }
+
+        // get articles
+        this.articleService.getAllArticlesFromUser(userId).subscribe({
+          next: data => this.articles = data,
+          error: err => console.error('Failed to load articles', err)
+        });
+
+
+        // this.wishlistService.getArticlesInWishlist().subscribe({
+        //   next: articles => {
+        //     this.wishlistArticleIds = new Set(articles.map(a => a.id));
+        //   },
+        //   error: err => console.error('Failed to load wishlist', err)
+        // });
       },
       error: (err) => {
         console.error('Fehler beim Laden des Users:', err);
         this.isLoading = false;
       }
     });
+
+
+
   }
 
   editMode = false;
@@ -61,8 +139,7 @@ export class AccountComponent implements OnInit {
   }
 
 
-  previewUrl?: string;
-  selectedImageFile?: File;
+
 
 
   onImageSelected(event: any) {
@@ -79,7 +156,7 @@ export class AccountComponent implements OnInit {
   }
 
   saveChanges() {
-
+    if (!this.user) return;
     this.submitted = true;
 
     if (this.accountForm.invalid) {
@@ -98,17 +175,6 @@ export class AccountComponent implements OnInit {
       lastName: formValue.lastName,
       description: formValue.description
     };
-
-    // const updateDto = {
-    //   username: this.user.username,
-    //   email: this.user.email,
-    //   imagePath: this.user.imagePath,
-    //   zipCode: this.user.zipCode,
-    //   city: this.user.city,
-    //   firstName: this.user.firstName,
-    //   lastName: this.user.lastName,
-    //   description: this.user.description
-    // };
 
     const formData = new FormData();
     formData.append('user', new Blob([JSON.stringify(updateDto)], { type: 'application/json' }));
@@ -131,10 +197,66 @@ export class AccountComponent implements OnInit {
 
         const errors: string[] = err?.error?.errors || err?.error?.message?.split('\n') || ['Unexpected error'];
         errors.forEach(e => this.toastr.error(e));
+        this.error = true;
+
+
+        if (err.error && typeof err.error === 'string') {
+          this.errorMessage = err.error;
+        } else {
+          this.errorMessage = 'An unexpected error occurred while saving changes.';
+        }
+
+        this.toastr.error(this.errorMessage, 'Update failed');
       }
     });
 
   }
 
+  vanishError() {
+    this.error = false;
+  }
+
+
+  toggleWishlist(article: Article) {
+    const isInWishlist = this.wishlistArticleIds.has(article.id);
+
+    if (isInWishlist) {
+      this.wishlistService.removeArticleFromWishlistById(article.id).subscribe({
+        next: () => this.wishlistArticleIds.delete(article.id),
+        error: err => console.error('Failed to remove from wishlist', err)
+      });
+    } else {
+      this.wishlistService.addArticleToWishlistById(article.id).subscribe({
+        next: () => this.wishlistArticleIds.add(article.id),
+        error: err => console.error('Failed to add to wishlist', err)
+      });
+    }
+  }
+
+  inWishlist(article: Article): boolean {
+    return this.wishlistArticleIds.has(article.id);
+  }
+
+  usernameValidator(control: any) {
+    const value = control.value;
+    if (!value) return null;
+
+    const valid = /^[a-zA-ZäöüÄÖÜß0-9\-\\s]+$/.test(value);
+    return valid ? null : { invalidUsername: true };
+  }
+
+  zipCodeValidator(control: any) {
+    const value = control.value;
+    if (!value) return null;
+
+    const valid = /^\d{4}$/.test(value);
+    return valid ? null : { invalidZipCode: true };
+  }
+
+  removeImage(): void {
+    this.previewUrl = null;
+    this.accountForm.patchValue({ profileImage: null }); // optional, falls du einen FormControl hast
+    this.selectedImageFile = null;
+  }
 
 }

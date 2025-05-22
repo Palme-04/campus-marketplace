@@ -93,11 +93,9 @@ export class ArticleService {
       formData.append('deleteImages', new Blob([JSON.stringify(deleteImages)], {type: 'application/json'}));
     }
 
-
-
-
     return this.http.put<void>(`${baseUri}/${id}`, formData);
   }
+
 
   search(searchTerm: string, minPrice: number, maxPrice:number, categories: string[]): Observable<Article[]> {
     let url = `${baseUri}/search?`;
@@ -119,8 +117,13 @@ export class ArticleService {
     return this.http.get<Article[]>(url);
   }
 
-
   deleteArticle(id: number): Observable<void> {
     return this.http.delete<void>(`${baseUri}/${id}`);
   }
+
+  getAllArticlesFromUser(id:string): Observable<Article[]> {
+
+    return this.http.get<Article[]>(`${baseUri}/user/${id}`);
+  }
+
 }

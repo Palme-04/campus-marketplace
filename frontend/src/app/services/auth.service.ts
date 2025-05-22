@@ -17,6 +17,7 @@ export class AuthService {
   private loginUri: string = this.authBaseUri + '/login';
   private registerUri: string = this.authBaseUri + '/register';
   private router: any;
+  private userId: string;
   constructor(private httpClient: HttpClient, private globals: Globals) {
   }
 
@@ -100,5 +101,26 @@ export class AuthService {
     }
     return null;
   }
+
+  getCurrentUserEmail(): string | null {
+    const token = this.getToken();
+    if (token) {
+      const decoded: any = jwtDecode(token);
+      return decoded.sub || null;
+    }
+    return null;
+  }
+
+  getCurrentUserId(): string | null {
+    const token = this.getToken();
+    if (token) {
+      const decoded: any = jwtDecode(token);
+      return decoded.userId || null;
+    }
+    return null;
+  }
+
+
+
 
 }

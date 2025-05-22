@@ -153,9 +153,21 @@ public class ArticleJdbcDao implements ArticleDao {
     }
 
     @Override
+    public Article update(ArticleDetailDto dto) {
+        return null;
+    }
+
+    @Override
     public List<Article> getAll() {
         String sql = "SELECT * FROM article";
         return jdbcTemplate.query(sql, this::mapRow);
+    }
+
+    public List<Article> getAllFromUser(int userId) {
+
+        String sql = "SELECT * FROM article WHERE seller_id = ?";
+
+        return jdbcTemplate.query(sql, this::mapRow, userId);
     }
 
     private Article mapRow(ResultSet rs, int rowNum) throws SQLException {

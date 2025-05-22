@@ -116,5 +116,12 @@ public class ArticleEndpoint {
         service.deleteArticleById(id, user.getId());
         return ResponseEntity.noContent().build();
     }
+
+    @GetMapping("/user/{id}")
+    public List<ArticleListDto> getAllArticlesOfUser(@PathVariable("id") int userId) {
+        return service.getAllArticlesWithImages(userId);
+    }
+
+
 }
 

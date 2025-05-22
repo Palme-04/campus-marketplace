@@ -29,6 +29,7 @@ public class JwtTokenizer {
             .subject(user)
             .expiration(new Date(System.currentTimeMillis() + securityProperties.getJwtExpirationTime()))
             .claim("rol", roles)
+            .claim("userId", userId)
             .claim("id", userId)
             .signWith(key, Jwts.SIG.HS512)
             .compact();

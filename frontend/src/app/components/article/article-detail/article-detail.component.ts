@@ -19,6 +19,7 @@ export class ArticleDetailComponent implements OnInit {
   backendUrl = environment.backendUrl;
   currentUserId: number | null = null;
   canEdit: boolean = false;
+  isOwnArticle: boolean = false;
 
   constructor(
     private route: ActivatedRoute,
@@ -37,10 +38,17 @@ export class ArticleDetailComponent implements OnInit {
 
       this.canEdit = (this.currentUserId === dto.seller.id);
 
+
+      if ( this.authService.getCurrentUserEmail() == this.article.seller.email){
+        this.isOwnArticle = true;
+
+      }
+
       this.wishlistService.getArticlesInWishlist().subscribe(wishlist => {
         this.isInWishlist = wishlist.some(a => a.id === dto.id);
       });
     });
+
   }
 
   toggleWishlist(): void {

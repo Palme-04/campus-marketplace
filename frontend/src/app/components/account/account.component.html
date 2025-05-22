@@ -1,3 +1,11 @@
+
+<div *ngIf="error" class="alert alert-warning alert-dismissible fade show" role="alert">
+  <strong>Edit account failed!</strong> {{ errorMessage }}
+  <button type="button" (click)="vanishError()" class="close" data-dismiss="alert" aria-label="Close">
+    <span aria-hidden="true">&times;</span>
+  </button>
+</div>
+
 <div class="container mt-5">
   <div class="row justify-content-center">
     <div class="col-md-8 col-lg-10">
@@ -6,7 +14,7 @@
 
           <!-- View mode -->
           <ng-container *ngIf="!editMode; else editTemplate">
-            <div class="row align-items-start">
+            <div *ngIf="user" class="row align-items-start">
               <!-- Image on the left -->
               <div class="col-md-4 text-center">
                 <div class="border rounded mb-2"
@@ -26,19 +34,22 @@
                 <p><strong>City:</strong> {{ user.zipCode }} {{ user.city }}</p>
                 <p><strong>Description:</strong></p>
 
-                <p class="border rounded p-2"
+                <p *ngIf="isOwnProfile" class="border rounded p-2"
                    style="height: 40px; overflow: hidden; background-color: #f8f9fa;">
                   {{ user.description || 'Add a description to your profile' }}</p>
+                <p *ngIf="!isOwnProfile && user.description" class="border rounded p-2"
+                   style="height: 40px; overflow: hidden; background-color: #f8f9fa;">
+                  {{ user.description}}</p>
               </div>
             </div>
 
             <div class="text-center mt-3">
-              <button (click)="toggleEditMode()" class="btn btn-primary">Edit Account</button>
+              <button  *ngIf="isOwnProfile" (click)="toggleEditMode()" class="btn btn-primary">Edit Account</button>
             </div>
           </ng-container>
 
           <!-- Edit mode -->
-          <ng-template #editTemplate>
+          <ng-template  #editTemplate>
             <form [formGroup]="accountForm" (ngSubmit)="saveChanges()" novalidate>
               <div class="row align-items-start">
                 <!-- Bild links -->
@@ -50,71 +61,135 @@
                          class="img-fluid"
                          style="width: 100%; height: 100%; object-fit: contain;" />
                   </div>
-                  <label for="imageUpload" class="form-label mt-2">Profile Image</label>
-                  <input type="file" maxlength="50" id="imageUpload" (change)="onImageSelected($event)" class="form-control">
+
+                  <input type="file" id="imageUpload" (change)="onImageSelected($event)" class="form-control mt-3">
+
+                  <button *ngIf="previewUrl"  type="button"
+                          class="btn btn-outline-danger btn-sm  mt-3"
+                          (click)="removeImage()"
+                          [disabled]="!previewUrl">
+                    Profilbild entfernen
+                  </button>
                 </div>
 
                 <!-- Eingabefelder rechts -->
                 <div class="col-md-8">
                   <div class="mb-3">
                     <label for="username" class="form-label">Username</label>
-                    <input id="username" maxlength="50" class="form-control" formControlName="username">
-                    <div *ngIf="submitted && accountForm.controls.username.invalid" class="text-danger">
-                      Username is required.
+                    <input id="username" class="form-control" formControlName="username">
+                    <div *ngIf="submitted && accountForm.get('username')?.invalid" class="text-danger">
+                      <div *ngIf="accountForm.get('username')?.errors?.['required']">Username is required.</div>
+                      <div *ngIf="accountForm.get('username')?.errors?.['minlength']">Username must be at least 2 characters.</div>
+                      <div *ngIf="accountForm.get('username')?.errors?.['maxlength']">Username must be at most 255 characters.</div>
+                      <div *ngIf="accountForm.get('username')?.errors?.['invalidUsername']">Only letters, spaces and hyphens are allowed.</div>
                     </div>
                   </div>
 
                   <div class="mb-3">
                     <label for="firstName" class="form-label">First Name</label>
-                    <input id="firstName" maxlength="50" class="form-control" formControlName="firstName">
-                    <div *ngIf="submitted && accountForm.controls.firstName.invalid" class="text-danger">
-                      First name is required.
+                    <input id="firstName" class="form-control" formControlName="firstName">
+                    <div *ngIf="submitted && accountForm.get('firstName')?.invalid" class="text-danger">
+                      <div *ngIf="accountForm.get('firstName')?.errors?.['minlength']">First name must be at least 2 characters.</div>
+                      <div *ngIf="accountForm.get('firstName')?.errors?.['maxlength']">First name must be at most 255 characters.</div>
                     </div>
+
                   </div>
 
                   <div class="mb-3">
                     <label for="lastName" class="form-label">Last Name</label>
-                    <input id="lastName" maxlength="50" class="form-control" formControlName="lastName">
-                    <div *ngIf="submitted && accountForm.controls.lastName.invalid" class="text-danger">
-                      Last name is required.
+                    <input id="lastName" class="form-control" formControlName="lastName">
+                    <div *ngIf="submitted && accountForm.get('lastName')?.invalid" class="text-danger">
+                      <div *ngIf="accountForm.get('lastName')?.errors?.['minlength']">Last name must be at least 2 characters.</div>
+                      <div *ngIf="accountForm.get('lastName')?.errors?.['maxlength']">Last name must be at most 255 characters.</div>
                     </div>
-                  </div>
 
-                  <div class="mb-3">
-                    <label for="email" class="form-label">Email</label>
-                    <input id="email" maxlength="50" class="form-control" formControlName="email">
-                    <div *ngIf="submitted && accountForm.controls.email.invalid" class="text-danger">
-                      <div *ngIf="accountForm.controls.email.errors?.['required']">Email is required.</div>
-                      <div *ngIf="accountForm.controls.email.errors?.['email']">Email format is invalid.</div>
-                    </div>
                   </div>
 
                   <div class="row mb-3">
                     <div class="col">
                       <label for="zip" class="form-label">ZIP</label>
-                      <input id="zip" maxlength="50" class="form-control" formControlName="zipCode">
+                      <input id="zip" class="form-control" formControlName="zipCode">
+                      <div *ngIf="submitted && accountForm.get('zipCode')?.invalid" class="text-danger">
+                        <div *ngIf="accountForm.get('zipCode')?.errors?.['invalidZipCode']">ZIP code must be exactly 4 digits.</div>
+                      </div>
+
                     </div>
                     <div class="col">
                       <label for="city" class="form-label">City</label>
-                      <input id="city" maxlength="50" class="form-control" formControlName="city">
+                      <input id="city" class="form-control" formControlName="city">
+                      <div *ngIf="submitted && accountForm.get('city')?.invalid" class="text-danger">
+                        <div *ngIf="accountForm.get('city')?.errors?.['minlength']">City must be at least 2 characters.</div>
+                        <div *ngIf="accountForm.get('city')?.errors?.['maxlength']">City must be at most 255 characters.</div>
+                      </div>
+
                     </div>
                   </div>
 
                   <div class="mb-3">
                     <label for="description" class="form-label">Description</label>
-                    <textarea id="description" maxlength="200" class="form-control" formControlName="description" rows="3"></textarea>
+                    <textarea id="description" class="form-control" formControlName="description" rows="3"></textarea>
+                    <div *ngIf="submitted && accountForm.get('description')?.invalid" class="text-danger">
+                      <div *ngIf="accountForm.get('description')?.errors?.['maxlength']">Description must be at most 4095 characters.</div>
+                    </div>
+
                   </div>
                 </div>
               </div>
 
               <div class="text-center mt-3">
-                <button type="submit" class="btn btn-success me-2">Save</button>
-                <button type="button" (click)="toggleEditMode()" class="btn btn-secondary">Cancel</button>
+
+                <button type="button" (click)="toggleEditMode()" class="btn btn-secondary me-2">Cancel</button>
+                <button type="submit" class="btn btn-success ">Save</button>
               </div>
             </form>
           </ng-template>
 
 
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="container mt-4">
+  <h2  *ngIf="isOwnProfile">My Products:</h2>
+  <h2  *ngIf="!isOwnProfile">Products:</h2>
+
+  <div *ngFor="let article of articles" class="card mb-3">
+    <div class="row g-0">
+      <div class="col-auto">
+        <img
+          *ngIf="article.imageFilenames?.length > 0"
+          [src]="backendUrl + '/api/images/' + article.imageFilenames[0]"
+          alt="Artikelbild"
+          class="img-fluid rounded-start"
+          style="width: 120px; height: 120px; object-fit: cover; margin: 10px;"
+        />
+      </div>
+
+      <div class="col">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div>
+            <h5 class="card-title">{{ article.title }}</h5>
+            <p class="card-text">{{ article.description }}</p>
+            <span class="badge bg-primary">{{ article.price }} €</span>
+          </div>
+
+          <div class="d-flex flex-column align-items-end gap-2">
+            <button
+              *ngIf="!isOwnProfile"
+              (click)="toggleWishlist(article)"
+              [class.text-warning]="inWishlist(article)"
+              class="btn btn-outline-secondary btn-sm"
+              [attr.title]="inWishlist(article) ? 'Remove from wishlist' : 'Add to wishlist'">
+              <i class="bi" [ngClass]="inWishlist(article) ? 'bi-star-fill' : 'bi-star'"></i>
+            </button>
+
+            <a [routerLink]="['/articles', article.id]" class="btn btn-primary btn-sm">
+              View Details
+            </a>
+          </div>
         </div>
       </div>
     </div>
