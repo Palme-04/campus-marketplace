@@ -71,7 +71,10 @@
                 <i class="bi" [ngClass]="isInWishlist ? 'bi-star-fill text-warning' : 'bi-star'"></i>
                 {{ isInWishlist ? 'Remove from Wishlist' : 'Add to Wishlist' }}
               </button>
-              <button class="btn btn-primary">Contact Seller</button>
+              <button *ngIf="!canEdit" class="btn btn-primary">Contact Seller</button>
+              <button *ngIf="canEdit" class="btn btn-outline-primary" [routerLink]="['/articles', article.id, 'edit']">
+                <i class="bi bi-pencil"></i> Edit Article
+              </button>
             </div>
           </div>
         </div>

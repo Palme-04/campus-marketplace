@@ -60,7 +60,7 @@
 
             <div class="form-group">
               <label for="passwordConfirm">Confirm Password</label>
-              <input type="password" maxlength="30" name="passwordConfirm" formControlName="passwordConfirm" class="form-control" id="passwordConfirm"
+              <input type="password" maxlength="50" name="passwordConfirm" formControlName="passwordConfirm" class="form-control" id="passwordConfirm"
                      placeholder="Confirm your password">
               <div *ngIf="submitted && registrationForm.controls.passwordConfirm.errors" class="error">
                 <small class="form-text text-warning" *ngIf="registrationForm.controls.passwordConfirm.errors.required">

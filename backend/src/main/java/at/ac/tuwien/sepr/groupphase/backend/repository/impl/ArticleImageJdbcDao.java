@@ -26,4 +26,10 @@ public class ArticleImageJdbcDao implements ArticleImageDao {
         String sql = "SELECT url FROM article_image WHERE article_id = ?";
         return jdbc.queryForList(sql, String.class, articleId);
     }
+
+    @Override
+    public void deleteByFilename(String filename) {
+        String sql = "DELETE FROM article_image WHERE url = ?";
+        jdbc.update(sql, filename);
+    }
 }

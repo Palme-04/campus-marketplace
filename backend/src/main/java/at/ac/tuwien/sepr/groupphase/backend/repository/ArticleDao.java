@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.repository;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleStatus;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Article;
 
 import java.time.LocalDateTime;
@@ -21,5 +22,5 @@ public interface ArticleDao {
 
     List<Article> getAll();
 
-    Article update(ArticleDetailDto dto);
+    Article update(ArticleUpdateDto dto);
 }

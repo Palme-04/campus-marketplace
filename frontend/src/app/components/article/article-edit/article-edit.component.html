@@ -1,0 +1,56 @@
+<div class="container mt-4" *ngIf="articleForm">
+  <h2>Edit Article</h2>
+  <form [formGroup]="articleForm" (ngSubmit)="onSubmit()" enctype="multipart/form-data">
+
+    <div class="mb-3">
+      <label for="title" class="form-label">Title</label>
+      <input id="title" class="form-control" formControlName="title"/>
+    </div>
+
+    <div class="mb-3">
+      <label for="description" class="form-label">Description</label>
+      <textarea id="description" class="form-control" formControlName="description"></textarea>
+    </div>
+
+    <div class="mb-3">
+      <label for="price" class="form-label">Price (€)</label>
+      <input id="price" type="number" class="form-control" formControlName="price"/>
+    </div>
+
+    <div class="mb-3">
+      <label for="status" class="form-label">Status</label>
+      <select id="status" class="form-select" formControlName="status">
+        <option *ngFor="let status of articleStatuses" [value]="status">
+          {{ status }}
+        </option>
+      </select>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Existing Images</label>
+      <div class="d-flex flex-wrap gap-2">
+        <div *ngFor="let img of existingArticle.imageFilenames" class="text-center">
+          <img [src]="backendUrl + '/api/images/' + img"
+               class="img-thumbnail"
+               style="width: 100px; height: 100px; object-fit: cover;">
+          <button type="button" class="btn btn-sm btn-danger mt-1 w-100" (click)="removeExistingImage(img)">
+            Remove
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label for="images" class="form-label">Add New Images</label>
+      <input type="file" id="images" (change)="onFileChange($event)" multiple class="form-control"/>
+    </div>
+
+    <button type="button" class="btn btn-danger me-2" (click)="deleteArticle()">
+      Delete Article
+    </button>
+
+    <button type="submit" class="btn btn-primary" [disabled]="articleForm.invalid">
+      Update Article
+    </button>
+  </form>
+</div>
