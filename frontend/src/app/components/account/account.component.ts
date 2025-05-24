@@ -4,12 +4,13 @@ import {FormsModule} from "@angular/forms";
 import {NgClass, NgForOf, NgIf} from "@angular/common";
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { ReactiveFormsModule } from '@angular/forms';
+import {ToastrService} from "ngx-toastr";
 import {Article, ArticleService} from "../../services/article.service";
 import {WishlistService} from "../../services/wishlist.service";
 import {environment} from "../../../environments/environment";
 import {ActivatedRoute, RouterLink} from "@angular/router";
 import {AuthService} from "../../services/auth.service";
-import {ToastrService} from "ngx-toastr";
+
 
 
 @Component({
@@ -40,7 +41,9 @@ export class AccountComponent implements OnInit {
   errorMessage = '';
   previewUrl?: string;
   selectedImageFile?: File;
-
+  private imageWasPreviouslySet: boolean;
+  private imageHasChanged: boolean = false;
+  originalAccountValues: any;
 
 
   constructor(private userService: UserService,
@@ -49,7 +52,8 @@ export class AccountComponent implements OnInit {
               private wishlistService: WishlistService,
               private route: ActivatedRoute,
               private authService: AuthService,
-              private toastr: ToastrService) {}
+              private toastr: ToastrService
+  ) {}
 
   ngOnInit(): void {
     this.viewedUserId = this.route.snapshot.paramMap.get('id');
@@ -65,7 +69,8 @@ export class AccountComponent implements OnInit {
         this.user = data;
 
         if (data.imagePath) {
-          this.previewUrl = "http://localhost:8080/api/images/" + data.imagePath;
+          this.previewUrl =  this.backendUrl + "/api/images/" + data.imagePath;
+          this.imageWasPreviouslySet = true;
         }
 
         this.accountForm = this.formBuilder.group({
@@ -104,7 +109,7 @@ export class AccountComponent implements OnInit {
           this.isOwnProfile = true;
 
         }
-        let userId = "";
+        let userId: string;
         if (this.isOwnProfile){
           userId = this.user.id;
         } else {
@@ -126,7 +131,7 @@ export class AccountComponent implements OnInit {
         // });
       },
       error: (err) => {
-        console.error('Fehler beim Laden des Users:', err);
+        console.error('Failed to load user:', err);
         this.isLoading = false;
       }
     });
@@ -137,8 +142,27 @@ export class AccountComponent implements OnInit {
 
   editMode = false;
 
+
   toggleEditMode() {
+
+    if (!this.editMode) {
+
+      this.originalAccountValues = this.accountForm.getRawValue();
+    } else {
+
+      this.accountForm.reset(this.originalAccountValues);
+
+    }
+
     this.editMode = !this.editMode;
+
+     if ((this.previewUrl == null || this.imageHasChanged) && this.user.imagePath ){
+       this.previewUrl = this.backendUrl + "/api/images/" + this.user.imagePath;
+       this.imageHasChanged = false;
+
+     }
+
+
   }
 
 
@@ -148,6 +172,11 @@ export class AccountComponent implements OnInit {
   onImageSelected(event: any) {
     const file = event.target.files[0];
     if (file) {
+      if (this.selectedImageFile || this.imageWasPreviouslySet) {
+
+        this.imageHasChanged = true;
+
+      }
       this.selectedImageFile = file;
 
       const reader = new FileReader();
@@ -182,21 +211,34 @@ export class AccountComponent implements OnInit {
     const formData = new FormData();
     formData.append('user', new Blob([JSON.stringify(updateDto)], { type: 'application/json' }));
 
-    if (this.selectedImageFile) {
+    if (this.previewUrl && this.selectedImageFile) {
       formData.append('image', this.selectedImageFile);
+    }
+
+    if (!this.previewUrl && this.imageWasPreviouslySet) {
+
+      formData.append(
+        'deleteImage',
+        new Blob([JSON.stringify(true)], { type: 'application/json' })
+      );
+      this.imageWasPreviouslySet = false;
     }
 
     this.userService.updateCurrentUser(formData).subscribe({
       next: (updatedUser) => {
         this.user = updatedUser;
         if (updatedUser.imagePath) {
-          this.previewUrl = "http://localhost:8080/api/images/" + updatedUser.imagePath;
+          this.previewUrl = this.backendUrl + "/api/images/" + updatedUser.imagePath;
+          this.imageWasPreviouslySet = true;
         }
         this.editMode = false;
-        console.log('User profile updated:', updatedUser);
+        this.toastr.success('Profile updated successfully!');
       },
       error: (err) => {
         console.error('Error updating data:', err);
+
+        const errors: string[] = err?.error?.errors || err?.error?.message?.split('\n') || ['Unexpected error'];
+        errors.forEach(e => this.toastr.error(e));
         this.error = true;
 
 
@@ -209,6 +251,7 @@ export class AccountComponent implements OnInit {
         this.toastr.error(this.errorMessage, 'Update failed');
       }
     });
+
   }
 
   vanishError() {
@@ -254,8 +297,24 @@ export class AccountComponent implements OnInit {
 
   removeImage(): void {
     this.previewUrl = null;
-    this.accountForm.patchValue({ profileImage: null }); // optional, falls du einen FormControl hast
-    this.selectedImageFile = null;
+    this.accountForm.patchValue({ profileImage: null });
+
+  }
+
+  deleteAccount(): void {
+    if (confirm("Are you sure you want to delete your account? This action cannot be undone.")) {
+      this.userService.deleteCurrentUser().subscribe({
+        next: () => {
+          this.toastr.success("Your account has been successfully deleted.");
+          this.authService.logoutUser();
+
+        },
+        error: err => {
+          console.error("Error deleting account:", err);
+          this.toastr.error("Failed to delete your account.");
+        }
+      });
+    }
   }
 
 }
