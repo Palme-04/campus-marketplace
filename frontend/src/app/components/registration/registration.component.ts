@@ -4,6 +4,7 @@ import {Router} from '@angular/router';
 import {AuthService} from '../../services/auth.service';
 import {RegistrationRequest} from "../../dtos/registration-request";
 import {UserDetail} from "../../dtos/user-detail";
+import {ToastrService} from 'ngx-toastr';
 
 @Component({
   selector: 'app-registration',
@@ -14,13 +15,14 @@ import {UserDetail} from "../../dtos/user-detail";
 export class RegistrationComponent {
 
   registrationForm: UntypedFormGroup;
-  // After first submission attempt, form validation will start
   submitted = false;
-  // Error flag
-  error = false;
-  errorMessage = '';
 
-  constructor(private formBuilder: UntypedFormBuilder, private authService: AuthService, private router: Router) {
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private authService: AuthService,
+    private router: Router,
+    private toastr: ToastrService
+  ) {
     this.registrationForm = this.formBuilder.group({
       username: ['', [Validators.required]],
       email: ['', [Validators.required, Validators.email]],
@@ -29,67 +31,44 @@ export class RegistrationComponent {
     });
   }
 
-  /**
-   * Form validation will start after the method is called, additionally a RegistrationRequest will be sent
-   */
   registerUser() {
     this.submitted = true;
-    this.vanishError();
+
     if (this.registrationForm.valid) {
       if (!this.passwordsMatch(this.registrationForm)) {
-        this.errorMessage = 'The confirmation password does not match the original password.';
-        this.error = true;
-      } else {
-        this.error = false;
-        const regRequest: RegistrationRequest = new RegistrationRequest(
-          this.registrationForm.controls.username.value,
-          this.registrationForm.controls.email.value,
-          this.registrationForm.controls.password.value);
-        this.registrateUser(regRequest);
+        this.toastr.error('The confirmation password does not match the original password.', 'Registration Error');
+        return;
       }
+
+      const regRequest: RegistrationRequest = new RegistrationRequest(
+        this.registrationForm.controls.username.value,
+        this.registrationForm.controls.email.value,
+        this.registrationForm.controls.password.value
+      );
+
+      this.registrateUser(regRequest);
+
     } else {
-      console.log('Invalid input');
-      this.errorMessage = 'Form input is invalid!';
-      this.error = true;
+      this.toastr.error('Form input is invalid. Please check all required fields.', 'Validation Error');
     }
   }
 
-  /**
-   * Send registration data to the registrationService. If the registration was successfully, the user will be registered in the system
-   *
-   * @param regRequest
-   */
   registrateUser(regRequest: RegistrationRequest) {
-    console.log('Try to registrate user: ' + regRequest.username + ' with email: ' + regRequest.email);
     this.authService.registrateUser(regRequest).subscribe({
       next: (user: UserDetail) => {
-        console.log('Successfully registered user: ' + user);
+        this.toastr.success('You have successfully registered.', 'Welcome 🎉');
         this.router.navigate(['/']);
       },
       error: error => {
-        console.log('Could not register due to:');
-        console.log(error);
-        this.error = true;
+        console.error('Registration failed:', error);
+        this.toastr.error('Could not register. Please try again later.', 'Registration Failed');
       }
     });
   }
 
-  /**
-   * Error flag will be deactivated, which clears the error message
-   */
-  vanishError() {
-    this.error = false;
+  passwordsMatch(form: UntypedFormGroup): boolean {
+    return form.controls.password.value === form.controls.passwordConfirm.value;
   }
 
-  passwordsMatch(form: UntypedFormGroup):boolean {
-    const password = form.controls.password?.value;
-    const passwordConfirm = form.controls.passwordConfirm?.value;
-
-    return password === passwordConfirm;
-  }
-
-  ngOnInit() {
-  }
-
+  ngOnInit() {}
 }
-
