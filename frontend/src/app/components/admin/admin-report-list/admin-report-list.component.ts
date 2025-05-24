@@ -1,5 +1,5 @@
 import {Component, OnInit} from '@angular/core';
-import {ReportListEntry, ReportService, ReportUpdateDto} from "../../../services/report.service";
+import {ReportDetail, ReportListEntry, ReportService, ReportUpdateDto} from "../../../services/report.service";
 import {NgClass, NgForOf, NgIf} from "@angular/common";
 import {RouterLink} from "@angular/router";
 import {ReportStatus} from "../../../dtos/report-status";
@@ -18,6 +18,9 @@ import {ReportStatus} from "../../../dtos/report-status";
 export class AdminReportListComponent implements OnInit {
   reports: ReportListEntry[] = [];
 
+  expanded: Record<number, boolean> = {};
+  details:  Record<number, ReportDetail[]> = {};
+
   constructor(private svc: ReportService) {}
 
   ngOnInit(): void {
@@ -29,6 +32,14 @@ export class AdminReportListComponent implements OnInit {
       next: data => this.reports = data,
       error: err => console.error('Failed to load reports', err)
     });
+  }
+
+  toggleDetails(reportedId: number) {
+    this.expanded[reportedId] = !this.expanded[reportedId];
+    if (this.expanded[reportedId] && !this.details[reportedId]) {
+      this.svc.getReportsForUser(reportedId)
+        .subscribe(list => this.details[reportedId] = list);
+    }
   }
 
   resolve(report: ReportListEntry) {

@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportListEntryDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportStatus;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportUpdateDto;
@@ -46,5 +47,10 @@ public class ReportServiceImpl implements ReportService {
         );
 
         return dao.create(toCreate);
+    }
+
+    @Override
+    public List<ReportDetailDto> getReportsForUser(int reportedId) {
+        return dao.getReportsByReportedId(reportedId);
     }
 }

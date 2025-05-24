@@ -18,6 +18,15 @@ export interface ReportUpdateDto {
   status:        ReportStatus;
 }
 
+export interface ReportDetail {
+  id:            number;
+  reporterId:    number;
+  reportMessage: string;
+  status:        ReportStatus;
+  createdAt:     string;
+  violations:    number[];
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -33,5 +42,9 @@ export class ReportService {
 
   updateStatus(dto: ReportUpdateDto): Observable<ReportUpdateDto> {
     return this.http.patch<ReportUpdateDto>(this.baseUrl, dto);
+  }
+
+  getReportsForUser(reportedId: number): Observable<ReportDetail[]> {
+    return this.http.get<ReportDetail[]>(`${this.baseUrl}/${reportedId}`);
   }
 }

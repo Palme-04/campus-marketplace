@@ -36,3 +36,12 @@ VALUES      ( -9,'Monitor', '27-inch 4K display, great condition', 299.00, '2025
 
 INSERT INTO article (id, title, description, price, created_at, status, category, seller_id)
 VALUES       ( -10,'Yoga Mat', 'Non-slip and eco-friendly material', 25.00, '2025-05-12 13:05:00', 'AVAILABLE', 'AlgebraBooks', 1);
+
+INSERT INTO report (reported_id, reporter_id, report_message, status, violation_1, violation_2, violation_3, violation_4)
+VALUES
+(1, 2, 'Spam',      'PENDING', TRUE, FALSE,TRUE,FALSE),
+(1, 3, 'Spam',      'PENDING', FALSE, FALSE,TRUE,FALSE),
+(1, 4, 'Spam',      'PENDING', TRUE, TRUE,FALSE,FALSE),
+(1, 5, 'Offensive', 'PENDING', FALSE, TRUE,FALSE,TRUE),
+(2, 3, 'Harassment','PENDING', FALSE, FALSE,TRUE,TRUE),
+(2, 4, 'Harassment','PENDING', TRUE, FALSE,TRUE,FALSE);

@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportListEntryDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportStatus;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportUpdateDto;
@@ -98,6 +99,40 @@ public class ReportJdbcDao implements ReportDao {
         }, keyHolder);
 
         return Objects.requireNonNull(keyHolder.getKey()).intValue();
+    }
+
+    @Override
+    public List<ReportDetailDto> getReportsByReportedId(int reportedId) {
+        String sql = """
+        SELECT id, reporter_id, report_message, status, created_at,
+               violation_1, violation_2, violation_3, violation_4
+          FROM report
+         WHERE reported_id = ?
+         ORDER BY created_at DESC
+            """;
+        return jdbc.query(sql, ps -> ps.setInt(1, reportedId), (rs, rn) -> {
+            List<Integer> violations = new ArrayList<>();
+            if (rs.getBoolean("violation_1")) {
+                violations.add(1);
+            }
+            if (rs.getBoolean("violation_2")) {
+                violations.add(2);
+            }
+            if (rs.getBoolean("violation_3")) {
+                violations.add(3);
+            }
+            if (rs.getBoolean("violation_4")) {
+                violations.add(4);
+            }
+            return new ReportDetailDto(
+                rs.getInt("id"),
+                rs.getInt("reporter_id"),
+                rs.getString("report_message"),
+                ReportStatus.valueOf(rs.getString("status")),
+                rs.getTimestamp("created_at").toLocalDateTime(),
+                violations
+            );
+        });
     }
 
 

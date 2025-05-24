@@ -1,0 +1,11 @@
+package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
+
+public record ReportDetailDto(
+    int id,
+    int reporterId,
+    String reportMessage,
+    ReportStatus status,
+    java.time.LocalDateTime createdAt,
+    java.util.List<Integer> violations
+) {
+}

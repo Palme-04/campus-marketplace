@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportListEntryDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportUpdateDto;
 
@@ -13,4 +14,6 @@ public interface ReportService {
     void updateReportStatus(ReportUpdateDto dto);
 
     int createReport(ReportCreateDto dto);
+
+    List<ReportDetailDto> getReportsForUser(int reportedId);
 }
