@@ -92,6 +92,15 @@ CREATE TABLE IF NOT EXISTS blocklist_map (
                                              block_id INT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS violations_map (
+                                              user_id INT PRIMARY KEY,
+                                              violation_1 BOOLEAN NOT NULL,
+                                              violation_2 BOOLEAN NOT NULL,
+                                              violation_3 BOOLEAN NOT NULL,
+                                              violation_4 BOOLEAN NOT NULL
+);
+
+
 -- foreign keys
 ALTER TABLE wishlist_map
     ADD FOREIGN KEY (user_id) REFERENCES app_user(id) ON DELETE CASCADE;
@@ -130,3 +139,6 @@ ALTER TABLE blocklist_map
     ADD FOREIGN KEY (user_id) REFERENCES app_user(id);
 ALTER TABLE blocklist_map
     ADD FOREIGN KEY (block_id) REFERENCES app_user(id);
+
+ALTER TABLE violations_map
+    ADD FOREIGN KEY (user_id) REFERENCES app_user(id);
