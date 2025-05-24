@@ -10,76 +10,74 @@
     <div class="col-md-6 mx-auto">
       <span class="anchor" id="formRegistrate"></span>
 
-      <div class="card rounded-0">
-        <div class="card-header">
-          <h3 class="mb-0">Registration</h3>
-        </div>
+      <!-- Statt Card: integriertes Layout -->
+      <div class="bg-light px-4 py-5 border border-light-subtle rounded">
+        <h3 class="mb-4">Registration</h3>
 
-        <div class="card-body">
-          <form class="form" [formGroup]="registrationForm" (ngSubmit)="registerUser()">
+        <form class="form" [formGroup]="registrationForm" (ngSubmit)="registerUser()">
 
-            <div class="form-group">
-              <label for="inputUsername">Username</label>
-              <input type="text" maxlength="30" name="username" formControlName="username" class="form-control" id="inputUsername"
-                     aria-describedby="usernameHelp" placeholder="Enter username">
-              <div *ngIf="submitted && registrationForm.controls.username.errors" class="error">
-                <small class="form-text text-warning" *ngIf="registrationForm.controls.username.errors.required">Username is
-                  required!
-                </small>
-              </div>
+          <div class="form-group">
+            <label for="inputUsername">Username</label>
+            <input type="text" maxlength="30" name="username" formControlName="username"
+                   class="form-control" id="inputUsername" aria-describedby="usernameHelp"
+                   placeholder="Enter username">
+            <div *ngIf="submitted && registrationForm.controls.username.errors" class="error">
+              <small class="form-text text-warning" *ngIf="registrationForm.controls.username.errors.required">
+                Username is required!
+              </small>
             </div>
+          </div>
 
-            <div class="form-group">
-              <label for="inputEmail">Email</label>
-              <input type="text" maxlength="30" name="email" formControlName="email" class="form-control" id="inputEmail"
-                     aria-describedby="emailHelp" placeholder="Enter Email address">
-              <div *ngIf="submitted && registrationForm.controls.email.errors" class="error">
-                <small class="form-text text-warning" *ngIf="registrationForm.controls.email.errors.required">Email is
-                  required!
-                </small>
-                <small class="form-text text-warning" *ngIf="registrationForm.controls.email.errors.email">
-                  Is not a valid email address!
-                </small>
-              </div>
+          <div class="form-group">
+            <label for="inputEmail">Email</label>
+            <input type="text" maxlength="30" name="email" formControlName="email"
+                   class="form-control" id="inputEmail" aria-describedby="emailHelp"
+                   placeholder="Enter Email address">
+            <div *ngIf="submitted && registrationForm.controls.email.errors" class="error">
+              <small class="form-text text-warning" *ngIf="registrationForm.controls.email.errors.required">
+                Email is required!
+              </small>
+              <small class="form-text text-warning" *ngIf="registrationForm.controls.email.errors.email">
+                Is not a valid email address!
+              </small>
             </div>
+          </div>
 
-            <div class="form-group">
-              <label for="password">Password</label>
-              <input type="password" maxlength="50" name="password" formControlName="password" class="form-control" id="password"
-                     placeholder="Password">
-              <div *ngIf="submitted && registrationForm.controls.password.errors" class="error">
-                <small class="form-text text-warning" *ngIf="registrationForm.controls.password.errors.required">Your password
-                  is
-                  required!
-                </small>
-                <small class="form-text text-warning" *ngIf="registrationForm.controls.password.errors.minlength">Your password
-                  must be at least 8 characters long!
-                </small>
-              </div>
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" maxlength="50" name="password" formControlName="password"
+                   class="form-control" id="password" placeholder="Password">
+            <div *ngIf="submitted && registrationForm.controls.password.errors" class="error">
+              <small class="form-text text-warning" *ngIf="registrationForm.controls.password.errors.required">
+                Your password is required!
+              </small>
+              <small class="form-text text-warning" *ngIf="registrationForm.controls.password.errors.minlength">
+                Your password must be at least 8 characters long!
+              </small>
             </div>
+          </div>
 
-            <div class="form-group">
-              <label for="passwordConfirm">Confirm Password</label>
-              <input type="password" maxlength="50" name="passwordConfirm" formControlName="passwordConfirm" class="form-control" id="passwordConfirm"
-                     placeholder="Confirm your password">
-              <div *ngIf="submitted && registrationForm.controls.passwordConfirm.errors" class="error">
-                <small class="form-text text-warning" *ngIf="registrationForm.controls.passwordConfirm.errors.required">
-                  Confirmation of password is required!
-                </small>
-                <small class="form-text text-warning" *ngIf="registrationForm.controls.password.errors.minlength">
-                  Your password must be at least 8 characters long!
-                </small>
-              </div>
+          <div class="form-group">
+            <label for="passwordConfirm">Confirm Password</label>
+            <input type="password" maxlength="50" name="passwordConfirm" formControlName="passwordConfirm"
+                   class="form-control" id="passwordConfirm" placeholder="Confirm your password">
+            <div *ngIf="submitted && registrationForm.controls.passwordConfirm.errors" class="error">
+              <small class="form-text text-warning" *ngIf="registrationForm.controls.passwordConfirm.errors.required">
+                Confirmation of password is required!
+              </small>
+              <small class="form-text text-warning" *ngIf="registrationForm.controls.password.errors.minlength">
+                Your password must be at least 8 characters long!
+              </small>
             </div>
+          </div>
 
-            <button type="button" (click)="registerUser()" class="btn btn-success float-right">Registrate</button>
+          <button type="button" (click)="registerUser()" class="btn btn-success float-right mt-4">
+            Register
+          </button>
 
-          </form>
-        </div>
-
+        </form>
       </div>
 
     </div>
   </div>
 </div>
-
