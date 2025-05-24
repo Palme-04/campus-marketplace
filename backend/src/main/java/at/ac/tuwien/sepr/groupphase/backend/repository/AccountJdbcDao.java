@@ -5,6 +5,8 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserDetailDt
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 
+import java.util.List;
+
 public interface AccountJdbcDao {
 
     ApplicationUser findByEmail(String email);
@@ -20,4 +22,6 @@ public interface AccountJdbcDao {
     ApplicationUser updateById(int id, ApplicationUserUpdateDto user);
 
     void removeImagePath(int userId);
+
+    List<ApplicationUser> getAll();
 }
