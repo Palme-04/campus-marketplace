@@ -98,7 +98,9 @@ public class CustomUserDetailService implements UserService {
     }
 
     @Override
-    public ApplicationUser updateApplicationUserById(int id, ApplicationUserUpdateDto userData, MultipartFile image) throws ValidationException, IOException {
+    public ApplicationUser updateApplicationUserById(int id, ApplicationUserUpdateDto userData,
+                                                     MultipartFile image,
+                                                     boolean deleteImage) throws ValidationException, IOException {
         LOGGER.debug("Update application user by Id");
 
 
@@ -114,7 +116,7 @@ public class CustomUserDetailService implements UserService {
 
         ApplicationUserDetailDto existingUser = accountJdbcDao.getByEmail(userData.email());
 
-        if (existingUser.imagePath() != null && image == null) {
+        if (existingUser.imagePath() != null && deleteImage) {
             imageService.deleteImage(existingUser.imagePath());
         }
 
@@ -197,4 +199,19 @@ public class CustomUserDetailService implements UserService {
             .map(ApplicationUserMapper::entityToDetailDto)
             .toList();
     }
+
+    @Override
+    public void deleteApplicationUserById(int id) {
+        LOGGER.debug("Delete user with ID: {}", id);
+
+        ApplicationUserDetailDto exists = accountJdbcDao.getById(id);
+        if (exists == null) {
+            throw new NotFoundException(String.format("Could not find the user with ID %s", id));
+        }
+
+        accountJdbcDao.deleteById(id);
+    }
+
+
+
 }

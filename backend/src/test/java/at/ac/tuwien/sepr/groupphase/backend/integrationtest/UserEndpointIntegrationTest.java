@@ -109,7 +109,7 @@ public class UserEndpointIntegrationTest {
         updatedEntity.setFirstName("John");
         updatedEntity.setLastName("Doe");
 
-        when(userService.updateApplicationUserById(eq(1), any(), any())).thenReturn(updatedEntity);
+        when(userService.updateApplicationUserById(eq(1), any(), any(), eq(false))).thenReturn(updatedEntity);
 
         String json = """
         {

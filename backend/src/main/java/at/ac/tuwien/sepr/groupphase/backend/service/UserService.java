@@ -53,11 +53,12 @@ public interface UserService extends UserDetailsService {
      * @param id        the ID of the application user to update
      * @param userData  the data to update the user with, such as name, email, or other relevant fields
      * @param image     an optional profile image file to associate with the user
+     * @param deleteImage    set to true if image should be deleted
      * @return          the updated {@link ApplicationUser} containing the user's new details
      * @throws ValidationException if the provided data is invalid
      * @throws IOException if an error occurs during file processing
      */
-    ApplicationUser updateApplicationUserById(int id, ApplicationUserUpdateDto userData, MultipartFile image) throws ValidationException, IOException;
+    ApplicationUser updateApplicationUserById(int id, ApplicationUserUpdateDto userData, MultipartFile image, boolean deleteImage) throws ValidationException, IOException;
 
     /**
      * Log in a user.
@@ -78,4 +79,14 @@ public interface UserService extends UserDetailsService {
     ApplicationUserDetailDto register(ApplicationUserCreateDto userCreateDto);
 
     List<ApplicationUserDetailDto> getAllUsers();
+
+    /**
+     * Delete a user by their ID.
+     *
+     * @param id the ID of the user to delete
+     * @throws at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException if no user with the given ID exists
+     */
+    void deleteApplicationUserById(int id);
+
+
 }

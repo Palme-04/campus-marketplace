@@ -15,6 +15,7 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
 import java.lang.invoke.MethodHandles;
+import java.util.List;
 
 import java.util.List;
 
@@ -174,6 +175,37 @@ public class AccountJdbcDaoImpl implements AccountJdbcDao {
         if (updated == 0) {
             throw new NotFoundException("No horse with ID " + userId + " found to remove image path.");
         }
+    }
+
+
+    @Override
+    public void deleteById(int id) {
+        LOGGER.info("Deleting user and all associated data for user ID: {}", id);
+
+        //  Delete user-related reports (as reported and as reporter)
+        jdbcTemplate.update("DELETE FROM report WHERE reported_id = ? OR reporter_id = ?", id, id);
+
+        //  Delete from violations map
+        jdbcTemplate.update("DELETE FROM violations_map WHERE user_id = ?", id);
+
+        // Delete wishlist entries for user (redundant with FK CASCADE but safe)
+        jdbcTemplate.update("DELETE FROM wishlist_map WHERE user_id = ?", id);
+
+        //  Get all article IDs of this user
+        List<Integer> articleIds = jdbcTemplate.queryForList(
+            "SELECT id FROM article WHERE seller_id = ?", Integer.class, id);
+
+        //  Delete dependent data for articles
+        for (Integer articleId : articleIds) {
+            jdbcTemplate.update("DELETE FROM wishlist_map WHERE article_id = ?", articleId);
+            jdbcTemplate.update("DELETE FROM article_image WHERE article_id = ?", articleId);
+        }
+
+        //  Delete articles
+        jdbcTemplate.update("DELETE FROM article WHERE seller_id = ?", id);
+
+        //  Delete user
+        jdbcTemplate.update("DELETE FROM app_user WHERE id = ?", id);
     }
 
     @Override

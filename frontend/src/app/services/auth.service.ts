@@ -7,6 +7,7 @@ import {jwtDecode} from 'jwt-decode';
 import {Globals} from '../global/globals';
 import {RegistrationRequest} from "../dtos/registration-request";
 import {UserDetail} from "../dtos/user-detail";
+import { Router } from '@angular/router';
 
 @Injectable({
   providedIn: 'root'
@@ -16,9 +17,8 @@ export class AuthService {
   private authBaseUri: string = this.globals.backendUri + '/authentication';
   private loginUri: string = this.authBaseUri + '/login';
   private registerUri: string = this.authBaseUri + '/register';
-  private router: any;
   private userId: string;
-  constructor(private httpClient: HttpClient, private globals: Globals) {
+  constructor(private httpClient: HttpClient, private globals: Globals, private router: Router) {
   }
 
   /**

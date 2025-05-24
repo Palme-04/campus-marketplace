@@ -46,13 +46,19 @@
             <div class="text-center mt-3">
               <button  *ngIf="isOwnProfile" (click)="toggleEditMode()" class="btn btn-primary">Edit Account</button>
             </div>
+            <button *ngIf="isOwnProfile"  type="button"
+                    class="btn btn-outline-danger btn-sm  mt-3"
+                    (click)="deleteAccount()"
+                    >
+              Delete my Account
+            </button>
           </ng-container>
 
           <!-- Edit mode -->
           <ng-template  #editTemplate>
             <form [formGroup]="accountForm" (ngSubmit)="saveChanges()" novalidate>
               <div class="row align-items-start">
-                <!-- Bild links -->
+
                 <div class="col-md-4 text-center">
                   <div class="border rounded mb-2"
                        style="width: 200px; height: 200px; overflow: hidden; background-color: #f8f9fa; margin: auto;">
@@ -68,11 +74,11 @@
                           class="btn btn-outline-danger btn-sm  mt-3"
                           (click)="removeImage()"
                           [disabled]="!previewUrl">
-                    Profilbild entfernen
+                    remove profile picture
                   </button>
                 </div>
 
-                <!-- Eingabefelder rechts -->
+
                 <div class="col-md-8">
                   <div class="mb-3">
                     <label for="username" class="form-label">Username</label>

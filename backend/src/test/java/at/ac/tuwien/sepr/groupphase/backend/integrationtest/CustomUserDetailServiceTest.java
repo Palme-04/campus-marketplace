@@ -78,7 +78,7 @@ class CustomUserDetailServiceTest {
         when(accountJdbcDao.updateById(eq(userId), any())).thenReturn(updatedUser);
 
         // Act
-        ApplicationUser result = customUserDetailService.updateApplicationUserById(userId, updateDto, mockImage);
+        ApplicationUser result = customUserDetailService.updateApplicationUserById(userId, updateDto, mockImage, false);
 
         // Assert
         assertThat(result).isNotNull();
@@ -114,7 +114,7 @@ class CustomUserDetailServiceTest {
         when(imageValidator.validate(invalidImage)).thenReturn(List.of("invalid format"));
 
         // Act & Assert
-        assertThatThrownBy(() -> customUserDetailService.updateApplicationUserById(userId, updateDto, invalidImage))
+        assertThatThrownBy(() -> customUserDetailService.updateApplicationUserById(userId, updateDto, invalidImage, false))
             .isInstanceOf(ValidationException.class)
             .hasMessageContaining("Image validation failed");
 
@@ -143,7 +143,7 @@ class CustomUserDetailServiceTest {
             .when(userValidator).validateForUpdate(invalidDto);
 
         // Act & Assert
-        assertThatThrownBy(() -> customUserDetailService.updateApplicationUserById(userId, invalidDto, null))
+        assertThatThrownBy(() -> customUserDetailService.updateApplicationUserById(userId, invalidDto, null, false))
             .isInstanceOf(ValidationException.class)
             .hasMessageContaining("Username is required");
 

@@ -24,4 +24,6 @@ public interface AccountJdbcDao {
     void removeImagePath(int userId);
 
     List<ApplicationUser> getAll();
+
+    void deleteById(int id);
 }

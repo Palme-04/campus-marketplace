@@ -103,11 +103,11 @@ public class UserEndpointTest {
         updatedUser.setId(userId);
         updatedUser.setEmail("updated@example.com");
 
-        when(userService.updateApplicationUserById(eq(userId), eq(updateDto), eq(image)))
+        when(userService.updateApplicationUserById(eq(userId), eq(updateDto), eq(image), eq(false)))
             .thenReturn(updatedUser);
 
         // Act
-        ResponseEntity<ApplicationUserDetailDto> response = userEndpoint.updateCurrentUser(updateDto, image);
+        ResponseEntity<ApplicationUserDetailDto> response = userEndpoint.updateCurrentUser(updateDto, image, false);
 
         // Assert
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -127,11 +127,11 @@ public class UserEndpointTest {
         ApplicationUserUpdateDto updateDto = new ApplicationUserUpdateDto(null,null,null,null,null,null,null,null,null);
         MockMultipartFile image = new MockMultipartFile("image", "bad.png", "image/png", "bad".getBytes());
 
-        when(userService.updateApplicationUserById(eq(userId), eq(updateDto), eq(image)))
+        when(userService.updateApplicationUserById(eq(userId), eq(updateDto), eq(image), eq(false)))
             .thenThrow(new ValidationException("Invalid input"));
 
         // Act & Assert
-        assertThatThrownBy(() -> userEndpoint.updateCurrentUser(updateDto, image))
+        assertThatThrownBy(() -> userEndpoint.updateCurrentUser(updateDto, image, false))
             .isInstanceOf(ValidationException.class)
             .hasMessageContaining("Invalid input");
     }
