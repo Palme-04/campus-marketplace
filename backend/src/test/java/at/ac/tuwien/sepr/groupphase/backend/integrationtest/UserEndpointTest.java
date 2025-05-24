@@ -103,7 +103,7 @@ public class UserEndpointTest {
         updatedUser.setId(userId);
         updatedUser.setEmail("updated@example.com");
 
-        when(userService.updateApplicationUserById(eq(userId), eq(updateDto), eq(image), false))
+        when(userService.updateApplicationUserById(eq(userId), eq(updateDto), eq(image), eq(false)))
             .thenReturn(updatedUser);
 
         // Act
@@ -127,7 +127,7 @@ public class UserEndpointTest {
         ApplicationUserUpdateDto updateDto = new ApplicationUserUpdateDto(null,null,null,null,null,null,null,null,null);
         MockMultipartFile image = new MockMultipartFile("image", "bad.png", "image/png", "bad".getBytes());
 
-        when(userService.updateApplicationUserById(eq(userId), eq(updateDto), eq(image), false))
+        when(userService.updateApplicationUserById(eq(userId), eq(updateDto), eq(image), eq(false)))
             .thenThrow(new ValidationException("Invalid input"));
 
         // Act & Assert
