@@ -8,6 +8,7 @@ import {Globals} from '../global/globals';
 import {RegistrationRequest} from "../dtos/registration-request";
 import {UserDetail} from "../dtos/user-detail";
 import { Router } from '@angular/router';
+import {ToastrService} from "ngx-toastr";
 
 @Injectable({
   providedIn: 'root'
@@ -18,8 +19,12 @@ export class AuthService {
   private loginUri: string = this.authBaseUri + '/login';
   private registerUri: string = this.authBaseUri + '/register';
   private userId: string;
-  constructor(private httpClient: HttpClient, private globals: Globals, private router: Router) {
-  }
+  constructor(
+    private httpClient: HttpClient,
+    private globals: Globals,
+    private router: Router,
+    private toastr: ToastrService
+  ) {}
 
   /**
    * Register the user account.
@@ -53,6 +58,7 @@ export class AuthService {
   logoutUser() {
     console.log('Logout');
     localStorage.removeItem('authToken');
+    this.toastr.info('You have been logged out.', 'Goodbye 👋');
     this.router.navigate(['/']);
   }
 

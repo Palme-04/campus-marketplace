@@ -27,7 +27,7 @@
     <!-- Auth Links -->
     <div class="d-flex align-items-center">
       <ng-container *ngIf="!authService.isLoggedIn(); else loggedIn">
-        <a class="btn btn-sm btn-outline-primary rounded-pill px-3 mr-2" routerLink="/login">Login</a>
+        <a class="btn btn-sm btn-outline-primary rounded-pill px-3 me-3" routerLink="/login">Login</a>
         <a class="btn btn-sm btn-primary rounded-pill px-3" routerLink="/registration">Register</a>
       </ng-container>
       <ng-template #loggedIn>
