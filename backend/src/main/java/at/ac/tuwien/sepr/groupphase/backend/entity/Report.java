@@ -1,0 +1,20 @@
+package at.ac.tuwien.sepr.groupphase.backend.entity;
+
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportStatus;
+
+import java.time.LocalDateTime;
+
+public record Report(
+     int id,
+     int reportedId,
+     int reporterId,
+     String reportMessage,
+     ReportStatus status,
+     LocalDateTime createdAt,
+     boolean violation1,
+     boolean violation2,
+     boolean violation3,
+     boolean violation4
+) {
+}
+

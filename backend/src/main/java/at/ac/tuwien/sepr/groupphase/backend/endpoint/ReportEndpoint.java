@@ -1,0 +1,53 @@
+package at.ac.tuwien.sepr.groupphase.backend.endpoint;
+
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportListEntryDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportUpdateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.service.ReportService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/admin/reports")
+public class ReportEndpoint {
+
+    private final ReportService service;
+
+    public ReportEndpoint(ReportService service) {
+        this.service = service;
+    }
+
+    @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
+    public List<ReportListEntryDto> getAllReports() {
+        return service.getAllReports();
+    }
+
+    @PatchMapping
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ReportUpdateDto> updateStatus(
+        @RequestBody ReportUpdateDto dto
+    ) {
+        service.updateReportStatus(dto);
+        return ResponseEntity.ok(dto);
+    }
+
+    @PostMapping
+    @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
+    public ResponseEntity<?> createReport(
+        @RequestBody ReportCreateDto dto
+    ) {
+        int id = service.createReport(dto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("id", id));
+    }
+}

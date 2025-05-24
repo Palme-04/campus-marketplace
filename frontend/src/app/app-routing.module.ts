@@ -13,6 +13,7 @@ import {ArticleDetailComponent} from "./components/article/article-detail/articl
 import {AccountComponent} from "./components/account/account.component";
 import {ArticleEditComponent} from "./components/article/article-edit/article-edit.component";
 import {AdminUserListComponent} from "./components/admin/admin-user-list/admin-user-list.component";
+import {AdminReportListComponent} from "./components/admin/admin-report-list/admin-report-list.component";
 
 const routes: Routes = [
   {path: '', component: LandingComponent},
@@ -29,6 +30,7 @@ const routes: Routes = [
 
 
   {path: 'admin/users', canActivate: [AuthGuard], component: AdminUserListComponent},
+  {path: 'admin/reports', canActivate: [AuthGuard], component: AdminReportListComponent}
 ];
 
 @NgModule({

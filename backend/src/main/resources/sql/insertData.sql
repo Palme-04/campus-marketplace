@@ -1,6 +1,12 @@
 INSERT INTO app_user (id, username, email, password, role, status)
 VALUES (1, 'testuser', 'test@example.com', 'password', 'USER', 'ACTIVE');
 
+INSERT INTO app_user (id, username, email, password, role, status)
+VALUES (-1, 'testuser2', 'test2@example.com', 'password', 'USER', 'ACTIVE');
+
+INSERT INTO app_user (id, username, email, password, role, status)
+VALUES (-2, 'testuser3', 'test3@example.com', 'password', 'USER', 'ACTIVE');
+
 INSERT INTO article (id, title, description, price, created_at, status, category, seller_id)
 VALUES ( -1,'Gaming Laptop', 'High-end gaming laptop with RTX 3080', 1799.99, '2025-05-10 12:00:00', 'AVAILABLE', 'LectureScriptCopies', 1);
 

@@ -1,4 +1,3 @@
-DROP TABLE IF EXISTS violations_map;
 DROP TABLE IF EXISTS report;
 DROP TABLE IF EXISTS payment;
 DROP TABLE IF EXISTS message;
@@ -7,9 +6,10 @@ DROP TABLE IF EXISTS article_image;
 DROP TABLE IF EXISTS wishlist_map;
 DROP TABLE IF EXISTS article;
 DROP TABLE IF EXISTS app_user;
+DROP TABLE IF EXISTS blocklist_map;
 
 CREATE TABLE IF NOT EXISTS app_user (
-                                        id INT PRIMARY KEY AUTO_INCREMENT,
+                                        id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
                                         username VARCHAR(50) UNIQUE NOT NULL,
                                         email VARCHAR(100) UNIQUE NOT NULL,
                                         password VARCHAR(100) NOT NULL,
@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS app_user (
 );
 
 CREATE TABLE IF NOT EXISTS article (
-                                       id INT PRIMARY KEY AUTO_INCREMENT,
+                                       id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
                                        title VARCHAR(100) NOT NULL,
                                        description CLOB NOT NULL,
                                        price DOUBLE NOT NULL,
@@ -37,26 +37,26 @@ CREATE TABLE IF NOT EXISTS article (
 );
 
 CREATE TABLE IF NOT EXISTS wishlist_map (
-                                            id INT PRIMARY KEY AUTO_INCREMENT,
+                                            id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
                                             user_id INT NOT NULL,
                                             article_id INT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS article_image (
-                                             id INT PRIMARY KEY AUTO_INCREMENT,
+                                             id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
                                              article_id INT NOT NULL,
                                              url CLOB NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS chat (
-                                    id INT PRIMARY KEY AUTO_INCREMENT,
+                                    id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
                                     article_id INT NOT NULL,
                                     user1_id INT NOT NULL,
                                     user2_id INT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS message (
-                                       id INT PRIMARY KEY AUTO_INCREMENT,
+                                       id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
                                        chat_id INT NOT NULL,
                                        sender_id INT NOT NULL,
                                        content CLOB NOT NULL,
@@ -64,7 +64,7 @@ CREATE TABLE IF NOT EXISTS message (
 );
 
 CREATE TABLE IF NOT EXISTS payment (
-                                       id INT PRIMARY KEY AUTO_INCREMENT,
+                                       id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
                                        buyer_id INT NOT NULL,
                                        article_id INT NOT NULL,
                                        amount DOUBLE NOT NULL,
@@ -74,18 +74,22 @@ CREATE TABLE IF NOT EXISTS payment (
 );
 
 CREATE TABLE IF NOT EXISTS report (
-                                      id INT PRIMARY KEY AUTO_INCREMENT,
+                                      id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
                                       reported_id INT NOT NULL,
                                       reporter_id INT NOT NULL,
-                                      report_message CLOB
+                                      report_message CLOB,
+                                      status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+                                      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                                      violation_1 BOOLEAN NOT NULL,
+                                      violation_2 BOOLEAN NOT NULL,
+                                      violation_3 BOOLEAN NOT NULL,
+                                      violation_4 BOOLEAN NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS violations_map (
-                                              user_id INT PRIMARY KEY,
-                                              violation_1 BOOLEAN NOT NULL,
-                                              violation_2 BOOLEAN NOT NULL,
-                                              violation_3 BOOLEAN NOT NULL,
-                                              violation_4 BOOLEAN NOT NULL
+CREATE TABLE IF NOT EXISTS blocklist_map (
+                                    id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+                                    user_id INT NOT NULL,
+                                    block_id INT NOT NULL
 );
 
 -- foreign keys
@@ -122,5 +126,7 @@ ALTER TABLE report
 ALTER TABLE report
   ADD FOREIGN KEY (reporter_id) REFERENCES app_user(id);
 
-ALTER TABLE violations_map
+ALTER TABLE blocklist_map
     ADD FOREIGN KEY (user_id) REFERENCES app_user(id);
+ALTER TABLE blocklist_map
+    ADD FOREIGN KEY (block_id) REFERENCES app_user(id);
