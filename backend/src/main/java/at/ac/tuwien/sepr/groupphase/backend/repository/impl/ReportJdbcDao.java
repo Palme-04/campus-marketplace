@@ -12,7 +12,6 @@ import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
 import java.sql.PreparedStatement;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -87,7 +86,7 @@ public class ReportJdbcDao implements ReportDao {
         jdbc.update(con -> {
             PreparedStatement ps = con.prepareStatement(sql, new String[]{"ID"});
             ps.setInt(1, reportToCreate.reportedId());
-            ps.setInt(2, reportToCreate.reportedId());
+            ps.setInt(2, reportToCreate.reporterId());
             ps.setString(3, reportToCreate.reportMessage());
             ps.setObject(4, reportToCreate.status().name());
             ps.setObject(5, reportToCreate.createdAt());
