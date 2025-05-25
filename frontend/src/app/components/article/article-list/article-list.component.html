@@ -40,7 +40,7 @@
       </div>
 
       <div class="col-md-8 col-lg-9 ps-4">
-        <div *ngFor="let article of articles" class="card mb-3">
+        <div *ngFor="let article of articles" class="card mb-1">
           <div class="d-flex flex-column position-absolute end-0 mt-5 me-3">
             <button *ngIf="currentUserId !== article.sellerId"
                     (click)="toggleWishlist(article)"

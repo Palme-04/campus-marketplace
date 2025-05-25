@@ -155,7 +155,7 @@ public class ArticleServiceTest {
             LocalDateTime.of(2025, 5, 7, 19, 0, 0),
             ArticleStatus.AVAILABLE,
             ArticleCategory.LectureScriptCopies,
-            1,
+            -8,
             new ArrayList<String>()
         );
 
@@ -267,7 +267,7 @@ public class ArticleServiceTest {
 
     @Test
     void getAllArticlesWithImagesByUser_returnsCorrectSubset() {
-        int userId = 1;
+        int userId = -8;
         List<ArticleListDto> userArticles = articleService.getAllArticlesWithImages(userId);
         assertThat(userArticles).isNotEmpty();
         assertThat(userArticles).allMatch(a -> a.sellerId() == userId);
@@ -278,13 +278,13 @@ public class ArticleServiceTest {
         ArticleDetailDto article = articleService.getArticleById(-6);
         assertThat(article.title()).isEqualTo("Desk Lamp");
         assertThat(article.description()).contains("LED");
-        assertThat(article.seller().id()).isEqualTo(1);
+        assertThat(article.seller().id()).isEqualTo(-8);
     }
 
     @Test
     void deleteArticleById_removesArticleSuccessfully() throws IOException {
         int articleId = -6;
-        articleService.deleteArticleById(articleId, 1);
+        articleService.deleteArticleById(articleId, -8);
 
         Exception exception = null;
         try {
@@ -311,7 +311,7 @@ public class ArticleServiceTest {
     @Test
     void updateArticleWithImages_updatesImagesSuccessfully() throws IOException {
         int articleId = -6;
-        int userId = 1;
+        int userId = -8;
 
         byte[] pngData = Base64.getDecoder().decode(
             "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADElEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg=="

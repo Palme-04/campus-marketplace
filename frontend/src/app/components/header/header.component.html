@@ -16,7 +16,9 @@
     <nav class="nav nav-header d-none d-lg-flex">
       <a class="nav-link" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
       <a class="nav-link" routerLink="/articles" *ngIf="authService.isLoggedIn()">Marketplace</a>
-      <a class="nav-link" routerLink="/articles/new" *ngIf="authService.isLoggedIn()">Sell</a>
+      <a class="nav-sell-button mx-2" routerLink="/articles/new" *ngIf="authService.isLoggedIn()">
+        <i class="fa fa-upload me-1"></i> Sell
+      </a>
       <a class="nav-link" routerLink="/wishlist" *ngIf="authService.isLoggedIn()">Wishlist</a>
       <a class="nav-link" routerLink="/account" *ngIf="authService.isLoggedIn()">My Profile</a>
       <a class="nav-link" routerLink="/admin/users" *ngIf="authService.isLoggedIn() && authService.isAdmin()">User Management</a>

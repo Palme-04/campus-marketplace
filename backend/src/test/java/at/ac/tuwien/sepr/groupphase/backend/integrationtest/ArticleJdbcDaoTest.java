@@ -48,7 +48,7 @@ public class ArticleJdbcDaoTest {
 
     @Test
     void createArticle_shouldReturnGeneratedId() {
-        int userId = 1;  // Benutzer-ID ist jetzt sicher vorhanden
+        int userId = -8;  // Benutzer-ID ist jetzt sicher vorhanden
         int generatedId = articleJdbcDao.create(
           sampleArticle.title(),
           sampleArticle.description(),
@@ -73,7 +73,7 @@ public class ArticleJdbcDaoTest {
             LocalDateTime.of(2025, 5, 9, 11, 15, 0),
             ArticleStatus.AVAILABLE,
             ArticleCategory.LectureScriptCopies,
-            1
+            -8
         );
         assertThat(foundArticles).contains(shouldContain);
 
