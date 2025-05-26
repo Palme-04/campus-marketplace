@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportListEntryDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportSingleUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.service.ReportService;
@@ -41,6 +42,19 @@ public class ReportEndpoint {
         @RequestBody ReportUpdateDto dto
     ) {
         service.updateReportStatus(dto);
+        return ResponseEntity.ok(dto);
+    }
+
+    @PatchMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ReportSingleUpdateDto> updateSingleReportStatus(
+            @PathVariable("id") int id,
+            @RequestBody ReportSingleUpdateDto dto
+    ) {
+        if (dto.id() != id) {
+            return ResponseEntity.badRequest().build();
+        }
+        service.updateReportStatusById(dto);
         return ResponseEntity.ok(dto);
     }
 

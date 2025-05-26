@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.repository.impl;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportListEntryDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportSingleUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportStatus;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ReportDao;
@@ -72,6 +73,16 @@ public class ReportJdbcDao implements ReportDao {
              WHERE reported_id = ?
             """;
         jdbc.update(sql, reportUpdateDto.status().name(), reportUpdateDto.reportedId());
+    }
+
+    @Override
+    public void updateStatusById(ReportSingleUpdateDto dto) {
+        String sql = """
+        UPDATE report
+           SET status = ?
+         WHERE id = ?
+            """;
+        jdbc.update(sql, dto.status().name(), dto.id());
     }
 
     @Override

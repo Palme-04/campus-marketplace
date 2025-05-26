@@ -196,7 +196,7 @@ public class ArticleServiceTest {
 
     @Test
     void createArticle_createsArticleSuccessfully() {
-        int articleId = articleService.createArticle(sampleArticle, 1);
+        int articleId = articleService.createArticle(sampleArticle, -8);
         assertThat(articleId).isGreaterThan(0);
 
         var fetchedArticle = articleService.getArticleById(articleId);
@@ -210,7 +210,7 @@ public class ArticleServiceTest {
 
         Exception exception = null;
         try {
-            articleService.createArticle(invalidDto, 1);
+            articleService.createArticle(invalidDto, -8);
         } catch (Exception e) {
             exception = e;
         }
@@ -250,7 +250,7 @@ public class ArticleServiceTest {
             validPng
         );
 
-        int userId = 1;
+        int userId = -8;
         int articleId = articleService.createArticleWithImages(sampleArticle, userId, List.of(image));
 
         ArticleDetailDto created = articleService.getArticleById(articleId);
@@ -300,7 +300,7 @@ public class ArticleServiceTest {
     void deleteArticleById_notFound_throwsException() {
         Exception exception = null;
         try {
-            articleService.deleteArticleById(99999, 1);
+            articleService.deleteArticleById(99999, -8);
         } catch (Exception e) {
             exception = e;
         }

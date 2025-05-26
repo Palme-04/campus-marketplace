@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportListEntryDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportSingleUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportStatus;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ReportDao;
@@ -23,14 +24,22 @@ public class ReportServiceImpl implements ReportService {
         this.validator = validator;
     }
 
+    @Override
     public List<ReportListEntryDto> getAllReports() {
         return dao.getAllReports();
     }
 
+    @Override
     public void updateReportStatus(ReportUpdateDto dto) {
         dao.updateStatus(dto);
     }
 
+    @Override
+    public void updateReportStatusById(ReportSingleUpdateDto dto) {
+        dao.updateStatusById(dto);
+    }
+
+    @Override
     public int createReport(ReportCreateDto dto) {
         validator.validateCreate(dto);
 

@@ -44,6 +44,10 @@ export class ReportService {
     return this.http.patch<ReportUpdateDto>(this.baseUrl, dto);
   }
 
+  updateStatusById(dto: { id: number, status: ReportStatus }): Observable<void> {
+    return this.http.patch<void>(`${this.baseUrl}/${dto.id}`, dto);
+  }
+
   getReportsForUser(reportedId: number): Observable<ReportDetail[]> {
     return this.http.get<ReportDetail[]>(`${this.baseUrl}/${reportedId}`);
   }
