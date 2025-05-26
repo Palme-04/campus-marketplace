@@ -1,7 +1,9 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportListEntryDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportSingleUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportStatus;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ReportDao;
@@ -11,7 +13,6 @@ import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
 import java.sql.PreparedStatement;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -75,6 +76,16 @@ public class ReportJdbcDao implements ReportDao {
     }
 
     @Override
+    public void updateStatusById(ReportSingleUpdateDto dto) {
+        String sql = """
+        UPDATE report
+           SET status = ?
+         WHERE id = ?
+            """;
+        jdbc.update(sql, dto.status().name(), dto.id());
+    }
+
+    @Override
     public int create(ReportCreateDto reportToCreate) {
         String sql = """
         INSERT INTO report (reported_id, reporter_id, report_message, status, created_at, violation_1, violation_2, violation_3, violation_4)
@@ -86,7 +97,7 @@ public class ReportJdbcDao implements ReportDao {
         jdbc.update(con -> {
             PreparedStatement ps = con.prepareStatement(sql, new String[]{"ID"});
             ps.setInt(1, reportToCreate.reportedId());
-            ps.setInt(2, reportToCreate.reportedId());
+            ps.setInt(2, reportToCreate.reporterId());
             ps.setString(3, reportToCreate.reportMessage());
             ps.setObject(4, reportToCreate.status().name());
             ps.setObject(5, reportToCreate.createdAt());
@@ -98,6 +109,40 @@ public class ReportJdbcDao implements ReportDao {
         }, keyHolder);
 
         return Objects.requireNonNull(keyHolder.getKey()).intValue();
+    }
+
+    @Override
+    public List<ReportDetailDto> getReportsByReportedId(int reportedId) {
+        String sql = """
+        SELECT id, reporter_id, report_message, status, created_at,
+               violation_1, violation_2, violation_3, violation_4
+          FROM report
+         WHERE reported_id = ?
+         ORDER BY created_at DESC
+            """;
+        return jdbc.query(sql, ps -> ps.setInt(1, reportedId), (rs, rn) -> {
+            List<Integer> violations = new ArrayList<>();
+            if (rs.getBoolean("violation_1")) {
+                violations.add(1);
+            }
+            if (rs.getBoolean("violation_2")) {
+                violations.add(2);
+            }
+            if (rs.getBoolean("violation_3")) {
+                violations.add(3);
+            }
+            if (rs.getBoolean("violation_4")) {
+                violations.add(4);
+            }
+            return new ReportDetailDto(
+                rs.getInt("id"),
+                rs.getInt("reporter_id"),
+                rs.getString("report_message"),
+                ReportStatus.valueOf(rs.getString("status")),
+                rs.getTimestamp("created_at").toLocalDateTime(),
+                violations
+            );
+        });
     }
 
 

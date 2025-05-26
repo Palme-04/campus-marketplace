@@ -1,4 +1,9 @@
-<div class="container mt-4" *ngIf="articleForm">
+<div class="container-fluid px-0" *ngIf="articleForm">
+  <div class="bg-light py-3 px-4">
+    <div class="container">
+      <div class="row justify-content-center">
+          <div class="card">
+            <div class="card-body">
   <h2>Edit Article</h2>
   <form [formGroup]="articleForm" (ngSubmit)="onSubmit()" enctype="multipart/form-data">
 
@@ -53,4 +58,9 @@
       Update Article
     </button>
   </form>
+            </div>
+          </div>
+      </div>
+    </div>
+  </div>
 </div>

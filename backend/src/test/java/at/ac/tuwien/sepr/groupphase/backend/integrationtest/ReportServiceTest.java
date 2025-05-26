@@ -1,17 +1,9 @@
 package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleCategory;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleCreateDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleListDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleSearchDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleStatus;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportCreateDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportListEntryDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportStatus;
-import at.ac.tuwien.sepr.groupphase.backend.service.ArticleService;
 import at.ac.tuwien.sepr.groupphase.backend.service.ReportService;
-import org.assertj.core.api.AssertionsForClassTypes;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -19,8 +11,6 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -50,8 +40,13 @@ public class ReportServiceTest {
         );
         service.createReport(reportCreateDto);
 
-        List<ReportListEntryDto> allReports = service.getAllReports();
-        AssertionsForClassTypes.assertThat(allReports.size()).isEqualTo(1);
+        List<ReportDetailDto> reports = service.getReportsForUser(-1);
+
+        assertThat(reports).hasSizeGreaterThanOrEqualTo(1);
+        assertThat(reports.get(0).reporterId()).isEqualTo(-2);
+        assertThat(reports.get(0).reportMessage()).isEqualTo("String reportMessage");
+        assertThat(reports.get(0).status()).isEqualTo(ReportStatus.PENDING);
+        assertThat(reports.get(0).violations()).containsExactlyInAnyOrder(1, 3, 4);
 
         ReportCreateDto invalid = new ReportCreateDto(
             -1,

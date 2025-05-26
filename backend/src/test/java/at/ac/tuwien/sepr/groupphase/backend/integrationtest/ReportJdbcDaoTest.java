@@ -1,7 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportCreateDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportListEntryDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportStatus;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ReportDao;
 import org.junit.jupiter.api.Test;
@@ -15,7 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 @ActiveProfiles({"test", "datagen"})
@@ -46,8 +46,13 @@ public class ReportJdbcDaoTest {
 
         dao.create(reportCreateDto);
 
-        List<ReportListEntryDto> allReports = dao.getAllReports();
-        assertThat(allReports.size()).isEqualTo(1);
+        List<ReportDetailDto> reports = dao.getReportsByReportedId(-1);
+
+        assertThat(reports).hasSizeGreaterThanOrEqualTo(1);
+        assertThat(reports.get(0).reporterId()).isEqualTo(-2);
+        assertThat(reports.get(0).reportMessage()).isEqualTo("String reportMessage");
+        assertThat(reports.get(0).status()).isEqualTo(ReportStatus.PENDING);
+        assertThat(reports.get(0).violations()).containsExactlyInAnyOrder(1, 3, 4);
     }
 
 }

@@ -1,8 +1,9 @@
 import {Component, OnInit} from '@angular/core';
-import {ReportListEntry, ReportService, ReportUpdateDto} from "../../../services/report.service";
+import {ReportDetail, ReportListEntry, ReportService, ReportUpdateDto} from "../../../services/report.service";
 import {NgClass, NgForOf, NgIf} from "@angular/common";
 import {RouterLink} from "@angular/router";
 import {ReportStatus} from "../../../dtos/report-status";
+import {AdminService} from "../../../services/admin.service";
 
 @Component({
   selector: 'app-admin-report-list',
@@ -18,17 +19,44 @@ import {ReportStatus} from "../../../dtos/report-status";
 export class AdminReportListComponent implements OnInit {
   reports: ReportListEntry[] = [];
 
-  constructor(private svc: ReportService) {}
+  expanded: Record<number, boolean> = {};
+  details:  Record<number, ReportDetail[]> = {};
+  userNames: Record<number, string> = {};
+
+  constructor(
+      private svc: ReportService,
+      private adminService: AdminService
+  ) {}
 
   ngOnInit(): void {
     this.load();
   }
 
   load() {
-    this.svc.getAllReports().subscribe({
-      next: data => this.reports = data,
-      error: err => console.error('Failed to load reports', err)
+    this.adminService.getAllUsers().subscribe({
+      next: users => {
+        this.userNames = {};
+        for (const user of users) {
+          this.userNames[user.id] = user.username;
+        }
+
+        this.svc.getAllReports().subscribe({
+          next: data => {
+            this.reports = data;
+          },
+          error: err => console.error('Failed to load reports', err)
+        });
+      },
+      error: err => console.error('Failed to load users', err)
     });
+  }
+
+  toggleDetails(reportedId: number) {
+    this.expanded[reportedId] = !this.expanded[reportedId];
+    if (this.expanded[reportedId] && !this.details[reportedId]) {
+      this.svc.getReportsForUser(reportedId)
+        .subscribe(list => this.details[reportedId] = list);
+    }
   }
 
   resolve(report: ReportListEntry) {
@@ -47,6 +75,28 @@ export class AdminReportListComponent implements OnInit {
         }
       });
     }
+  }
+
+  resolveSingle(detail: ReportDetail, reportedId: number) {
+    if (detail.status !== ReportStatus.PENDING) return;
+    const dto = { id: detail.id, status: ReportStatus.RESOLVED };
+    this.svc.updateStatusById(dto).subscribe({
+      next: () => {
+        detail.status = ReportStatus.RESOLVED;
+
+        const allResolved = this.details[reportedId]
+            .every(d => d.status === ReportStatus.RESOLVED);
+
+        if (allResolved) {
+          const summary = this.reports
+              .find(r => r.reportedId === reportedId);
+          if (summary && summary.status === ReportStatus.PENDING) {
+            this.resolve(summary);
+          }
+        }
+      },
+      error: err => console.error('Failed to update report', err)
+    });
   }
 
   protected readonly ReportStatus = ReportStatus;

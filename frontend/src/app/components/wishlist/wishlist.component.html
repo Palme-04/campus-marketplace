@@ -1,6 +1,7 @@
-<div class="container mt-4">
+<div class="container-fluid px-0">
+  <div class="bg-light py-3 px-4">
   <h2>Wishlist</h2>
-  <div *ngFor="let article of articles" class="card mb-3">
+  <div *ngFor="let article of articles" class="card mb-1">
     <button class="btn btn-outline-secondary btn-sm position-absolute end-0 mt-5 me-3" title="Remove from wishlist"
             (click)="removeFromWishlist(article)">
       <i class="bi bi-star-fill text-warning"></i>
@@ -15,4 +16,5 @@
       </div>
     </a>
   </div>
+</div>
 </div>
