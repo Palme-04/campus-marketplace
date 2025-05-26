@@ -7,7 +7,7 @@
       <div class="bg-light px-4 py-5 border border-light-subtle rounded">
         <h3 class="mb-4">Registration</h3>
 
-        <form class="form" [formGroup]="registrationForm" (ngSubmit)="registerUser()">
+        <form class="form" [formGroup]="registrationForm" (ngSubmit)="register()">
 
           <div class="form-group">
             <label for="inputUsername">Username</label>
@@ -64,7 +64,7 @@
             </div>
           </div>
 
-          <button type="button" (click)="registerUser()" class="btn btn-success float-right mt-4">
+          <button type="button" (click)="register()" class="btn btn-success float-right mt-4">
             Register
           </button>
 

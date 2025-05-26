@@ -31,7 +31,7 @@ export class RegistrationComponent {
     });
   }
 
-  registerUser() {
+  register() {
     this.submitted = true;
 
     if (this.registrationForm.valid) {
@@ -46,14 +46,14 @@ export class RegistrationComponent {
         this.registrationForm.controls.password.value
       );
 
-      this.registrateUser(regRequest);
+      this.registerUser(regRequest);
 
     } else {
       this.toastr.error('Form input is invalid. Please check all required fields.', 'Validation Error');
     }
   }
 
-  registrateUser(regRequest: RegistrationRequest) {
+  registerUser(regRequest: RegistrationRequest) {
     this.authService.registrateUser(regRequest).subscribe({
       next: (user: UserDetail) => {
         this.toastr.success('You have successfully registered.', 'Welcome 🎉');
@@ -61,8 +61,13 @@ export class RegistrationComponent {
       },
       error: error => {
         console.error('Registration failed:', error);
-        this.toastr.error('Could not register. Please try again later.', 'Registration Failed');
+        if (error.status === 409 && error.error) {
+          this.toastr.error(error.error, 'Registration Failed');
+        } else {
+          this.toastr.error('Could not register. Please try again later.', 'Registration Failed');
+        }
       }
+
     });
   }
 
