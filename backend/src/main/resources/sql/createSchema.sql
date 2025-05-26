@@ -6,6 +6,7 @@ DROP TABLE IF EXISTS article_image;
 DROP TABLE IF EXISTS wishlist_map;
 DROP TABLE IF EXISTS blocklist_map;
 DROP TABLE IF EXISTS article;
+DROP TABLE IF EXISTS violations_map;
 DROP TABLE IF EXISTS app_user;
 
 CREATE TABLE IF NOT EXISTS app_user (
