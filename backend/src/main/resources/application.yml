@@ -26,8 +26,9 @@ spring:
     open-in-view: false
   sql:
     init:
-      mode: never
+      mode: always
       schema-locations: classpath:/sql/createSchema.sql
+      data-locations: classpath:/sql/insertData.sql
 
 article:
   images:

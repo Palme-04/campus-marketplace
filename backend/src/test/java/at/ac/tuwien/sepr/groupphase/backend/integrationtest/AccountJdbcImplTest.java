@@ -7,6 +7,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.JdbcTest;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -18,6 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @ActiveProfiles({"test", "datagen"})
 @SpringBootTest
+@Import(AccountJdbcDaoImpl.class)
 @Transactional
 class AccountJdbcImplTest {
 
@@ -37,7 +39,6 @@ class AccountJdbcImplTest {
 
 
     @Test
-    @WithMockUser(username = "testuser", roles = "USER")
     void create_shouldInsertUserAndReturnId() {
         ApplicationUserCreateDto newUser = new ApplicationUserCreateDto(
             "newuser", "new@email.com", "newpw", "USER", "ACTIVE"
@@ -51,6 +52,7 @@ class AccountJdbcImplTest {
         assertThat(created.role()).isEqualTo("USER");
         assertThat(created.status()).isEqualTo("ACTIVE");
     }
+
 
     @Test
     void getByEmail_shouldReturnExistingUser() {
