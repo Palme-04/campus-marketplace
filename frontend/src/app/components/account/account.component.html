@@ -19,6 +19,7 @@
                  style="width: 200px; height: 200px; overflow: hidden; background-color: #f8f9fa; margin: auto;">
               <img *ngIf="previewUrl"
                    [src]="previewUrl"
+                   alt="Profile picture"
                    class="img-fluid"
                    style="width: 100%; height: 100%; object-fit: contain;" />
             </div>
@@ -41,15 +42,21 @@
           </div>
         </div>
 
-        <div class="text-center mt-3">
-          <button  *ngIf="isOwnProfile" (click)="toggleEditMode()" class="btn btn-primary">Edit Account</button>
+        <div class="d-flex justify-content-between align-items-center mt-3">
+          <button *ngIf="isOwnProfile"
+                  type="button"
+                  class="btn btn-outline-danger btn-sm"
+                  (click)="deleteAccount()">
+            Delete my Account
+          </button>
+
+          <button *ngIf="isOwnProfile"
+                  (click)="toggleEditMode()"
+                  class="btn btn-primary">
+            Edit Account
+          </button>
         </div>
-        <button *ngIf="isOwnProfile"  type="button"
-                class="btn btn-outline-danger btn-sm  mt-3"
-                (click)="deleteAccount()"
-        >
-          Delete my Account
-        </button>
+
       </ng-container>
 
       <!-- Edit mode -->
@@ -61,6 +68,7 @@
                    style="width: 200px; height: 200px; overflow: hidden; background-color: #f8f9fa; margin: auto;">
                 <img *ngIf="previewUrl"
                      [src]="previewUrl"
+                     alt="Profile picture"
                      class="img-fluid"
                      style="width: 100%; height: 100%; object-fit: contain;" />
               </div>
@@ -74,62 +82,115 @@
             </div>
 
             <div class="col-md-8">
+              <!-- Username -->
               <div class="mb-3">
                 <label for="username" class="form-label">Username</label>
                 <input id="username" class="form-control" formControlName="username">
-                <div *ngIf="submitted && accountForm.get('username')?.invalid" class="text-danger">
-                  <div *ngIf="accountForm.get('username')?.errors?.['required']">Username is required.</div>
-                  <div *ngIf="accountForm.get('username')?.errors?.['minlength']">Username must be at least 2 characters.</div>
-                  <div *ngIf="accountForm.get('username')?.errors?.['maxlength']">Username must be at most 255 characters.</div>
-                  <div *ngIf="accountForm.get('username')?.errors?.['invalidUsername']">Only letters, spaces and hyphens are allowed.</div>
+                <div style="min-height: 24px;" class="text-danger">
+                  <div *ngIf="submitted && accountForm.get('username')?.invalid">
+                    <div *ngIf="accountForm.get('username')?.errors?.['required']">Username is required.</div>
+                    <div *ngIf="accountForm.get('username')?.errors?.['minlength']">Username must be at least 2 characters.</div>
+                    <div *ngIf="accountForm.get('username')?.errors?.['maxlength']">Username must be at most 255 characters.</div>
+                    <div *ngIf="accountForm.get('username')?.errors?.['invalidUsername']">Only letters, spaces and hyphens are allowed.</div>
+                  </div>
                 </div>
               </div>
 
+              <!-- First Name -->
               <div class="mb-3">
                 <label for="firstName" class="form-label">First Name</label>
                 <input id="firstName" class="form-control" formControlName="firstName">
-                <div *ngIf="submitted && accountForm.get('firstName')?.invalid" class="text-danger">
-                  <div *ngIf="accountForm.get('firstName')?.errors?.['minlength']">First name must be at least 2 characters.</div>
-                  <div *ngIf="accountForm.get('firstName')?.errors?.['maxlength']">First name must be at most 255 characters.</div>
+                <div style="min-height: 24px;" class="text-danger">
+                  <div *ngIf="submitted && accountForm.get('firstName')?.invalid">
+                    <div *ngIf="accountForm.get('firstName')?.errors?.['minlength']">First name must be at least 2 characters.</div>
+                    <div *ngIf="accountForm.get('firstName')?.errors?.['maxlength']">First name must be at most 255 characters.</div>
+                  </div>
                 </div>
               </div>
 
+              <!-- Last Name -->
               <div class="mb-3">
                 <label for="lastName" class="form-label">Last Name</label>
                 <input id="lastName" class="form-control" formControlName="lastName">
-                <div *ngIf="submitted && accountForm.get('lastName')?.invalid" class="text-danger">
-                  <div *ngIf="accountForm.get('lastName')?.errors?.['minlength']">Last name must be at least 2 characters.</div>
-                  <div *ngIf="accountForm.get('lastName')?.errors?.['maxlength']">Last name must be at most 255 characters.</div>
+                <div style="min-height: 24px;" class="text-danger">
+                  <div *ngIf="submitted && accountForm.get('lastName')?.invalid">
+                    <div *ngIf="accountForm.get('lastName')?.errors?.['minlength']">Last name must be at least 2 characters.</div>
+                    <div *ngIf="accountForm.get('lastName')?.errors?.['maxlength']">Last name must be at most 255 characters.</div>
+                  </div>
                 </div>
               </div>
 
+              <!-- ZIP and City -->
               <div class="row mb-3">
                 <div class="col">
-                  <label for="zip" class="form-label">ZIP</label>
-                  <input id="zip" class="form-control" formControlName="zipCode">
-                  <div *ngIf="submitted && accountForm.get('zipCode')?.invalid" class="text-danger">
-                    <div *ngIf="accountForm.get('zipCode')?.errors?.['invalidZipCode']">ZIP code must be exactly 4 digits.</div>
+                  <div class="mb-3">
+                    <label for="zip" class="form-label">ZIP</label>
+                    <input
+                      type="text"
+                      id="zip"
+                      class="form-control"
+                      matInput
+                      [formControl]="zipControl"
+                      [matAutocomplete]="autoZip"
+                    />
+                    <mat-autocomplete #autoZip="matAutocomplete" (optionSelected)="onZipSelected($event)">
+                      <mat-option *ngFor="let option of filteredZipcodes" [value]="option.PLZ">
+                        {{ option.PLZ }} {{ option.Ort }}
+                      </mat-option>
+                    </mat-autocomplete>
+                    <div style="min-height: 24px;" class="text-danger">
+                      <div *ngIf="submitted && zipControl.invalid">
+                        <div *ngIf="zipControl.errors?.['invalidZipCode']">
+                          ZIP code must be exactly 4 digits.
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
+
                 <div class="col">
-                  <label for="city" class="form-label">City</label>
-                  <input id="city" class="form-control" formControlName="city">
-                  <div *ngIf="submitted && accountForm.get('city')?.invalid" class="text-danger">
-                    <div *ngIf="accountForm.get('city')?.errors?.['minlength']">City must be at least 2 characters.</div>
-                    <div *ngIf="accountForm.get('city')?.errors?.['maxlength']">City must be at most 255 characters.</div>
+                  <div class="mb-3">
+                    <label for="city" class="form-label">City</label>
+                    <input
+                      type="text"
+                      id="city"
+                      class="form-control"
+                      matInput
+                      [formControl]="cityControl"
+                      [matAutocomplete]="autoCity"
+                    />
+                    <mat-autocomplete #autoCity="matAutocomplete" (optionSelected)="onCitySelected($event)">
+                      <mat-option *ngFor="let option of filteredCities" [value]="option.Ort">
+                        {{ option.Ort }} ({{ option.PLZ }})
+                      </mat-option>
+                    </mat-autocomplete>
+                    <div style="min-height: 24px;" class="text-danger">
+                      <div *ngIf="submitted && cityControl.invalid">
+                        <div *ngIf="cityControl.errors?.['minlength']">
+                          City must be at least 2 characters.
+                        </div>
+                        <div *ngIf="cityControl.errors?.['maxlength']">
+                          City must be at most 255 characters.
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
 
+              <!-- Description -->
               <div class="mb-3">
                 <label for="description" class="form-label">Description</label>
                 <textarea id="description" class="form-control" formControlName="description" rows="3"></textarea>
-                <div *ngIf="submitted && accountForm.get('description')?.invalid" class="text-danger">
-                  <div *ngIf="accountForm.get('description')?.errors?.['maxlength']">Description must be at most 4095 characters.</div>
+                <div style="min-height: 24px;" class="text-danger">
+                  <div *ngIf="submitted && accountForm.get('description')?.invalid">
+                    <div *ngIf="accountForm.get('description')?.errors?.['maxlength']">Description must be at most 4095 characters.</div>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
+
           <div class="text-center mt-3">
             <button type="button" (click)="toggleEditMode()" class="btn btn-secondary me-2">Cancel</button>
             <button type="submit" class="btn btn-success">Save</button>
