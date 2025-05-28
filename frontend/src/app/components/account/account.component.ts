@@ -10,12 +10,15 @@ import {WishlistService} from "../../services/wishlist.service";
 import {environment} from "../../../environments/environment";
 import {ActivatedRoute, RouterLink} from "@angular/router";
 import {AuthService} from "../../services/auth.service";
-import plzData from 'src/assets/media/data/plz_austria.json';
+
 import { startWith } from 'rxjs';
 import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
+import {HttpClient, HttpClientModule} from "@angular/common/http"
+
+
 
 
 
@@ -32,7 +35,8 @@ import { MatAutocompleteModule } from '@angular/material/autocomplete';
     RouterLink,
     MatFormFieldModule,
     MatInputModule,
-    MatAutocompleteModule
+    MatAutocompleteModule,
+    HttpClientModule
   ],
   standalone: true,
   styleUrls: ['./account.component.scss']
@@ -54,7 +58,7 @@ export class AccountComponent implements OnInit {
   private imageWasPreviouslySet: boolean;
   private imageHasChanged: boolean = false;
   originalAccountValues: any;
-  allZipEntries: { PLZ: string, Ort: string }[] = plzData;
+  allZipEntries: { PLZ: string, Ort: string }[] = [];
   filteredZipcodes: { PLZ: string, Ort: string }[] = [];
   filteredCities: { PLZ: string, Ort: string }[] = [];
 
@@ -66,7 +70,8 @@ export class AccountComponent implements OnInit {
               private wishlistService: WishlistService,
               private route: ActivatedRoute,
               private authService: AuthService,
-              private toastr: ToastrService
+              private toastr: ToastrService,
+              private http: HttpClient
   ) {}
 
   ngOnInit(): void {
@@ -74,6 +79,8 @@ export class AccountComponent implements OnInit {
   if (this.viewedUserId){
     this.isOwnProfile = false;
   }
+
+
 
 
 
@@ -136,21 +143,32 @@ export class AccountComponent implements OnInit {
           error: err => console.error('Failed to load articles', err)
         });
 
-        this.accountForm.get('zipCode')!.valueChanges.pipe(startWith('')).subscribe(zip => {
-          const search = zip?.toString().toLowerCase();
-          this.filteredZipcodes = this.allZipEntries.filter(entry =>
-            entry.PLZ.startsWith(search) || entry.Ort.toLowerCase().includes(search)
-          );
+        this.http.get<{ PLZ: string, Ort: string }[]>('assets/media/data/plz_austria.json').subscribe({
+          next: (data) => {
+            this.allZipEntries = data;
+
+            this.accountForm.get('zipCode')!.valueChanges.pipe(startWith('')).subscribe(zip => {
+              const search = zip?.toString().toLowerCase();
+              this.filteredZipcodes = this.allZipEntries.filter(entry =>
+                entry.PLZ.startsWith(search) || entry.Ort.toLowerCase().includes(search)
+              );
+            });
+
+            this.accountForm.get('city')!.valueChanges.pipe(startWith('')).subscribe(city => {
+              const search = city?.toString().toLowerCase();
+              this.filteredCities = this.allZipEntries.filter(entry =>
+                entry.Ort.toLowerCase().includes(search)
+              );
+            });
+          },
+          error: (err) => {
+            console.error(' Failed to load plz_austria.json:', err);
+          }
         });
 
-        this.accountForm.get('city')!.valueChanges.pipe(startWith('')).subscribe(city => {
-          const search = city?.toString().toLowerCase();
-          this.filteredCities = this.allZipEntries.filter(entry =>
-            entry.Ort.toLowerCase().includes(search)
-          );
-        });
 
-        console.log('PLZ geladen:', this.allZipEntries.length);
+
+
 
         // this.wishlistService.getArticlesInWishlist().subscribe({
         //   next: articles => {
