@@ -34,6 +34,10 @@ article:
   images:
     path: ./uploads
 
+stripe:
+  secret-key: ${STRIPE_SECRET_KEY}
+  public-key: ${STRIPE_PUBLISHABLE_KEY}
+
 security:
   auth:
     header: Authorization
