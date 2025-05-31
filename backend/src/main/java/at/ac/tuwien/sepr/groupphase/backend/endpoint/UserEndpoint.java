@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserUpdateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.DeleteAccountRequestDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
@@ -23,7 +24,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.http.HttpStatus;
+
 
 import org.springframework.web.multipart.MultipartFile;
 
@@ -106,17 +110,23 @@ public class UserEndpoint {
      *
      * @return a {@link ResponseEntity} indicating success or failure
      */
-    @DeleteMapping
+    @PostMapping("/delete")
     @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
-    public ResponseEntity<Void> deleteCurrentUserAccount() {
+    public ResponseEntity<?> deleteCurrentUserAccount(@RequestBody DeleteAccountRequestDto request) {
         ApplicationUser user = (ApplicationUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         LOGGER.info("Authenticated user '{}' (ID: {}) requested account deletion", user.getEmail(), user.getId());
 
-        userService.deleteApplicationUserById(user.getId());
-        SecurityContextHolder.clearContext(); // clear security context (Logout-Effect)
+        boolean deleted = userService.deleteApplicationUserById(user.getId(), request.getPassword());
 
+        if (!deleted) {
+            LOGGER.warn("User '{}' provided incorrect password for account deletion.", user.getEmail());
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid password.");
+        }
+
+        SecurityContextHolder.clearContext(); // logout effect
         return ResponseEntity.noContent().build();
     }
+
 
 
 

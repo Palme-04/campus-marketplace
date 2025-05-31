@@ -36,7 +36,8 @@ export class UserService {
     return this.http.put<User>(`${this.baseUrl}`, formData);
   }
 
-  deleteCurrentUser(): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}`);
+  deleteCurrentUser(password: string): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/delete`, { password });
   }
+
 }

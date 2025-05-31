@@ -17,6 +17,9 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import {HttpClient, HttpClientModule} from "@angular/common/http"
+import { MatDialog } from '@angular/material/dialog';
+import {ConfirmDeleteDialogComponent} from "./account-delete/account-confirm-delete-dialog.component";
+
 
 
 
@@ -71,7 +74,8 @@ export class AccountComponent implements OnInit {
               private route: ActivatedRoute,
               private authService: AuthService,
               private toastr: ToastrService,
-              private http: HttpClient
+              private http: HttpClient,
+              private dialog: MatDialog,
   ) {}
 
   ngOnInit(): void {
@@ -378,19 +382,31 @@ export class AccountComponent implements OnInit {
   }
 
   deleteAccount(): void {
-    if (confirm("Are you sure you want to delete your account? This action cannot be undone.")) {
-      this.userService.deleteCurrentUser().subscribe({
+    const dialogRef = this.dialog.open(ConfirmDeleteDialogComponent, {
+      width: '400px'
+    });
+
+    dialogRef.afterClosed().subscribe(password => {
+      if (!password) return;
+
+      this.userService.deleteCurrentUser(password).subscribe({
         next: () => {
           this.toastr.success("Your account has been successfully deleted.");
           this.authService.logoutUser();
-
         },
         error: err => {
           console.error("Error deleting account:", err);
-          this.toastr.error("Failed to delete your account.");
+
+          if (err.status === 401 && err.error === 'Invalid password.') {
+            this.toastr.error("Authentication failed. Please check your password.");
+          } else {
+            this.toastr.error("Failed to delete your account. Please check your password.");
+          }
         }
+
       });
-    }
+    });
   }
+
 
 }

@@ -86,7 +86,7 @@ public interface UserService extends UserDetailsService {
      * @param id the ID of the user to delete
      * @throws at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException if no user with the given ID exists
      */
-    void deleteApplicationUserById(int id);
+    Boolean deleteApplicationUserById(int id, String password);
 
 
 }

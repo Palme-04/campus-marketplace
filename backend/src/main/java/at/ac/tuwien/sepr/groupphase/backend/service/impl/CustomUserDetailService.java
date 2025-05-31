@@ -201,16 +201,27 @@ public class CustomUserDetailService implements UserService {
     }
 
     @Override
-    public void deleteApplicationUserById(int id) {
-        LOGGER.debug("Delete user with ID: {}", id);
+    public Boolean deleteApplicationUserById(int id, String password) {
+        LOGGER.debug("Attempting to delete user with ID: {}", id);
 
-        ApplicationUserDetailDto exists = accountJdbcDao.getById(id);
-        if (exists == null) {
+        ApplicationUserDetailDto user = accountJdbcDao.getById(id);
+        if (user == null) {
             throw new NotFoundException(String.format("Could not find the user with ID %s", id));
         }
 
+        // Lade UserDetails, um an das verschlüsselte Passwort zu kommen
+        UserDetails userDetails = loadUserByUsername(user.email());
+
+        if (!passwordEncoder.matches(password, userDetails.getPassword())) {
+            LOGGER.warn("Incorrect password for user ID: {}", id);
+            return false;
+        }
+
         accountJdbcDao.deleteById(id);
+        LOGGER.info("User with ID {} successfully deleted", id);
+        return true;
     }
+
 
 
 
