@@ -10,6 +10,9 @@ import {WishlistService} from "../../services/wishlist.service";
 import {environment} from "../../../environments/environment";
 import {ActivatedRoute, RouterLink} from "@angular/router";
 import {AuthService} from "../../services/auth.service";
+import {BlocklistService} from "../../services/blocklist.service";
+import {parseInt} from "lodash";
+import {UserDetail} from "../../dtos/user-detail";
 
 
 
@@ -44,6 +47,8 @@ export class AccountComponent implements OnInit {
   private imageWasPreviouslySet: boolean;
   private imageHasChanged: boolean = false;
   originalAccountValues: any;
+  userIsBlocked: boolean;
+  blockedUsers: UserDetail[];
 
 
   constructor(private userService: UserService,
@@ -52,14 +57,41 @@ export class AccountComponent implements OnInit {
               private wishlistService: WishlistService,
               private route: ActivatedRoute,
               private authService: AuthService,
-              private toastr: ToastrService
+              private toastr: ToastrService,
+              private blocklistService: BlocklistService
   ) {}
 
   ngOnInit(): void {
     this.viewedUserId = this.route.snapshot.paramMap.get('id');
-  if (this.viewedUserId){
-    this.isOwnProfile = false;
-  }
+    if (this.viewedUserId){
+      this.isOwnProfile = false;
+    }
+
+
+    // if isOwnProfile show blocked users
+    if (this.isOwnProfile){
+      this.blocklistService.getBlocklistOfUser().subscribe({
+        next: (blockedUsers) => {
+          this.blockedUsers = blockedUsers;
+        },
+        error: err => {
+          console.error("Error fetching blocked users:", err);
+          this.toastr.error("Failed to fetch blocked user.");
+        }
+      })
+    }
+
+
+    // check if user is blocked
+    if(!this.isOwnProfile){
+      this.blocklistService.isUserBlocked(parseInt(this.viewedUserId)).subscribe(isBlocked => {
+        if(isBlocked){
+          this.userIsBlocked = true;
+        } else {
+          this.userIsBlocked = false;
+        }
+      })
+    }
 
 
 
@@ -317,4 +349,38 @@ export class AccountComponent implements OnInit {
     }
   }
 
+
+
+  blockUser(blockId: number): void {
+    if(confirm("Are you sure you want to block this user?")) {
+      this.blocklistService.createBlockListEntry(blockId).subscribe({
+        next: () => {
+          this.userIsBlocked = true;
+          this.toastr.success("User successfully blocked!");
+        },
+        error: err => {
+          console.error("Error blocking user:", err);
+          this.toastr.error("Failed to block user.");
+        }
+      });
+    }
+  }
+
+  unblockUser(blockId: number): void {
+    if(confirm("Are you sure you want to unblock this user?")) {
+      this.blocklistService.deleteBlockListEntry(blockId).subscribe({
+        next: () => {
+          this.userIsBlocked = false;
+          this.blockedUsers = this.blockedUsers.filter(user => user.id !== blockId);
+          this.toastr.success("User successfully unblocked!");
+        },
+        error: err => {
+          console.error("Error unblocking user:", err);
+          this.toastr.error("Failed to unblock user.");
+        }
+      });
+    }
+  }
+
+  protected readonly parseInt = parseInt;
 }

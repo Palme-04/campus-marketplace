@@ -10,7 +10,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -36,8 +35,9 @@ public class BlocklistEndpoint {
     @GetMapping
     @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
     public List<ApplicationUser> getBlocklist() {
-        String username = SecurityContextHolder.getContext().getAuthentication().getName();
-        ApplicationUser user = userService.findApplicationUserByEmail(username);
+        //        String username = SecurityContextHolder.getContext().getAuthentication().getName();
+        //        ApplicationUser user = userService.findApplicationUserByEmail(username);
+        ApplicationUser user = (ApplicationUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         LOGGER.info("Authenticated user '{}' (ID: {}) is retrieving all blocked users from his blocklist", user.getEmail(), user.getId());
 
         int userId = user.getId();
@@ -45,11 +45,25 @@ public class BlocklistEndpoint {
         return service.getAllBlocklistEntriesByUser(userId);
     }
 
+    @GetMapping("/{blockId:[-]?[0-9]+}")
+    @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
+    public ResponseEntity<Boolean> isUserBlocked(@PathVariable("blockId") int blockId) {
+        //        String username = SecurityContextHolder.getContext().getAuthentication().getName();
+        //        ApplicationUser user = userService.findApplicationUserByEmail(username);
+        ApplicationUser user = (ApplicationUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        LOGGER.info("Authenticated user '{}' (ID: {}) is retrieving if user with id blockid is on users block list", user.getEmail(), user.getId());
+
+        int userId = user.getId();
+
+        return service.getBlocklistEntryByIds(userId, blockId) != 0 ? new ResponseEntity<>(true, HttpStatus.OK) : new ResponseEntity<>(false, HttpStatus.OK);
+    }
+
     @PostMapping("/{blockId}")
     @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
     public ResponseEntity<?> addUserToBlocklist(@PathVariable("blockId") int blockId) {
-        String username = SecurityContextHolder.getContext().getAuthentication().getName();
-        ApplicationUser user = userService.findApplicationUserByEmail(username);
+        //        String username = SecurityContextHolder.getContext().getAuthentication().getName();
+        //        ApplicationUser user = userService.findApplicationUserByEmail(username);
+        ApplicationUser user = (ApplicationUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         LOGGER.info("Authenticated user '{}' (ID: {}) is adding an user to his blocklist", user.getEmail(), user.getId());
 
         int userId = user.getId();
@@ -61,8 +75,9 @@ public class BlocklistEndpoint {
     @DeleteMapping("/{blockId}")
     @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
     public ResponseEntity<?> deleteUserFromBlocklist(@PathVariable("blockId") int blockId) {
-        String username = SecurityContextHolder.getContext().getAuthentication().getName();
-        ApplicationUser user = userService.findApplicationUserByEmail(username);
+        //        String username = SecurityContextHolder.getContext().getAuthentication().getName();
+        //        ApplicationUser user = userService.findApplicationUserByEmail(username);
+        ApplicationUser user = (ApplicationUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         LOGGER.info("Authenticated user '{}' (ID: {}) is removing an user from his blocklist", user.getEmail(), user.getId());
 
         int userId = user.getId();

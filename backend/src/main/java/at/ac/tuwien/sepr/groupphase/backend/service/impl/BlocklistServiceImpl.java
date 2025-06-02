@@ -30,6 +30,11 @@ public class BlocklistServiceImpl implements BlocklistService {
     }
 
     @Override
+    public int getBlocklistEntryByIds(int userId, int blockId) {
+        return dao.getBlocklistEntryByIds(userId, blockId);
+    }
+
+    @Override
     public List<ApplicationUser> getAllBlocklistEntriesByUser(int userId) {
         return dao.getAllBlocklistEntriesByUser(userId);
     }

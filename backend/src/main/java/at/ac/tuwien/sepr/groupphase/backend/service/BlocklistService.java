@@ -10,5 +10,9 @@ public interface BlocklistService {
 
     void deleteBlocklistEntry(int userId, int blockId);
 
+    int getBlocklistEntryByIds(int userId, int blockId);
+
     List<ApplicationUser> getAllBlocklistEntriesByUser(int userId);
+
+
 }
