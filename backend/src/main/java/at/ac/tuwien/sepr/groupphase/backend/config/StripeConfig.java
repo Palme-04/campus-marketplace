@@ -9,10 +9,14 @@ import org.springframework.beans.factory.annotation.Value;
 public class StripeConfig {
 
     @Value("${stripe.secret-key}")
-    String stripeSecretKey;
+    private String stripeSecretKey;
 
     @PostConstruct
     public void init() {
         Stripe.apiKey = stripeSecretKey;
+    }
+
+    public String getStripeSecretKey() {
+        return stripeSecretKey;
     }
 }
