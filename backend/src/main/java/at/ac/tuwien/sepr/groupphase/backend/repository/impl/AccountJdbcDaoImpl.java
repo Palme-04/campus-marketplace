@@ -209,6 +209,62 @@ public class AccountJdbcDaoImpl implements AccountJdbcDao {
     }
 
     @Override
+    public void updateStripeCustomerIdByUserId(int id, String stripeCustomerId) {
+        String sql = """
+                UPDATE app_user SET
+                    stripe_customer_id = ?
+                WHERE id = ?
+            """;
+
+        int rowsAffected = jdbcTemplate.update(sql,
+            stripeCustomerId,
+            id
+        );
+        LOGGER.info("Updated stripeCustomerId in {} rows", rowsAffected);
+        if (rowsAffected == 0) {
+            throw new NotFoundException("No rows modified for method updateStripeCustomerIdByUserId for id: " + id);
+        }
+    }
+
+    @Override
+    public String getStripeCustomerIdByUserId(int id) {
+        String sql = """
+          SELECT stripe_customer_id
+            FROM app_user
+             WHERE id = ?
+            """;
+        return jdbcTemplate.queryForObject(sql, String.class, id);
+    }
+
+    @Override
+    public void updateStripeAccountIdByUserId(int id, String stripeAccountId) {
+        String sql = """
+                UPDATE app_user SET
+                    stripe_account_id = ?
+                WHERE id = ?
+            """;
+
+        int rowsAffected = jdbcTemplate.update(sql,
+            stripeAccountId,
+            id
+        );
+        LOGGER.info("Updated stripeAccountId in {} rows", rowsAffected);
+        if (rowsAffected == 0) {
+            throw new NotFoundException("No rows modified for method updateStripeAccountIdByUserId for id: " + id);
+        }
+    }
+
+    @Override
+    public String getStripeAccountIdByUserId(int id) {
+        String sql = """
+          SELECT stripe_account_id
+            FROM app_user
+             WHERE id = ?
+            """;
+        return jdbcTemplate.queryForObject(sql, String.class, id);
+    }
+
+    @Override
     public List<ApplicationUser> getAll() {
         String sql = "SELECT * FROM app_user";
         return jdbcTemplate.query(sql, USER_ROW_MAPPER);

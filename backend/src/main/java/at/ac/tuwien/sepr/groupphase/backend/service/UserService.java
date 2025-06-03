@@ -88,5 +88,4 @@ public interface UserService extends UserDetailsService {
      */
     void deleteApplicationUserById(int id);
 
-
 }

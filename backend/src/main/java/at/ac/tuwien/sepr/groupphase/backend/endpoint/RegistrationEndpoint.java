@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
+import at.ac.tuwien.sepr.groupphase.backend.service.impl.StripeService;
 import jakarta.annotation.security.PermitAll;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotNull;
@@ -17,9 +18,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class RegistrationEndpoint {
 
     private final UserService userService;
+    private final StripeService stripeService;
 
-    public RegistrationEndpoint(UserService userService) {
+    public RegistrationEndpoint(UserService userService, StripeService stripeService) {
         this.userService = userService;
+        this.stripeService = stripeService;
     }
 
     @PermitAll
@@ -35,8 +38,9 @@ public class RegistrationEndpoint {
             "ACTIVE"
             );
 
-
-        return userService.register(appUserCreateDto);
+        ApplicationUserDetailDto dto = userService.register(appUserCreateDto);
+        stripeService.createStripeCustomer(dto.id(), dto.getEmail());
+        return dto;
     }
 
 }
