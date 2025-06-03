@@ -18,6 +18,15 @@ export interface ReportUpdateDto {
   status:        ReportStatus;
 }
 
+export interface ReportCreateDto {
+  reportedId:    number;
+  reportMessage: string;
+  violation1:    boolean;
+  violation2:    boolean;
+  violation3:    boolean;
+  violation4:    boolean;
+}
+
 export interface ReportDetail {
   id:            number;
   reporterId:    number;
@@ -51,4 +60,9 @@ export class ReportService {
   getReportsForUser(reportedId: number): Observable<ReportDetail[]> {
     return this.http.get<ReportDetail[]>(`${this.baseUrl}/${reportedId}`);
   }
+
+  createReport(dto: ReportCreateDto): Observable<Map<string, number>> {
+    return this.http.post<Map<string, number>>(this.baseUrl, dto);
+  }
+
 }

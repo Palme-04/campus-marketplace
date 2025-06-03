@@ -13,6 +13,7 @@ import {AuthService} from "../../services/auth.service";
 import {BlocklistService} from "../../services/blocklist.service";
 import {parseInt} from "lodash";
 import {UserDetail} from "../../dtos/user-detail";
+import {ReportCreateDto, ReportService, ReportUpdateDto} from "../../services/report.service";
 
 
 
@@ -49,7 +50,11 @@ export class AccountComponent implements OnInit {
   originalAccountValues: any;
   userIsBlocked: boolean;
   blockedUsers: UserDetail[];
-
+  modalOpen = false;
+  reportedUserId!: number;
+  reportViolations = ['Violation1', 'Violation2', 'Violation3', 'Violation4'];
+  selectedViolations: boolean[] = new Array(4).fill(false);
+  reportMessage: string = '';
 
   constructor(private userService: UserService,
               private formBuilder: UntypedFormBuilder,
@@ -58,7 +63,8 @@ export class AccountComponent implements OnInit {
               private route: ActivatedRoute,
               private authService: AuthService,
               private toastr: ToastrService,
-              private blocklistService: BlocklistService
+              private blocklistService: BlocklistService,
+              private reportService: ReportService,
   ) {}
 
   ngOnInit(): void {
@@ -381,6 +387,52 @@ export class AccountComponent implements OnInit {
       });
     }
   }
+
+  openReportModal(userId: number): void {
+    this.reportedUserId = userId;
+    this.modalOpen = true;
+    this.selectedViolations = [false, false, false, false];
+    this.reportMessage = '';
+  }
+
+  closeReportModal(): void {
+    this.modalOpen = false;
+  }
+
+  onViolationToggle(index: number, event: Event): void {
+    const checkbox = event.target as HTMLInputElement;
+    this.selectedViolations[index] = checkbox.checked;
+  }
+
+  submitReport(): void {
+    const report = {
+      userId: this.reportedUserId,
+      reasons: this.selectedViolations,
+      message: this.reportMessage
+    };
+
+    const dto: ReportCreateDto = {
+      reportedId:    this.reportedUserId,
+      reportMessage: this.reportMessage,
+      violation1:   this.selectedViolations[0],
+      violation2:   this.selectedViolations[1],
+      violation3:   this.selectedViolations[2],
+      violation4:   this.selectedViolations[3],
+    };
+
+    this.reportService.createReport(dto).subscribe({
+      next: () => {
+        this.toastr.success("User successfully reported!");
+      },
+      error: err => {
+        console.error("Error reporting user:", err);
+        this.toastr.error("Failed to report user.");
+      }
+    });
+
+    this.closeReportModal();
+  }
+
 
   protected readonly parseInt = parseInt;
 }

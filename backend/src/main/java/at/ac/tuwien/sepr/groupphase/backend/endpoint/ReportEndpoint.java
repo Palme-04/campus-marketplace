@@ -5,10 +5,12 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportListEntryDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportSingleUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.service.ReportService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -63,7 +65,22 @@ public class ReportEndpoint {
     public ResponseEntity<?> createReport(
         @RequestBody ReportCreateDto dto
     ) {
-        int id = service.createReport(dto);
+        ApplicationUser user = (ApplicationUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        int userId = user.getId();
+
+        ReportCreateDto dto1 = new ReportCreateDto(
+            dto.reportedId(),
+            userId,
+            dto.reportMessage(),
+            null,
+            null,
+            dto.violation1(),
+            dto.violation2(),
+            dto.violation3(),
+            dto.violation4()
+        );
+
+        int id = service.createReport(dto1);
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("id", id));
     }
 
