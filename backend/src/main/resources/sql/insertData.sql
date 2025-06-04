@@ -7,6 +7,7 @@ DELETE FROM wishlist_map;
 DELETE FROM blocklist_map;
 DELETE FROM article;
 DELETE FROM violations_map;
+DELETE FROM password_reset_token;
 DELETE FROM app_user;
 
 INSERT INTO app_user (id, username, email, password, role, status)
