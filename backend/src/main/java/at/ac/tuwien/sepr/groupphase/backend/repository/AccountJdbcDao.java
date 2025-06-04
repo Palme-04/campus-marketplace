@@ -13,6 +13,8 @@ public interface AccountJdbcDao {
 
     ApplicationUserDetailDto findByUsername(String username);
 
+    ApplicationUser findById(int id);
+
     ApplicationUserDetailDto getById(int id);
 
     ApplicationUserDetailDto getByEmail(String email);
@@ -26,4 +28,6 @@ public interface AccountJdbcDao {
     List<ApplicationUser> getAll();
 
     void deleteById(int id);
+
+    int resetPassword(int userId, String newPassword);
 }
