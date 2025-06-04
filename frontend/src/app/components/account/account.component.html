@@ -143,7 +143,7 @@
     <h2 *ngIf="isOwnProfile">My Products:</h2>
     <h2 *ngIf="!isOwnProfile">Products:</h2>
 
-    <div *ngFor="let article of articles" class="card mb-1">
+    <div *ngFor="let article of articles" class="card mb-1" [ngClass]="{'opacity-50': article.status === 'SOLD'}">
       <div class="d-flex flex-column position-absolute end-0 mt-5 me-3">
         <button
           *ngIf="!isOwnProfile"
@@ -168,7 +168,15 @@
             <div class="card-body">
               <h5 class="card-title">{{ article.title }}</h5>
               <p class="card-text">{{ article.description }}</p>
-              <span class="badge bg-primary">{{ article.price }} €</span>
+              <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-primary">{{ article.price }} €</span>
+                <span class="badge" [ngClass]="{
+                                  'bg-success': article.status === 'AVAILABLE',
+                                  'bg-danger': article.status === 'SOLD',
+                                  'bg-warning': article.status === 'RESERVED'
+                                 }">{{ article.status }}
+                </span>
+              </div>
             </div>
           </a>
         </div>
