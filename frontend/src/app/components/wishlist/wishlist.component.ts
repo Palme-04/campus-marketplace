@@ -1,5 +1,5 @@
 import {Component, OnInit} from '@angular/core';
-import {NgForOf} from "@angular/common";
+import {NgClass, NgForOf} from "@angular/common";
 import { CommonModule } from '@angular/common';
 import { ArticleService, Article } from '../../services/article.service';
 import { HttpClientModule } from '@angular/common/http';
@@ -11,7 +11,8 @@ import {RouterLink} from "@angular/router";
   standalone: true,
   imports: [
     NgForOf,
-    RouterLink
+    RouterLink,
+    NgClass
   ],
   templateUrl: './wishlist.component.html',
   styleUrl: './wishlist.component.scss'

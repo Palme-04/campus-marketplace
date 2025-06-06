@@ -40,6 +40,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/v1/authentication/login").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/v1/authentication/register").permitAll()  // Allow registration without auth
                 .requestMatchers("/api/v1/messages").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/v1/authentication/password-reset").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/v1/authentication/password-reset-request").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/articles").authenticated()
                 .requestMatchers("/health").permitAll()
                 .requestMatchers("/api/images/**").permitAll()

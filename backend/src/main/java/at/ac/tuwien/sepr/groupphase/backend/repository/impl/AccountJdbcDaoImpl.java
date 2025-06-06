@@ -73,6 +73,16 @@ public class AccountJdbcDaoImpl implements AccountJdbcDao {
     }
 
     @Override
+    public ApplicationUser findById(int id) {
+        try {
+            String sql = "SELECT * FROM app_user WHERE id = ?";
+            return jdbcTemplate.queryForObject(sql, USER_ROW_MAPPER, id);
+        } catch (EmptyResultDataAccessException e) {
+            return null;
+        }
+    }
+
+    @Override
     public ApplicationUserDetailDto getById(int id) {
         String sql = """
             SELECT id, username, email, role, status,
@@ -206,6 +216,12 @@ public class AccountJdbcDaoImpl implements AccountJdbcDao {
 
         //  Delete user
         jdbcTemplate.update("DELETE FROM app_user WHERE id = ?", id);
+    }
+
+    @Override
+    public int resetPassword(int userId, String newPassword) {
+        String sql = "UPDATE app_user SET password = ? WHERE id = ?";
+        return jdbcTemplate.update(sql, newPassword, userId);
     }
 
     @Override
