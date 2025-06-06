@@ -87,7 +87,6 @@ export class AccountComponent implements OnInit {
               private toastr: ToastrService,
               private blocklistService: BlocklistService,
               private reportService: ReportService,
-              private toastr: ToastrService,
               private http: HttpClient,
               private dialog: MatDialog,
   ) {}
