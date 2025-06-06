@@ -526,6 +526,5 @@ export class AccountComponent implements OnInit {
     this.closeReportModal();
   }
 
-
   protected readonly parseInt = parseInt;
 }

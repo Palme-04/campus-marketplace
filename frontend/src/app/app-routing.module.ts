@@ -16,6 +16,7 @@ import {AdminUserListComponent} from "./components/admin/admin-user-list/admin-u
 import {AdminReportListComponent} from "./components/admin/admin-report-list/admin-report-list.component";
 import {PasswordResetRequestComponent} from "./components/password-reset-request/password-reset-request.component";
 import {ResetPasswordComponent} from "./components/reset-password/reset-password.component";
+import {MyProductsComponent} from "./components/my-products/my-products.component";
 
 const routes: Routes = [
   {path: '', component: LandingComponent},
@@ -29,7 +30,7 @@ const routes: Routes = [
   {path: 'wishlist', canActivate: [AuthGuard], component: WishlistComponent},
   {path: 'account/:id', component: AccountComponent},
   {path: 'account', canActivate: mapToCanActivate([AuthGuard]),component: AccountComponent},
-
+  {path: 'my-products', canActivate: [AuthGuard], component: MyProductsComponent},
 
   {path: 'admin/users', canActivate: [AuthGuard], component: AdminUserListComponent},
   {path: 'admin/reports', canActivate: [AuthGuard], component: AdminReportListComponent},

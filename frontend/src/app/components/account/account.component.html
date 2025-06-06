@@ -195,9 +195,9 @@
     </div>
   </div>
 
-  <div class="container px-0">
-    <h2 *ngIf="isOwnProfile">My Products:</h2>
-    <h2 *ngIf="!isOwnProfile">Products:</h2>
+  <div *ngIf="!isOwnProfile" class="container px-0">
+
+    <h2 >Products:</h2>
 
     <div *ngFor="let article of articles" class="card mb-1" [ngClass]="{'opacity-50': article.status === 'SOLD'}">
       <div class="d-flex flex-column position-absolute end-0 mt-5 me-3">
@@ -243,18 +243,29 @@
     <div *ngIf="isOwnProfile && blockedUsers && blockedUsers.length > 0" class="container px-0">
       <h2 class="mb-3">Blocked Users:</h2>
 
-      <div *ngFor="let blockedUser of blockedUsers" class="card mb-2 p-3 d-flex flex-row align-items-center justify-content-between">
-        <div class="d-flex align-items-center gap-3">
-          <!-- Optional profile image (use fallback if none exists) -->
+      <div *ngFor="let blockedUser of blockedUsers"
+           class="card mb-2 p-3 d-flex flex-row align-items-center justify-content-between">
+
+        <!-- Fully clickable left block -->
+        <div
+          class="d-flex align-items-center gap-3 w-100"
+          style="cursor: pointer;"
+          [routerLink]="['/account', blockedUser.id]">
           <div>
             <small class="text-muted">{{ blockedUser.username }}</small><br>
             <small class="text-muted">{{ blockedUser.email }}</small>
           </div>
         </div>
-        <button type="button" class="btn btn-outline-danger btn-sm" (click)="unblockUser(blockedUser.id)">
+
+        <!-- Unblock button -->
+        <button
+          type="button"
+          class="btn btn-outline-danger btn-sm"
+          (click)="unblockUser(blockedUser.id); $event.stopPropagation();">
           Unblock
         </button>
       </div>
+
     </div>
 </div>
 </div>
