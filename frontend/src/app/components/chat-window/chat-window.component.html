@@ -1,0 +1,10 @@
+<div class="chat-window border-start px-3 py-2 d-flex flex-column" style="height: 100%;">
+  <div class="chat-messages flex-grow-1 overflow-auto mb-2">
+    <div *ngFor="let msg of messages" [class.text-end]="msg.senderId === currentUserId">
+      <div [innerHTML]="msg.content" class="p-2 mb-1 rounded bg-light d-inline-block"></div>
+    </div>
+  </div>
+
+  <quill-editor [(ngModel)]="messageText" [modules]="quillModules" format="html" [style.height.px]="100"></quill-editor>
+  <button class="btn btn-primary mt-2" (click)="send()">Senden</button>
+</div>

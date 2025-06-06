@@ -1,0 +1,15 @@
+<div class="d-flex">
+  <div class="chat-list p-3 border-end">
+    <div *ngFor="let chat of chats" class="chat-preview" (click)="openChat(chat)">
+      <strong>{{ chat.conversationPartnerUsername }}</strong>
+      <div class="text-muted small">über {{ chat.articleTitle }}</div>
+    </div>
+  </div>
+
+  <div class="chat-window flex-grow-1 p-3">
+    <app-chat-window *ngIf="selectedChat"
+                     [recipientId]="selectedChat.conversationPartnerId"
+                     [articleId]="selectedChat.articleId">
+    </app-chat-window>
+  </div>
+</div>

@@ -37,6 +37,7 @@ public class SecurityConfig {
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .headers(h -> h.frameOptions(HeadersConfigurer.FrameOptionsConfig::disable))
             .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/chat-websocket/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/v1/authentication/login").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/v1/authentication/register").permitAll()  // Allow registration without auth
                 .requestMatchers("/api/v1/messages").permitAll()

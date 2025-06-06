@@ -16,6 +16,7 @@ import {AdminUserListComponent} from "./components/admin/admin-user-list/admin-u
 import {AdminReportListComponent} from "./components/admin/admin-report-list/admin-report-list.component";
 import {PasswordResetRequestComponent} from "./components/password-reset-request/password-reset-request.component";
 import {ResetPasswordComponent} from "./components/reset-password/reset-password.component";
+import {ChatListComponent} from "./components/chat-list/chat-list.component";
 
 const routes: Routes = [
   {path: '', component: LandingComponent},
@@ -35,7 +36,9 @@ const routes: Routes = [
   {path: 'admin/reports', canActivate: [AuthGuard], component: AdminReportListComponent},
 
   {path: 'forgot-password', component: PasswordResetRequestComponent},
-  {path: 'reset-password', component: ResetPasswordComponent}
+  {path: 'reset-password', component: ResetPasswordComponent},
+  {path: 'chats', component: ChatListComponent},
+  {path: 'chats/:recipientId/:articleId', canActivate: [AuthGuard], component: ChatListComponent },
 ];
 
 @NgModule({
