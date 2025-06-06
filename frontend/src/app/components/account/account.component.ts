@@ -10,6 +10,10 @@ import {WishlistService} from "../../services/wishlist.service";
 import {environment} from "../../../environments/environment";
 import {ActivatedRoute, RouterLink} from "@angular/router";
 import {AuthService} from "../../services/auth.service";
+import {BlocklistService} from "../../services/blocklist.service";
+import {parseInt} from "lodash";
+import {UserDetail} from "../../dtos/user-detail";
+import {ReportCreateDto, ReportService, ReportUpdateDto} from "../../services/report.service";
 
 import { startWith } from 'rxjs';
 import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
@@ -61,6 +65,13 @@ export class AccountComponent implements OnInit {
   private imageWasPreviouslySet: boolean;
   private imageHasChanged: boolean = false;
   originalAccountValues: any;
+  userIsBlocked: boolean;
+  blockedUsers: UserDetail[];
+  modalOpen = false;
+  reportedUserId!: number;
+  reportViolations = ['Violation1', 'Violation2', 'Violation3', 'Violation4'];
+  selectedViolations: boolean[] = new Array(4).fill(false);
+  reportMessage: string = '';
   allZipEntries: { PLZ: string, Ort: string }[] = [];
   filteredZipcodes: { PLZ: string, Ort: string }[] = [];
   filteredCities: { PLZ: string, Ort: string }[] = [];
@@ -74,15 +85,44 @@ export class AccountComponent implements OnInit {
               private route: ActivatedRoute,
               private authService: AuthService,
               private toastr: ToastrService,
+              private blocklistService: BlocklistService,
+              private reportService: ReportService,
+              private toastr: ToastrService,
               private http: HttpClient,
               private dialog: MatDialog,
   ) {}
 
   ngOnInit(): void {
     this.viewedUserId = this.route.snapshot.paramMap.get('id');
-  if (this.viewedUserId){
-    this.isOwnProfile = false;
-  }
+    if (this.viewedUserId){
+      this.isOwnProfile = false;
+    }
+
+
+    // if isOwnProfile show blocked users
+    if (this.isOwnProfile){
+      this.blocklistService.getBlocklistOfUser().subscribe({
+        next: (blockedUsers) => {
+          this.blockedUsers = blockedUsers;
+        },
+        error: err => {
+          console.error("Error fetching blocked users:", err);
+          this.toastr.error("Failed to fetch blocked user.");
+        }
+      })
+    }
+
+
+    // check if user is blocked
+    if(!this.isOwnProfile){
+      this.blocklistService.isUserBlocked(parseInt(this.viewedUserId)).subscribe(isBlocked => {
+        if(isBlocked){
+          this.userIsBlocked = true;
+        } else {
+          this.userIsBlocked = false;
+        }
+      })
+    }
 
 
 
@@ -409,4 +449,84 @@ export class AccountComponent implements OnInit {
   }
 
 
+
+
+  blockUser(blockId: number): void {
+    if(confirm("Are you sure you want to block this user?")) {
+      this.blocklistService.createBlockListEntry(blockId).subscribe({
+        next: () => {
+          this.userIsBlocked = true;
+          this.toastr.success("User successfully blocked!");
+        },
+        error: err => {
+          console.error("Error blocking user:", err);
+          this.toastr.error("Failed to block user.");
+        }
+      });
+    }
+  }
+
+  unblockUser(blockId: number): void {
+    if(confirm("Are you sure you want to unblock this user?")) {
+      this.blocklistService.deleteBlockListEntry(blockId).subscribe({
+        next: () => {
+          this.userIsBlocked = false;
+          this.blockedUsers = this.blockedUsers.filter(user => user.id !== blockId);
+          this.toastr.success("User successfully unblocked!");
+        },
+        error: err => {
+          console.error("Error unblocking user:", err);
+          this.toastr.error("Failed to unblock user.");
+        }
+      });
+    }
+  }
+
+  openReportModal(userId: number): void {
+    this.reportedUserId = userId;
+    this.modalOpen = true;
+    this.selectedViolations = [false, false, false, false];
+    this.reportMessage = '';
+  }
+
+  closeReportModal(): void {
+    this.modalOpen = false;
+  }
+
+  onViolationToggle(index: number, event: Event): void {
+    const checkbox = event.target as HTMLInputElement;
+    this.selectedViolations[index] = checkbox.checked;
+  }
+
+  submitReport(): void {
+    const report = {
+      userId: this.reportedUserId,
+      reasons: this.selectedViolations,
+      message: this.reportMessage
+    };
+
+    const dto: ReportCreateDto = {
+      reportedId:    this.reportedUserId,
+      reportMessage: this.reportMessage,
+      violation1:   this.selectedViolations[0],
+      violation2:   this.selectedViolations[1],
+      violation3:   this.selectedViolations[2],
+      violation4:   this.selectedViolations[3],
+    };
+
+    this.reportService.createReport(dto).subscribe({
+      next: () => {
+        this.toastr.success("User successfully reported!");
+      },
+      error: err => {
+        console.error("Error reporting user:", err);
+        this.toastr.error("Failed to report user.");
+      }
+    });
+
+    this.closeReportModal();
+  }
+
+
+  protected readonly parseInt = parseInt;
 }

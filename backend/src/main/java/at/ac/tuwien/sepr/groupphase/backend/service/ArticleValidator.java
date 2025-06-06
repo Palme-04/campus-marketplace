@@ -41,7 +41,7 @@ public class ArticleValidator {
             throw new ValidationException("Maximum price cannot be negative");
         }
 
-        if (searchDto.maxPrice() >= -1 && searchDto.minPrice() > searchDto.maxPrice()) {
+        if (searchDto.maxPrice() > -1 && searchDto.minPrice() > searchDto.maxPrice()) {
             throw new ValidationException("Minimum price cannot be greater than maximum price");
         }
     }
