@@ -132,7 +132,7 @@ public class ArticleServiceTest {
             "lamp",
             categories,
             80,
-            -1
+            0
         );
 
         exception = null;

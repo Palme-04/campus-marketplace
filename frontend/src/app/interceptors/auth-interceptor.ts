@@ -14,9 +14,11 @@ export class AuthInterceptor implements HttpInterceptor {
     const authUri = this.globals.backendUri + '/authentication';
     const loginUri = authUri + '/login';
     const registerUri = authUri + '/register';
+    const passwortResetUri = authUri + '/password-reset';
+    const resetPasswordUri = authUri + '/password-reset-request';
 
-    // Do not intercept login / register requests
-    if (req.url === loginUri || req.url === registerUri) {
+    // Do not intercept login / register / password reset requests
+    if (req.url === loginUri || req.url === registerUri || req.url === passwortResetUri || req.url === resetPasswordUri) {
       return next.handle(req);
     }
 

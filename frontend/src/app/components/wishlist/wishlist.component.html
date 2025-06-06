@@ -1,7 +1,7 @@
 <div class="container-fluid px-0">
   <div class="bg-light py-3 px-4">
   <h2>Wishlist</h2>
-  <div *ngFor="let article of articles" class="card mb-1">
+  <div *ngFor="let article of articles" class="card mb-1" [ngClass]="{'opacity-50': article.status === 'SOLD'}">
     <button class="btn btn-outline-secondary btn-sm position-absolute end-0 mt-5 me-3" title="Remove from wishlist"
             (click)="removeFromWishlist(article)">
       <i class="bi bi-star-fill text-warning"></i>
@@ -11,7 +11,15 @@
         <div>
           <h5 class="card-title">{{ article.title }}</h5>
           <p class="card-text">{{ article.description }}</p>
-          <span class="badge bg-primary">{{ article.price }} €</span>
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-primary">{{ article.price }} €</span>
+            <span class="badge" [ngClass]="{
+                                  'bg-success': article.status === 'AVAILABLE',
+                                  'bg-danger': article.status === 'SOLD',
+                                  'bg-warning': article.status === 'RESERVED'
+                                 }">{{ article.status }}
+            </span>
+          </div>
         </div>
       </div>
     </a>

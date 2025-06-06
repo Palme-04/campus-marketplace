@@ -26,9 +26,21 @@ spring:
     open-in-view: false
   sql:
     init:
-      mode: always
+      mode: never
       schema-locations: classpath:/sql/createSchema.sql
       data-locations: classpath:/sql/insertData.sql
+  mail:
+    host: localhost
+    port: 1025
+    username: ""
+    password: ""
+    protocol: smtp
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false
 
 article:
   images:
@@ -68,6 +80,9 @@ management:
       export:
         enabled: true
 
+app:
+  frontend:
+    url: http://localhost:4200/#
 ---
 spring:
   config:
