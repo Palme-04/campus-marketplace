@@ -222,6 +222,34 @@ public class CustomUserDetailService implements UserService {
         return true;
     }
 
+    @Override
+    public Boolean changePassword(int id, String oldPassword, String newPassword) {
+        LOGGER.debug("Attempting to change password for user ID: {}", id);
+
+        ApplicationUserDetailDto user = accountJdbcDao.getById(id);
+        if (user == null) {
+            throw new NotFoundException(String.format("Could not find the user with ID %s", id));
+        }
+
+        UserDetails userDetails = loadUserByUsername(user.email());
+
+        if (!passwordEncoder.matches(oldPassword, userDetails.getPassword())) {
+            LOGGER.warn("Incorrect current password for user ID: {}", id);
+            return false;
+        }
+
+        if (newPassword.length() < 8) {
+            LOGGER.warn("New password too short for user ID: {} (length: {})", id, newPassword.length());
+            throw new ValidationException("New password must be at least 8 characters.");
+        }
+
+        String encodedNewPassword = passwordEncoder.encode(newPassword);
+        accountJdbcDao.resetPassword(id, encodedNewPassword);
+
+        LOGGER.info("Password successfully changed for user ID {}", id);
+        return true;
+    }
+
 
 
 

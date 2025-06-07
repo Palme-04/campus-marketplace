@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserUpdateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ChangePasswordRequestDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.DeleteAccountRequestDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
@@ -126,6 +127,42 @@ public class UserEndpoint {
         SecurityContextHolder.clearContext(); // logout effect
         return ResponseEntity.noContent().build();
     }
+
+
+    /**
+     * Changes the password of the currently authenticated user.
+     *
+     * <p>
+     * The user must provide their current password and a new password with at least 8 characters.
+     * If the current password is incorrect, a {@code 401 Unauthorized} response is returned.
+     * If the new password does not meet validation criteria, a {@code 400 Bad Request} with a descriptive error message is returned.
+     * On success, the password is updated and a {@code 204 No Content} response is returned.
+     *
+     * @param request the request containing the old and new passwords
+     * @return a {@link ResponseEntity} indicating success or failure:
+     *         <ul>
+     *           <li>{@code 204 No Content} if password was successfully changed</li>
+     *           <li>{@code 401 Unauthorized} if the current password is incorrect</li>
+     *           <li>{@code 400 Bad Request} if the new password is invalid (e.g. too short)</li>
+     *         </ul>
+     * @throws ValidationException if the new password does not meet validation criteria
+     */
+    @PostMapping("/change-password")
+    @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
+    public ResponseEntity<?> changePassword(@RequestBody ChangePasswordRequestDto request) {
+        ApplicationUser user = (ApplicationUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        LOGGER.info("User '{}' (ID: {}) requested password change", user.getEmail(), user.getId());
+
+        boolean success = userService.changePassword(user.getId(), request.oldPassword(), request.newPassword());
+
+        if (!success) {
+            LOGGER.warn("User '{}' provided incorrect current password.", user.getEmail());
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid current password.");
+        }
+
+        return ResponseEntity.noContent().build(); // 204 Success
+    }
+
 
 
 

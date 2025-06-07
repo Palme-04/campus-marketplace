@@ -30,4 +30,6 @@ public interface AccountJdbcDao {
     void deleteById(int id);
 
     int resetPassword(int userId, String newPassword);
+
+
 }
