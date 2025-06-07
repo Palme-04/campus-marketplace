@@ -28,6 +28,7 @@ export class MyProductsComponent implements OnInit {
   isLoading = true;
   filterAvailable = true;
   filterSold = true;
+  selectedStatus: string = 'ALL';
 
   constructor(
     private articleService: ArticleService,
@@ -89,11 +90,11 @@ export class MyProductsComponent implements OnInit {
 
 
   filteredArticles(): Article[] {
-    return this.articles.filter(article => {
-      if (this.filterAvailable && article.status === 'AVAILABLE') return true;
-      if (this.filterSold && article.status === 'SOLD') return true;
-      return false;
-    });
+    if (this.selectedStatus === 'ALL') {
+      return this.articles;
+    }
+    return this.articles.filter(article => article.status === this.selectedStatus);
   }
+
 
 }
