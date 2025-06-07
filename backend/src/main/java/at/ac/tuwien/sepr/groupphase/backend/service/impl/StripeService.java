@@ -50,4 +50,7 @@ public class StripeService {
 
     }
 
+    public String getStripeAccountIdById(int id) {
+        return accountJdbcDao.getStripeAccountIdByUserId(id);
+    }
 }

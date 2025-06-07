@@ -233,7 +233,8 @@ public class AccountJdbcDaoImpl implements AccountJdbcDao {
             FROM app_user
              WHERE id = ?
             """;
-        return jdbcTemplate.queryForObject(sql, String.class, id);
+        List<String> result = jdbcTemplate.query(sql, (rs, rowNum) -> rs.getString("stripe_account_id"), id);
+        return result.isEmpty() ? null : result.getFirst();
     }
 
     @Override
@@ -261,8 +262,10 @@ public class AccountJdbcDaoImpl implements AccountJdbcDao {
             FROM app_user
              WHERE id = ?
             """;
-        return jdbcTemplate.queryForObject(sql, String.class, id);
+        List<String> result = jdbcTemplate.query(sql, (rs, rowNum) -> rs.getString("stripe_account_id"), id);
+        return result.isEmpty() ? null : result.getFirst();
     }
+
 
     @Override
     public List<ApplicationUser> getAll() {

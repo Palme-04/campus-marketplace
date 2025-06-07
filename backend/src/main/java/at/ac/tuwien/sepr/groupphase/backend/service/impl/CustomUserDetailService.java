@@ -162,7 +162,6 @@ public class CustomUserDetailService implements UserService {
             && userDetails.isCredentialsNonExpired()
             && passwordEncoder.matches(userLoginDto.getPassword(), userDetails.getPassword())
         ) {
-            LOGGER.warn("Here");
 
             ApplicationUser applicationUser = findApplicationUserByEmail(userLoginDto.getEmail());
 
@@ -170,7 +169,6 @@ public class CustomUserDetailService implements UserService {
                 .stream()
                 .map(GrantedAuthority::getAuthority)
                 .toList();
-            //return jwtTokenizer.getAuthToken(userDetails.getUsername(), roles, applicationUser.getId());
             return jwtTokenizer.getAuthToken(userDetails.getUsername(), roles, userData.id());
         }
         throw new BadCredentialsException("Username or password is incorrect or account is locked");

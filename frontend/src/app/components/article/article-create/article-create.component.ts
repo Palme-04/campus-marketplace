@@ -1,28 +1,32 @@
 
-import { Component } from '@angular/core';
+import {Component, input, OnInit} from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ArticleService } from '../../../services/article.service';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import {ToastrService} from "ngx-toastr";
+import {UserService} from "../../../services/user.service";
+import {StripeAccountSetupComponent} from "../../stripe/stripe-account-setup/stripe-account-setup.component";
 
 @Component({
   selector: 'app-article-create',
   standalone: true,
-  imports: [ReactiveFormsModule, CommonModule],
+  imports: [ReactiveFormsModule, CommonModule, StripeAccountSetupComponent],
   templateUrl: './article-create.component.html',
   styleUrls: ['./article-create.component.scss']
 })
-export class ArticleCreateComponent {
+export class ArticleCreateComponent implements OnInit{
   form: FormGroup;
   selectedImages: File[] = [];
   imagePreviews: string[] = [];
+  stripeAccountSetupComplete: boolean;
 
   constructor(
       private fb: FormBuilder,
       private articleService: ArticleService,
       private router: Router,
-      private toastr: ToastrService
+      private toastr: ToastrService,
+      private userService: UserService
   ) {
     this.form = this.fb.group({
       title: ['', Validators.required],
@@ -66,5 +70,13 @@ export class ArticleCreateComponent {
         }
       });
     }
+  }
+
+  ngOnInit(): void {
+    this.userService.getStripeAccountIdOfCurrentUser().subscribe(accountId => {
+      // set true if return value != null
+      this.stripeAccountSetupComplete = !!accountId;
+      }
+    )
   }
 }
