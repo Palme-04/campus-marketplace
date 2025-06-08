@@ -4,9 +4,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserCreateDt
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
 import jakarta.annotation.security.PermitAll;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -24,7 +22,7 @@ public class RegistrationEndpoint {
 
     @PermitAll
     @PostMapping
-    public ApplicationUserDetailDto registerUser(@RequestBody ApplicationUserCreateDto userCreateDto) {
+    public ApplicationUserDetailDto registerUser(@Valid @RequestBody ApplicationUserCreateDto userCreateDto) {
         // notes: is only for user registration because everyone is permitted to send to here
         // so the role and status are set here
         ApplicationUserCreateDto appUserCreateDto = new ApplicationUserCreateDto(

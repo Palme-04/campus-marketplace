@@ -137,12 +137,12 @@ public class CustomUserDetailService implements UserService {
     }
 
     private boolean emailAlreadyTaken(String email) {
-        LOGGER.debug("check if email is allready taken");
+        LOGGER.debug("check if email is already taken");
         return accountJdbcDao.findByEmail(email) != null;
     }
 
     private boolean usernameAlreadyTaken(String username) {
-        LOGGER.debug("check if username is allready taken");
+        LOGGER.debug("check if username is already taken");
         return accountJdbcDao.findByUsername(username) != null;
     }
 
