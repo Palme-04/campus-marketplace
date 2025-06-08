@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -25,26 +26,25 @@ import java.util.List;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@TestExecutionListeners(listeners = {
-    org.springframework.test.context.support.DependencyInjectionTestExecutionListener.class,
-    org.springframework.test.context.support.DirtiesContextTestExecutionListener.class,
-    org.springframework.test.context.web.ServletTestExecutionListener.class
-})
-@TestInstance(TestInstance.Lifecycle.PER_CLASS)
-@ActiveProfiles({"test", "datagen"})
 @SpringBootTest
 @AutoConfigureMockMvc
+@ActiveProfiles({"test", "datagen"})
 @Transactional
-@Sql(scripts = "/sql/insertData.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public class ArticleEndpointTest {
 
     @Autowired
     private MockMvc mockMvc;
 
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
     @BeforeEach
     void setUp() {
-        // expliziter Reset vor jedem Test (nicht auf Context angewiesen)
         SecurityContextHolder.clearContext();
+        resetDatabase();
+        insertTestUser();
+        insertTestArticles();
         mockAuthenticatedUser();
     }
 
@@ -53,8 +53,39 @@ public class ArticleEndpointTest {
         SecurityContextHolder.clearContext();
     }
 
+    private void resetDatabase() {
+        jdbcTemplate.update("DELETE FROM wishlist_map");
+        jdbcTemplate.update("DELETE FROM article_image");
+        jdbcTemplate.update("DELETE FROM article");
+        jdbcTemplate.update("DELETE FROM report");
+        jdbcTemplate.update("DELETE FROM violations_map");
+        jdbcTemplate.update("DELETE FROM blocklist_map");
+        jdbcTemplate.update("DELETE FROM chat");
+        jdbcTemplate.update("DELETE FROM message");
+        jdbcTemplate.update("DELETE FROM payment");
+        jdbcTemplate.update("DELETE FROM password_reset_token");
+        jdbcTemplate.update("DELETE FROM app_user");
+    }
 
 
+    private void insertTestUser() {
+        jdbcTemplate.update("""
+            INSERT INTO app_user (id, username, email, password, role, status)
+            VALUES (-8, 'testuser', 'user@example.com', 'pw', 'USER', 'ACTIVE')
+        """);
+    }
+
+    private void insertTestArticles() {
+        jdbcTemplate.update("""
+            INSERT INTO article (id, title, description, price, created_at, status, category, seller_id)
+            VALUES (-1, 'Old Article', 'Old', 20, CURRENT_TIMESTAMP, 'AVAILABLE', 'AlgebraBooks', -8)
+        """);
+
+        jdbcTemplate.update("""
+            INSERT INTO article (id, title, description, price, created_at, status, category, seller_id)
+            VALUES (-2, 'Desk Lamp', 'For studying', 60, CURRENT_TIMESTAMP, 'AVAILABLE', 'LectureScriptCopies', -8)
+        """);
+    }
 
     private void mockAuthenticatedUser() {
         ApplicationUser user = new ApplicationUser();
@@ -62,7 +93,6 @@ public class ArticleEndpointTest {
         user.setEmail("user@example.com");
 
         var authorities = List.of(new SimpleGrantedAuthority("ROLE_USER"));
-
         var auth = new UsernamePasswordAuthenticationToken(user, null, authorities);
         SecurityContextHolder.getContext().setAuthentication(auth);
     }
@@ -99,7 +129,7 @@ public class ArticleEndpointTest {
     void getArticlesOfUser_shouldReturnList() throws Exception {
         mockMvc.perform(get("/api/articles/user/-8"))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.length()").isNumber());
+            .andExpect(jsonPath("$.length()").value(2));
     }
 
     @Test
@@ -117,7 +147,6 @@ public class ArticleEndpointTest {
         MockMultipartFile articlePart = new MockMultipartFile(
             "article", "article.json", "application/json", json.getBytes()
         );
-
 
         mockMvc.perform(multipart("/api/articles")
                 .file(articlePart))
@@ -141,8 +170,6 @@ public class ArticleEndpointTest {
             "article", "update.json", "application/json", json.getBytes()
         );
 
-
-
         mockMvc.perform(multipart("/api/articles/-1")
                 .file(articlePart)
                 .with(req -> {
@@ -156,13 +183,5 @@ public class ArticleEndpointTest {
     void deleteArticle_shouldReturnNoContent() throws Exception {
         mockMvc.perform(delete("/api/articles/-1"))
             .andExpect(status().isNoContent());
-    }
-
-    private MockMultipartFile createValidTestJpeg() {
-        byte[] tinyJpeg = Base64.getDecoder().decode(
-            "/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAAICAgICAgMCAgIDAwMDBAYEBAQEBQYFBQUFBggGBgYGBwcICQsJCAgKCAgHDAwMDAwYFhYWFhYaGhoaGh/2wBDAQMDAwQDBAgEBAgYEBggGBggYGBggYGBggYGBggYGBggYGBggYGBggYGBggYGBggYGBggYGBggYGBggYGBj/wAARCAAQABADASIAAhEBAxEB/8QAFwABAQEBAAAAAAAAAAAAAAAAAAQFA//EABYQAQEBAAAAAAAAAAAAAAAAAAEAA//aAAwDAQACEAMQAAAB6y0h/8QAFhEBAQEAAAAAAAAAAAAAAAAAABEB/9oACAEBAAEFAk//xAAVEQEBAAAAAAAAAAAAAAAAAAAQEf/aAAgBAgEBPwGn/8QAFREBAQAAAAAAAAAAAAAAAAAAABH/2gAIAQMBAT8Bp//Z"
-        );
-
-        return new MockMultipartFile("images", "valid.jpg", "image/jpeg", tinyJpeg);
     }
 }

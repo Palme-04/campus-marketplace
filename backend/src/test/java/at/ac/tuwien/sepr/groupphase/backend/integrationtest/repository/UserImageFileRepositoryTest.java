@@ -103,20 +103,18 @@ class UserImageFileRepositoryTest {
     }
 
     @Test
-    void delete_shouldThrowRuntimeException_whenIOExceptionOccurs() throws Exception {
-        String filename = "lockedfile.txt";
-        Path path = Path.of(TEST_UPLOAD_DIR, filename);
-        Files.createDirectories(path.getParent());
-        Files.writeString(path, "content");
+    void delete_shouldThrowRuntimeException_whenIOExceptionOccurs_simulated() throws IOException {
+        String invalidFilename = "dir/..";
+
+        Path filePath = Path.of(TEST_UPLOAD_DIR, invalidFilename);
+        Files.createDirectories(filePath.getParent());
+
+        Files.writeString(filePath.getParent().resolve("dummy.txt"), "content");
 
 
-        path.toFile().setWritable(false);
-
-        assertThatThrownBy(() -> repo.delete(filename))
+        assertThatThrownBy(() -> repo.delete(invalidFilename))
             .isInstanceOf(RuntimeException.class)
             .hasMessageContaining("Could not delete user image");
-
-
-        path.toFile().setWritable(true);
     }
+
 }
