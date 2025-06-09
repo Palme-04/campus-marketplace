@@ -123,24 +123,7 @@ public class UserEndpoint {
         return ResponseEntity.noContent().build();
     }
 
-    /**
-     * Retrieves the stripe Account id for the current user or null if it does not exist yet.
-     *
-     * @return a {@link ResponseEntity} containing the stripe Account id of the user as a string
-     */
-    @GetMapping("/stripeAccountId")
-    @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
-    public ResponseEntity<Map<String, String>> getStripeAccountIdOfCurrentUser() {
-        ApplicationUser user = (ApplicationUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        LOGGER.info("Authenticated user '{}' (ID: {}) requested stripe account id", user.getEmail(), user.getId());
 
-        String accountId = stripeService.getStripeAccountIdById(user.getId());
-        if (accountId != null) {
-            Map<String, String> responseId = Map.of("accountId", accountId);
-            return ResponseEntity.ok(responseId);
-        }
-        return ResponseEntity.noContent().build();
-    }
 
 
 

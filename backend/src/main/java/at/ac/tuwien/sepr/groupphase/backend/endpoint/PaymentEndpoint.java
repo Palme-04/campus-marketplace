@@ -19,6 +19,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -49,18 +50,19 @@ public class PaymentEndpoint {
      * Is the endpoint the stripe service redirects to if the session is expired or an error
      * occured that interupted the onboarding process.
      */
-    @GetMapping("/refreshAccountOnboarding")
+    @PostMapping("/refreshAccountOnboarding")
     @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
-    public void refreshAccountOnboardingLink(
+    public ResponseEntity<StripeLinkResponseDto> refreshAccountOnboardingLink(
         HttpServletRequest request,
-        HttpServletResponse response) throws IOException {
+        HttpServletResponse response,
+        @RequestBody StripeAccountCreateDto dto) throws IOException {
         ApplicationUser user = (ApplicationUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         LOGGER.info("Authenticated user '{}' (ID: {}) requested refresh of stripe account setup link", user.getEmail(), user.getId());
 
         String baseUrl = getBaseUrl(request);
 
-        StripeLinkResponseDto dto = stripeService.generateStripeSetupLink(user.getId(), null); // TODO : get the dto form frontend
-        response.sendRedirect(dto.url());
+        StripeLinkResponseDto stripeDto = stripeService.generateStripeSetupLink(user.getId(), dto);
+        return ResponseEntity.ok(stripeDto);
     }
 
     /**
@@ -74,7 +76,7 @@ public class PaymentEndpoint {
         @RequestBody StripeAccountCreateDto dto) throws ValidationException, IOException {
         ApplicationUser user = (ApplicationUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         LOGGER.info("Authenticated user '{}' (ID: {}) requested stripe account setup link", user.getEmail(), user.getId());
-
+        LOGGER.warn("request for link!!!: return: {} , Refresh: {}", dto.returnUrl(), dto.refreshUrl());
         String baseUrl = getBaseUrl(request);
 
         StripeLinkResponseDto stripeDto = stripeService.generateStripeSetupLink(user.getId(), dto);
@@ -97,6 +99,36 @@ public class PaymentEndpoint {
 
         Map<String, String> stripeDto = stripeService.generateStripeCheckoutSession(user.getId(), paymentRequest, baseUrl);
         return ResponseEntity.ok(stripeDto);
+    }
+
+    /**
+     * Retrieves the status of the stripe Account onboarding phase.
+     *
+     * @return a {@link ResponseEntity} containing a boolean representing the completeness of the process
+     */
+    @GetMapping("/stripeAccountOnboardingComplete")
+    @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
+    public ResponseEntity<Boolean> isStripeAccountOnboardingOfCurrentUserComplete() {
+        ApplicationUser user = (ApplicationUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        LOGGER.info("Authenticated user '{}' (ID: {}) requested stripe account id", user.getEmail(), user.getId());
+
+        Boolean finished = stripeService.stripeAccountOnboardingComplete(user.getId());
+        return ResponseEntity.ok(finished);
+    }
+
+    /**
+     *  Retrieves the status of the stripe Account onboarding phase of the user specified by the id.
+     *
+     *  @return a {@link ResponseEntity} containing a boolean representing the completeness of the process
+     */
+    @GetMapping("/stripeAccountOnboardingComplete/{userId}")
+    @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
+    public ResponseEntity<Boolean> isStripeAccountOnboardingOfUserById(@PathVariable int userId) {
+        ApplicationUser user = (ApplicationUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        LOGGER.info("Authenticated user '{}' (ID: {}) requested stripe account onboarding status of user with id: {}", user.getEmail(), user.getId(), userId);
+
+        Boolean finished = stripeService.stripeAccountOnboardingComplete(userId);
+        return ResponseEntity.ok(finished);
     }
 
 

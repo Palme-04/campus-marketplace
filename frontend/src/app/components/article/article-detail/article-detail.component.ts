@@ -23,7 +23,7 @@ export class ArticleDetailComponent implements OnInit {
   currentUserId: number | null = null;
   canEdit: boolean = false;
   isOwnArticle: boolean = false;
-  stripeAccountSetupComplete: boolean = false;
+  stripeAccountSetupComplete: boolean = true;
 
   constructor(
     private route: ActivatedRoute,
@@ -54,9 +54,8 @@ export class ArticleDetailComponent implements OnInit {
         this.isInWishlist = wishlist.some(a => a.id === dto.id);
       });
 
-      this.userService.getStripeAccountIdOfCurrentUser().subscribe(accountId => {
-          // set true if return value != null
-          this.stripeAccountSetupComplete = !!accountId;
+      this.paymentService.isStripeAccountOnboardingCompleteForUserById(this.article.seller.id).subscribe(isComplete => {
+          this.stripeAccountSetupComplete = isComplete;
         }
       )
     });

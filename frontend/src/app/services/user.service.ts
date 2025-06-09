@@ -40,21 +40,5 @@ export class UserService {
     return this.http.delete<void>(`${this.baseUrl}`);
   }
 
-  getStripeAccountIdOfCurrentUser(): Observable<string> {
-    return this.http.get<string>(`${this.baseUrl}/stripeAccountId`, { observe: 'response' }).pipe(
-      map(response => {
-        if (response.status === 200) {
-          return response.body!;
-        } else if (response.status === 204) {
-          return null;
-        } else {
-          throw new Error('Unexpected status: ' + response.status);
-        }
-      }),
-      catchError(error => {
-        console.error('Error fetching account ID:', error);
-        return of(null);
-      })
-    );
-  }
+
 }

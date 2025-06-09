@@ -14,6 +14,9 @@ import {AccountComponent} from "./components/account/account.component";
 import {ArticleEditComponent} from "./components/article/article-edit/article-edit.component";
 import {AdminUserListComponent} from "./components/admin/admin-user-list/admin-user-list.component";
 import {AdminReportListComponent} from "./components/admin/admin-report-list/admin-report-list.component";
+import {
+  RefreshAccountOnboardingLinkComponent
+} from "./components/stripe/refresh-account-onboarding-link/refresh-account-onboarding-link.component";
 
 const routes: Routes = [
   {path: '', component: LandingComponent},
@@ -27,6 +30,7 @@ const routes: Routes = [
   {path: 'wishlist', canActivate: [AuthGuard], component: WishlistComponent},
   {path: 'account/:id', component: AccountComponent},
   {path: 'account', canActivate: mapToCanActivate([AuthGuard]),component: AccountComponent},
+  {path: 'payments/refreshStripeAccountOnboardingLink', canActivate: [AuthGuard],component: RefreshAccountOnboardingLinkComponent},
 
 
   {path: 'admin/users', canActivate: [AuthGuard], component: AdminUserListComponent},

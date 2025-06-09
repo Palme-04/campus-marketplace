@@ -7,6 +7,7 @@ import { CommonModule } from '@angular/common';
 import {ToastrService} from "ngx-toastr";
 import {UserService} from "../../../services/user.service";
 import {StripeAccountSetupComponent} from "../../stripe/stripe-account-setup/stripe-account-setup.component";
+import {PaymentService} from "../../../services/payment.service";
 
 @Component({
   selector: 'app-article-create',
@@ -26,7 +27,8 @@ export class ArticleCreateComponent implements OnInit{
       private articleService: ArticleService,
       private router: Router,
       private toastr: ToastrService,
-      private userService: UserService
+      private userService: UserService,
+      private paymentService: PaymentService
   ) {
     this.form = this.fb.group({
       title: ['', Validators.required],
@@ -73,9 +75,8 @@ export class ArticleCreateComponent implements OnInit{
   }
 
   ngOnInit(): void {
-    this.userService.getStripeAccountIdOfCurrentUser().subscribe(accountId => {
-      // set true if return value != null
-      this.stripeAccountSetupComplete = !!accountId;
+    this.paymentService.isStripeAccountOnboardingCompleteForCurrentUser().subscribe(isComplete => {
+        this.stripeAccountSetupComplete = isComplete;
       }
     )
   }

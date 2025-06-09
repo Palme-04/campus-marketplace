@@ -29,6 +29,7 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import java.lang.invoke.MethodHandles;
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -176,4 +177,22 @@ public class StripeService {
 
     }
 
+    public Boolean stripeAccountOnboardingComplete(int userId) {
+        String accountId = accountJdbcDao.getStripeAccountIdByUserId(userId);
+        if (accountId != null) {
+            try {
+                Account account = Account.retrieve(accountId);
+
+                boolean chargesEnabled = account.getChargesEnabled();
+                boolean detailsSubmitted = account.getDetailsSubmitted();
+                List<String> currentlyDue = account.getRequirements().getCurrentlyDue();
+
+                return chargesEnabled && detailsSubmitted && currentlyDue.isEmpty();
+            } catch (StripeException e) {
+                throw new CustomStripeException(e);
+            }
+        } else {
+            return false;
+        }
+    }
 }
