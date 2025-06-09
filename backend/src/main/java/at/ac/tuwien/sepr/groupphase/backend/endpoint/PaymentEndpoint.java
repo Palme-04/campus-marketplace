@@ -2,8 +2,8 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserUpdateDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CountryCodeDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentRequestDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StripeAccountCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StripeLinkResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
@@ -59,7 +59,7 @@ public class PaymentEndpoint {
 
         String baseUrl = getBaseUrl(request);
 
-        StripeLinkResponseDto dto = stripeService.generateStripeSetupLink(user.getId(), null, baseUrl);
+        StripeLinkResponseDto dto = stripeService.generateStripeSetupLink(user.getId(), null); // TODO : get the dto form frontend
         response.sendRedirect(dto.url());
     }
 
@@ -71,13 +71,13 @@ public class PaymentEndpoint {
     public ResponseEntity<StripeLinkResponseDto> createStripeAccountOnboardingLink(
         HttpServletRequest request,
         HttpServletResponse response,
-        @RequestBody CountryCodeDto dto) throws ValidationException, IOException {
+        @RequestBody StripeAccountCreateDto dto) throws ValidationException, IOException {
         ApplicationUser user = (ApplicationUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         LOGGER.info("Authenticated user '{}' (ID: {}) requested stripe account setup link", user.getEmail(), user.getId());
 
         String baseUrl = getBaseUrl(request);
 
-        StripeLinkResponseDto stripeDto = stripeService.generateStripeSetupLink(user.getId(), dto.countryCode(), baseUrl);
+        StripeLinkResponseDto stripeDto = stripeService.generateStripeSetupLink(user.getId(), dto);
         return ResponseEntity.ok(stripeDto);
     }
 

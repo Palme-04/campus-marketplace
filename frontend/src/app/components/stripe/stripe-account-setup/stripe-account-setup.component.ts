@@ -90,8 +90,8 @@ export class StripeAccountSetupComponent {
     if (!this.selectedCountryCode) return;
 
     const currentUrl = window.location.href;
-
-    this.paymentService.createStripeAccountRegistrationLink(this.selectedCountryCode, currentUrl).subscribe({
+    const refreshUrl = `${window.location.origin}/payments/refreshStripeAccountOnboardingLink?returnRoute=${window.location.pathname}`
+    this.paymentService.createStripeAccountOnboardingLink(this.selectedCountryCode, currentUrl, refreshUrl).subscribe({
       next: (response) => {
         window.location.href = response.url;
       },

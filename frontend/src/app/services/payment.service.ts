@@ -15,8 +15,8 @@ export class PaymentService {
   constructor(private http: HttpClient) { }
 
 
-  createStripeAccountRegistrationLink(countryCode: string, returnUrl: string): Observable<StripeLinkResponse> {
-    return this.http.post<StripeLinkResponse>(`${this.baseUrl}/createStripeAccount`, { countryCode, returnUrl });
+  createStripeAccountOnboardingLink(countryCode: string, returnUrl: string, refreshUrl: string): Observable<StripeLinkResponse> {
+    return this.http.post<StripeLinkResponse>(`${this.baseUrl}/createStripeAccount`, { countryCode, returnUrl, refreshUrl });
   }
 
   createStripeCheckoutSession(productId: number, sellerId: number): Observable<{sessionId: string}> {

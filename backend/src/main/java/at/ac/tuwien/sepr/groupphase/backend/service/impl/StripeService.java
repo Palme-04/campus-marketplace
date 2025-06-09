@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 import at.ac.tuwien.sepr.groupphase.backend.config.StripeConfig;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentRequestDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StripeAccountCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StripeLinkResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Article;
 import at.ac.tuwien.sepr.groupphase.backend.exception.CustomStripeException;
@@ -69,12 +70,12 @@ public class StripeService {
         return accountJdbcDao.getStripeAccountIdByUserId(id);
     }
 
-    public StripeLinkResponseDto generateStripeSetupLink(int id, String selectedCountryCode, String baseUrl) {
+    public StripeLinkResponseDto generateStripeSetupLink(int id, StripeAccountCreateDto dto) {
         try {
             if (accountJdbcDao.getStripeAccountIdByUserId(id) == null) {
                 AccountCreateParams accountParams = AccountCreateParams.builder()
                     .setType(AccountCreateParams.Type.EXPRESS)
-                    .setCountry(selectedCountryCode)
+                    .setCountry(dto.countryCode())
                     .setBusinessType(AccountCreateParams.BusinessType.INDIVIDUAL)
                     .setBusinessProfile(
                         AccountCreateParams.BusinessProfile.builder()
@@ -110,8 +111,8 @@ public class StripeService {
             // 2. Generate an account setup link (onboarding URL)
             AccountLinkCreateParams linkParams = AccountLinkCreateParams.builder()
                 .setAccount(accountId)
-                .setRefreshUrl("http://localhost:4200/#/articles/new")  // Todo: required
-                .setReturnUrl("http://localhost:4200/#/articles/new")    // todo: Set this dynamically later to where the user started the onboarding process
+                .setRefreshUrl(dto.refreshUrl())
+                .setReturnUrl(dto.returnUrl())
                 .setType(AccountLinkCreateParams.Type.ACCOUNT_ONBOARDING)
                 .build();
 
