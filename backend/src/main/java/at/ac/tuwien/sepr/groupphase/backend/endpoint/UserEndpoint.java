@@ -29,6 +29,8 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.Map;
+
 /**
  * REST controller that provides endpoints for accessing and updating user profile information.
  */
@@ -128,14 +130,16 @@ public class UserEndpoint {
      */
     @GetMapping("/stripeAccountId")
     @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
-    public ResponseEntity<String> getStripeAccountIdOfCurrentUser() {
+    public ResponseEntity<Map<String, String>> getStripeAccountIdOfCurrentUser() {
         ApplicationUser user = (ApplicationUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         LOGGER.info("Authenticated user '{}' (ID: {}) requested stripe account id", user.getEmail(), user.getId());
 
         String accountId = stripeService.getStripeAccountIdById(user.getId());
-        return accountId != null
-            ? ResponseEntity.ok(accountId)
-            : ResponseEntity.noContent().build();
+        if (accountId != null) {
+            Map<String, String> responseId = Map.of("accountId", accountId);
+            return ResponseEntity.ok(responseId);
+        }
+        return ResponseEntity.noContent().build();
     }
 
 

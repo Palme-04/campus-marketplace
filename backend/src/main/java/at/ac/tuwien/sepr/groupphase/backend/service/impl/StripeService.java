@@ -1,9 +1,13 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.config.StripeConfig;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentRequestDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StripeLinkResponseDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Article;
 import at.ac.tuwien.sepr.groupphase.backend.exception.CustomStripeException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.AccountJdbcDao;
+import at.ac.tuwien.sepr.groupphase.backend.repository.impl.ArticleJdbcDao;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
 import com.stripe.Stripe;
 import com.stripe.exception.StripeException;
@@ -11,12 +15,15 @@ import com.stripe.model.Account;
 import com.stripe.model.AccountLink;
 import com.stripe.model.Customer;
 import com.stripe.model.PaymentIntent;
+import com.stripe.model.checkout.Session;
 import com.stripe.param.AccountCreateParams;
 import com.stripe.param.AccountLinkCreateParams;
 import com.stripe.param.CustomerCreateParams;
+import com.stripe.param.checkout.SessionCreateParams;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
@@ -28,9 +35,11 @@ public class StripeService {
 
     private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private AccountJdbcDao accountJdbcDao;
+    private ArticleJdbcDao articleJdbcDao;
 
-    public StripeService(AccountJdbcDao accountJdbcDao) {
+    public StripeService(AccountJdbcDao accountJdbcDao, ArticleJdbcDao articleJdbcDao) {
         this.accountJdbcDao = accountJdbcDao;
+        this.articleJdbcDao = articleJdbcDao;
     }
 
     public PaymentIntent createPaymentIntent(Map<String, Object> params) {
@@ -101,8 +110,8 @@ public class StripeService {
             // 2. Generate an account setup link (onboarding URL)
             AccountLinkCreateParams linkParams = AccountLinkCreateParams.builder()
                 .setAccount(accountId)
-                .setRefreshUrl(baseUrl + "/api/payments/refreshAccountOnboarding")  // required
-                .setReturnUrl(baseUrl + "/articles/new")    // todo: Set this dynamically later to where the user started the onboarding process
+                .setRefreshUrl("http://localhost:4200/#/articles/new")  // Todo: required
+                .setReturnUrl("http://localhost:4200/#/articles/new")    // todo: Set this dynamically later to where the user started the onboarding process
                 .setType(AccountLinkCreateParams.Type.ACCOUNT_ONBOARDING)
                 .build();
 
@@ -115,4 +124,55 @@ public class StripeService {
             throw new CustomStripeException(e);
         }
     }
+
+    public Map<String, String> generateStripeCheckoutSession(int buyerId, PaymentRequestDto paymentRequest, String baseUrl) {
+        // todo: mark the to buy product as reserved or so, => 2 users cant start payment process for the same product
+        String buyerStripeCustomerId = accountJdbcDao.getStripeCustomerIdByUserId(buyerId);
+        String sellerStripeAccountId = accountJdbcDao.getStripeAccountIdByUserId(paymentRequest.sellerId());
+        Article product = articleJdbcDao.getById(paymentRequest.productId());
+        // price is now the price that is saved in the databease, maybe include oprion to update price from frontend
+        // e.g different negotiated prices per chat
+
+        SessionCreateParams params = SessionCreateParams.builder()
+            .setMode(SessionCreateParams.Mode.PAYMENT)
+            .setCustomer(buyerStripeCustomerId)
+            .setSuccessUrl("http://localhost:4200/#/articles/new") // TODO: set these later
+            .setCancelUrl("http://localhost:4200/#/articles/new") // TODO: set this
+            .addPaymentMethodType(SessionCreateParams.PaymentMethodType.CARD)
+            .addLineItem(
+                SessionCreateParams.LineItem.builder()
+                    .setPriceData(
+                        SessionCreateParams.LineItem.PriceData.builder()
+                            .setCurrency("eur")
+                            .setUnitAmount((long) (product.price() * 100)) // convert to cents and truncate remaining decimals
+                            .setProductData(
+                                SessionCreateParams.LineItem.PriceData.ProductData.builder()
+                                    .setName(product.title())
+                                    .build()
+                            )
+                            .build()
+                    )
+                    .setQuantity(1L)
+                    .build()
+            )
+            .setPaymentIntentData(
+                SessionCreateParams.PaymentIntentData.builder()
+                    .setTransferData(
+                        SessionCreateParams.PaymentIntentData.TransferData.builder()
+                            .setDestination(sellerStripeAccountId) // Connect account ID
+                            .build()
+                    )
+                    .build()
+            )
+            .build();
+        try {
+            Session session = Session.create(params);
+            return Map.of("sessionId", session.getId());
+        } catch (StripeException e) {
+            throw new CustomStripeException(e);
+        }
+
+
+    }
+
 }

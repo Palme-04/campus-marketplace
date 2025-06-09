@@ -4,7 +4,8 @@
 
 export const environment = {
   production: false,
-  backendUrl: 'http://localhost:8080'
+  backendUrl: 'http://localhost:8080',
+  stripePublicKey: "pk_test_51RUTECBVRC1bZjtjzTTfLY96f1DYxNupBqjhXD0B9wLvyOO4fXZLhmIvnnRIHeWzJ4w55uf6Jg6itqd12sWKuSpE00H1bloEOM"
 };
 
 /*

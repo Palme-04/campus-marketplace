@@ -14,11 +14,14 @@ export class PaymentService {
 
   constructor(private http: HttpClient) { }
 
-  getAllUsers(): Observable<User[]> {
-    return this.http.get<User[]>(this.baseUrl);
+
+  createStripeAccountRegistrationLink(countryCode: string, returnUrl: string): Observable<StripeLinkResponse> {
+    return this.http.post<StripeLinkResponse>(`${this.baseUrl}/createStripeAccount`, { countryCode, returnUrl });
   }
 
-  createStripeAccountRegistrationLink(selectedCountryCode: string): Observable<StripeLinkResponse> {
-    return this.http.post<StripeLinkResponse>(`${this.baseUrl}/createStripeAccount`, { countryCode: selectedCountryCode });
+  createStripeCheckoutSession(productId: number, sellerId: number): Observable<{sessionId: string}> {
+    return this.http.post<{ sessionId: string }>(`${this.baseUrl}/createStripeCheckoutSession`,
+      { productId, sellerId }
+    )
   }
 }

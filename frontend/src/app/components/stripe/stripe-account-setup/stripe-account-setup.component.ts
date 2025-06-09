@@ -89,13 +89,14 @@ export class StripeAccountSetupComponent {
   submitCountry() {
     if (!this.selectedCountryCode) return;
 
-    this.paymentService.createStripeAccountRegistrationLink(this.selectedCountryCode).subscribe({
+    const currentUrl = window.location.href;
+
+    this.paymentService.createStripeAccountRegistrationLink(this.selectedCountryCode, currentUrl).subscribe({
       next: (response) => {
         window.location.href = response.url;
       },
       error: (err) => {
         console.log("Error creating stripe account link: " + err);
-        // TODO: additional error handling using toastr
       }
     });
   }

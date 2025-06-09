@@ -5,6 +5,9 @@ import {ArticleDetailDto, ArticleService} from "../../../services/article.servic
 import {WishlistService} from "../../../services/wishlist.service";
 import { environment } from '../../../../environments/environment';
 import {AuthService} from "../../../services/auth.service";
+import {UserService} from "../../../services/user.service";
+import {PaymentService} from "../../../services/payment.service";
+import {loadStripe} from "@stripe/stripe-js";
 
 @Component({
   selector: 'app-article-detail',
@@ -20,12 +23,15 @@ export class ArticleDetailComponent implements OnInit {
   currentUserId: number | null = null;
   canEdit: boolean = false;
   isOwnArticle: boolean = false;
+  stripeAccountSetupComplete: boolean = false;
 
   constructor(
     private route: ActivatedRoute,
     private articleService: ArticleService,
     private wishlistService: WishlistService,
-    private authService: AuthService
+    private authService: AuthService,
+    private userService: UserService,
+    private paymentService: PaymentService
   ) {}
 
   ngOnInit(): void {
@@ -47,6 +53,12 @@ export class ArticleDetailComponent implements OnInit {
       this.wishlistService.getArticlesInWishlist().subscribe(wishlist => {
         this.isInWishlist = wishlist.some(a => a.id === dto.id);
       });
+
+      this.userService.getStripeAccountIdOfCurrentUser().subscribe(accountId => {
+          // set true if return value != null
+          this.stripeAccountSetupComplete = !!accountId;
+        }
+      )
     });
 
   }
@@ -83,4 +95,11 @@ export class ArticleDetailComponent implements OnInit {
     }
   }
 
+  buyProduct() {
+      this.paymentService.createStripeCheckoutSession(this.article.id, this.article.seller.id).subscribe(
+        async (res) => {
+          const stripe = await loadStripe(environment.stripePublicKey);
+          await stripe?.redirectToCheckout({sessionId: res.sessionId});
+      });
+  }
 }

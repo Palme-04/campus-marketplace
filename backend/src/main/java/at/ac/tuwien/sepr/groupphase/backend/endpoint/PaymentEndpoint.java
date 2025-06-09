@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CountryCodeDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentRequestDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StripeLinkResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
@@ -28,6 +29,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.net.ssl.SSLEngineResult;
 import java.io.IOException;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/payments")
@@ -78,6 +80,25 @@ public class PaymentEndpoint {
         StripeLinkResponseDto stripeDto = stripeService.generateStripeSetupLink(user.getId(), dto.countryCode(), baseUrl);
         return ResponseEntity.ok(stripeDto);
     }
+
+    /**
+     * Create a Stripe checkout session and teturn the user secret to the frontend.
+     */
+    @PostMapping("/createStripeCheckoutSession")
+    @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
+    public ResponseEntity<Map<String, String>> createStripeCheckoutSession(
+        HttpServletRequest request,
+        HttpServletResponse response,
+        @RequestBody PaymentRequestDto paymentRequest) throws ValidationException {
+        ApplicationUser user = (ApplicationUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        LOGGER.info("Authenticated user '{}' (ID: {}) requested a new stripe checkout session", user.getEmail(), user.getId());
+
+        String baseUrl = getBaseUrl(request);
+
+        Map<String, String> stripeDto = stripeService.generateStripeCheckoutSession(user.getId(), paymentRequest, baseUrl);
+        return ResponseEntity.ok(stripeDto);
+    }
+
 
     private String getBaseUrl(HttpServletRequest request) {
         return request.getScheme() + "://" + request.getServerName()

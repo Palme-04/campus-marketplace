@@ -233,7 +233,7 @@ public class AccountJdbcDaoImpl implements AccountJdbcDao {
             FROM app_user
              WHERE id = ?
             """;
-        List<String> result = jdbcTemplate.query(sql, (rs, rowNum) -> rs.getString("stripe_account_id"), id);
+        List<String> result = jdbcTemplate.query(sql, (rs, rowNum) -> rs.getString("stripe_customer_id"), id);
         return result.isEmpty() ? null : result.getFirst();
     }
 
