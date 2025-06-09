@@ -20,7 +20,7 @@ export class ArticleCreateComponent implements OnInit{
   form: FormGroup;
   selectedImages: File[] = [];
   imagePreviews: string[] = [];
-  stripeAccountSetupComplete: boolean;
+  stripeAccountSetupComplete: boolean = true;
 
   constructor(
       private fb: FormBuilder,

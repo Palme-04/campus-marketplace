@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.exceptionhandler;
 
+import at.ac.tuwien.sepr.groupphase.backend.exception.ArticleUnavailibleException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.CustomStripeException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.UserAlreadyTakenException;
@@ -96,5 +97,10 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         };
 
         return ResponseEntity.status(status).body("Stripe error: " + ex.getMessage());
+    }
+
+    @ExceptionHandler(ArticleUnavailibleException.class)
+    public ResponseEntity<String> handleStripeException(ArticleUnavailibleException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
     }
 }

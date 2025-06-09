@@ -6,6 +6,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentRequestDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StripeAccountCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StripeLinkResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ArticleUnavailibleException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.ApplicationUserMapper;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
@@ -91,13 +92,13 @@ public class PaymentEndpoint {
     public ResponseEntity<Map<String, String>> createStripeCheckoutSession(
         HttpServletRequest request,
         HttpServletResponse response,
-        @RequestBody PaymentRequestDto paymentRequest) throws ValidationException {
+        @RequestBody PaymentRequestDto paymentRequest) throws ValidationException, ArticleUnavailibleException {
         ApplicationUser user = (ApplicationUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         LOGGER.info("Authenticated user '{}' (ID: {}) requested a new stripe checkout session", user.getEmail(), user.getId());
 
         String baseUrl = getBaseUrl(request);
 
-        Map<String, String> stripeDto = stripeService.generateStripeCheckoutSession(user.getId(), paymentRequest, baseUrl);
+        Map<String, String> stripeDto = stripeService.generateStripeCheckoutSession(user.getId(), paymentRequest);
         return ResponseEntity.ok(stripeDto);
     }
 
@@ -123,7 +124,7 @@ public class PaymentEndpoint {
      */
     @GetMapping("/stripeAccountOnboardingComplete/{userId}")
     @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
-    public ResponseEntity<Boolean> isStripeAccountOnboardingOfUserById(@PathVariable int userId) {
+    public ResponseEntity<Boolean> isStripeAccountOnboardingOfUserById(@PathVariable("userId") int userId) {
         ApplicationUser user = (ApplicationUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         LOGGER.info("Authenticated user '{}' (ID: {}) requested stripe account onboarding status of user with id: {}", user.getEmail(), user.getId(), userId);
 

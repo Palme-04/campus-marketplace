@@ -8,6 +8,7 @@ import {AuthService} from "../../../services/auth.service";
 import {UserService} from "../../../services/user.service";
 import {PaymentService} from "../../../services/payment.service";
 import {loadStripe} from "@stripe/stripe-js";
+import {ToastrService} from "ngx-toastr";
 
 @Component({
   selector: 'app-article-detail',
@@ -30,6 +31,7 @@ export class ArticleDetailComponent implements OnInit {
     private articleService: ArticleService,
     private wishlistService: WishlistService,
     private authService: AuthService,
+    private toastr: ToastrService,
     private userService: UserService,
     private paymentService: PaymentService
   ) {}
@@ -95,10 +97,23 @@ export class ArticleDetailComponent implements OnInit {
   }
 
   buyProduct() {
-      this.paymentService.createStripeCheckoutSession(this.article.id, this.article.seller.id).subscribe(
-        async (res) => {
+    const successUrl = `${window.location.origin}#/purchaseHistory`
+    const failureUrl = window.location.href;
+      this.paymentService.createStripeCheckoutSession(this.article.id, this.article.seller.id, successUrl, failureUrl).subscribe({
+        next: async (res) => {
           const stripe = await loadStripe(environment.stripePublicKey);
-          await stripe?.redirectToCheckout({sessionId: res.sessionId});
+          await stripe?.redirectToCheckout({ sessionId: res.sessionId });
+        },
+        error: (err) => {
+          if (err.status === 409) {
+            // Handle conflict error (e.g. article already reserved)
+            const message = typeof err.error === 'string' ? err.error : JSON.stringify(err.error);
+            this.toastr.info(message);
+            // Show message to user, open modal, etc.
+          } else {
+            console.error("Error creating Stripe Checkout Session:", err);
+          }
+        }
       });
   }
 }

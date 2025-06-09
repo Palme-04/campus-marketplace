@@ -2,10 +2,13 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.config.StripeConfig;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleStatus;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentRequestDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StripeAccountCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StripeLinkResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Article;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ArticleUnavailibleException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.CustomStripeException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.AccountJdbcDao;
 import at.ac.tuwien.sepr.groupphase.backend.repository.impl.ArticleJdbcDao;
@@ -31,6 +34,7 @@ import org.springframework.stereotype.Service;
 import java.lang.invoke.MethodHandles;
 import java.util.List;
 import java.util.Map;
+
 
 @Service
 public class StripeService {
@@ -127,8 +131,22 @@ public class StripeService {
         }
     }
 
-    public Map<String, String> generateStripeCheckoutSession(int buyerId, PaymentRequestDto paymentRequest, String baseUrl) {
-        // todo: mark the to buy product as reserved or so, => 2 users cant start payment process for the same product
+    public Map<String, String> generateStripeCheckoutSession(int buyerId, PaymentRequestDto paymentRequest) throws ArticleUnavailibleException {
+        Article article = articleJdbcDao.getById(paymentRequest.productId());
+        if (!article.status().equals(ArticleStatus.AVAILABLE)) {
+            String message = "We are sorry. ";
+            if (article.status().equals(ArticleStatus.RESERVED)) {
+                message += "The article is already reserved for another person";
+            }
+            if (article.status().equals(ArticleStatus.SOLD)) {
+                message += "The article has already been sold.";
+            }
+            throw new ArticleUnavailibleException(message);
+        }
+        // reserve article for the current user
+        // TODO: implement logic so the reserved status is mapped to user ids
+        articleJdbcDao.updateStatusById(article.id(), ArticleStatus.RESERVED);
+
         String buyerStripeCustomerId = accountJdbcDao.getStripeCustomerIdByUserId(buyerId);
         String sellerStripeAccountId = accountJdbcDao.getStripeAccountIdByUserId(paymentRequest.sellerId());
         Article product = articleJdbcDao.getById(paymentRequest.productId());
@@ -138,8 +156,8 @@ public class StripeService {
         SessionCreateParams params = SessionCreateParams.builder()
             .setMode(SessionCreateParams.Mode.PAYMENT)
             .setCustomer(buyerStripeCustomerId)
-            .setSuccessUrl("http://localhost:4200/#/articles/new") // TODO: set these later
-            .setCancelUrl("http://localhost:4200/#/articles/new") // TODO: set this
+            .setSuccessUrl(paymentRequest.successUrl())
+            .setCancelUrl(paymentRequest.failureUrl())
             .addPaymentMethodType(SessionCreateParams.PaymentMethodType.CARD)
             .addLineItem(
                 SessionCreateParams.LineItem.builder()

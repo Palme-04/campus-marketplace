@@ -23,9 +23,9 @@ export class PaymentService {
     return this.http.post<StripeLinkResponse>(`${this.baseUrl}/refreshAccountOnboarding`, { returnUrl, refreshUrl });
   }
 
-  createStripeCheckoutSession(productId: number, sellerId: number): Observable<{sessionId: string}> {
+  createStripeCheckoutSession(productId: number, sellerId: number, successUrl: string, failureUrl: string): Observable<{sessionId: string}> {
     return this.http.post<{ sessionId: string }>(`${this.baseUrl}/createStripeCheckoutSession`,
-      { productId, sellerId }
+      { productId, sellerId, successUrl, failureUrl }
     )
   }
 
