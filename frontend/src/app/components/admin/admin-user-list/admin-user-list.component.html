@@ -10,6 +10,29 @@
             <h5 class="card-title mb-1">{{ user.firstName }} {{ user.lastName }}</h5>
             <p class="mb-1"><strong>Username:</strong> {{ user.username }}</p>
             <p class="mb-1"><strong>Email:</strong> {{ user.email }}</p>
+            <p class="mb-1">
+              <strong>Account Status: </strong>
+              <span class="badge"
+                    [ngClass]="{
+          'bg-success': user.status === UserStatus.ACTIVE,
+          'bg-danger': user.status === UserStatus.DISABLED,
+          'bg-warning': user.status === UserStatus.SUSPENDED
+        }">
+    {{ user.status }}
+  </span>
+            </p>
+            <div class="mt-2">
+              <button *ngIf="user.status === UserStatus.ACTIVE"
+                      class="btn btn-sm btn-outline-danger"
+                      (click)="changeUserStatus(user.id, UserStatus.DISABLED)">
+                Disable Account
+              </button>
+              <button *ngIf="user.status === UserStatus.DISABLED"
+                      class="btn btn-sm btn-outline-success"
+                      (click)="changeUserStatus(user.id, UserStatus.ACTIVE)">
+                Activate Account
+              </button>
+            </div>
           </div>
         </div>
       </div>

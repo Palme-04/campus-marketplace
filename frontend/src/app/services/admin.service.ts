@@ -15,4 +15,8 @@ export class AdminService {
   getAllUsers(): Observable<User[]> {
     return this.http.get<User[]>(this.baseUrl);
   }
+
+  changeUserStatus(id: string, status: string): Observable<void> {
+    return this.http.patch<void>(`${this.baseUrl}/${id}/status`, { status });
+  }
 }

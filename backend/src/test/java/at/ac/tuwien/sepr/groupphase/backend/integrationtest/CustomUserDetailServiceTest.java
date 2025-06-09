@@ -22,6 +22,7 @@ import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
 
+import static at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserStatus.ACTIVE;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.*;
@@ -63,7 +64,7 @@ class CustomUserDetailServiceTest {
         String savedImagePath = "saved/path/image.jpg";
 
         ApplicationUserDetailDto existingUserDto = new ApplicationUserDetailDto(
-            userId, "oldUsername", "old@email.com", "USER", "ACTIVE", "old/path/image.jpg", "1010", "Wien", "Max", "Mustermann", "Altbeschreibung"
+            userId, "oldUsername", "old@email.com", "USER", ACTIVE, "old/path/image.jpg", "1010", "Wien", "Max", "Mustermann", "Altbeschreibung"
         );
 
         ApplicationUser updatedUser = new ApplicationUser();
@@ -104,7 +105,7 @@ class CustomUserDetailServiceTest {
             "1234", "Vienna", "Testbeschreibung", "Test", "User");
 
         ApplicationUserDetailDto existingUser = new ApplicationUserDetailDto(
-            userId, "testuser", "user@example.com", "USER", "ACTIVE", "old/path.jpg",
+            userId, "testuser", "user@example.com", "USER", ACTIVE, "old/path.jpg",
             "1234", "Vienna", "Test", "User", "Testbeschreibung");
 
         MockMultipartFile invalidImage = new MockMultipartFile(
@@ -134,7 +135,7 @@ class CustomUserDetailServiceTest {
             "1234", "City", "desc", "First", "Last");
 
         ApplicationUserDetailDto existingUser = new ApplicationUserDetailDto(
-            userId, "olduser", "old@example.com", "USER", "ACTIVE", "old.jpg",
+            userId, "olduser", "old@example.com", "USER", ACTIVE, "old.jpg",
             "1234", "City", "First", "Last", "desc");
 
         when(accountJdbcDao.getByEmail(invalidDto.email())).thenReturn(existingUser);
@@ -160,7 +161,7 @@ class CustomUserDetailServiceTest {
         // Arrange
         int userId = 1;
         ApplicationUserDetailDto expectedUser = new ApplicationUserDetailDto(
-            userId, "user123", "user@example.com", "USER", "ACTIVE",
+            userId, "user123", "user@example.com", "USER", ACTIVE,
             "image.jpg", "1234", "Vienna", "Max", "Mustermann", "test");
 
         when(accountJdbcDao.getById(userId)).thenReturn(expectedUser);

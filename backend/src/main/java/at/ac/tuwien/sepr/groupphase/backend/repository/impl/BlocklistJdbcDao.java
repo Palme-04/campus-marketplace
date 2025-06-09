@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserStatus;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.BlocklistDao;
@@ -75,7 +76,7 @@ public class BlocklistJdbcDao implements BlocklistDao {
             rs.getString("email"),
             rs.getString("password"),
             rs.getString("role"),
-            rs.getString("status"),
+            UserStatus.valueOf(rs.getString("status")),
             rs.getString("image_path"),
             rs.getString("image_media_type"),
             rs.getString("zip_code"),

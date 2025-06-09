@@ -3,6 +3,7 @@ import {HttpClient} from "@angular/common/http";
 import {Injectable} from "@angular/core";
 import {Observable} from "rxjs";
 import {environment} from "../../environments/environment";
+import {UserStatus} from "../dtos/user-status";
 
 export interface User {
   id: string,
@@ -15,6 +16,7 @@ export interface User {
   email: string;
   description: string;
   profileImageUrl: string;
+  status: UserStatus;
 }
 
 @Injectable({
