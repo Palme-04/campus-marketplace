@@ -37,6 +37,8 @@ article:
 stripe:
   secret-key: ${STRIPE_SECRET_KEY}
   public-key: ${STRIPE_PUBLISHABLE_KEY}
+  webhook:
+    secret: "insert Secret"
 
 security:
   auth:
