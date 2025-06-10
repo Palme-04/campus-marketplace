@@ -2,9 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.ChatMessage;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ChatMessageJdbcDao;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.messaging.handler.annotation.MessageMapping;
-import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Controller;
 
@@ -12,23 +10,28 @@ import java.time.LocalDateTime;
 
 @Controller
 public class ChatController {
-    @Autowired
-    private SimpMessagingTemplate messagingTemplate;
 
-    @Autowired
-    private ChatMessageJdbcDao chatMessageJdbcDao;
+    private final SimpMessagingTemplate template;
+    private final ChatMessageJdbcDao dao;
+
+    public ChatController(SimpMessagingTemplate template, ChatMessageJdbcDao dao) {
+        this.template = template;
+        this.dao = dao;
+    }
 
     @MessageMapping("/chat.send")
-    public void processMessage(@Payload ChatMessage msg) {
-        msg.setTimestamp(LocalDateTime.now());
-        chatMessageJdbcDao.save(msg);
-        messagingTemplate.convertAndSend(
-            "/topic/chat/" + msg.getRecipientId() + "/" + msg.getArticleId(),
-            msg
-        );
-        System.out.println("Sending message to: /topic/chat/" + msg.getRecipientId() + "/" + msg.getArticleId());
-        System.out.println("Content: " + msg.getContent());
+    public void sendMessage(ChatMessage msg) {
+        if (msg.getTimestamp() == null) {
+            msg.setTimestamp(LocalDateTime.now());
+        }
 
+        dao.save(msg);
+
+        String topicForSender    = String.format("/topic/chat/%d/%d", msg.getSenderId(),    msg.getArticleId());
+        String topicForRecipient = String.format("/topic/chat/%d/%d", msg.getRecipientId(), msg.getArticleId());
+
+        template.convertAndSend(topicForSender, msg);
+        template.convertAndSend(topicForRecipient, msg);
     }
 
 }

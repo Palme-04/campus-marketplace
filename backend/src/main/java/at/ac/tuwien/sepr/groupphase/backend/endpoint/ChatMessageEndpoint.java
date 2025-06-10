@@ -20,9 +20,9 @@ public class ChatMessageEndpoint {
     }
 
     @GetMapping
-    public List<ChatMessage> getMessages(@RequestParam Long user1,
-                                         @RequestParam Long user2,
-                                         @RequestParam Long article) {
+    public List<ChatMessage> getMessages(@RequestParam(name = "user1") Long user1,
+                                         @RequestParam(name = "user2") Long user2,
+                                         @RequestParam(name = "article") Long article) {
         return dao.findMessages(user1, user2, article);
     }
 }
