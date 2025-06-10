@@ -23,6 +23,17 @@
             <p class="border rounded p-2" style="background-color: #f8f9fa;">
               {{ user.description || '–' }}
             </p>
+            <p class="mb-1">
+              <strong>Account Status: </strong>
+              <span class="badge"
+                    [ngClass]="{
+          'bg-success': user.status === UserStatus.ACTIVE,
+          'bg-danger': user.status === UserStatus.DISABLED,
+          'bg-warning': user.status === UserStatus.SUSPENDED
+        }">
+    {{ user.status }}
+  </span>
+            </p>
           </div>
         </div>
 
@@ -120,7 +131,7 @@
                 />
               </div>
               <div class="col">
-                <a [routerLink]="['/articles', article.id]" class="text-decoration-none text-body">
+                <a [routerLink]="['/admin/articles', article.id]" class="text-decoration-none text-body">
                 <div class="card-body">
                   <h5 class="card-title">{{ article.title }}</h5>
                   <p class="card-text">{{ article.description }}</p>

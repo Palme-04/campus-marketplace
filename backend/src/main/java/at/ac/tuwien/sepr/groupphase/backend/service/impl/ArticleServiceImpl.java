@@ -198,4 +198,20 @@ public class ArticleServiceImpl implements ArticleService {
         articleDao.deleteById(articleId);
     }
 
+    @Override
+    public void adminDeleteArticlebyId(int id) throws IOException {
+        Article article = articleDao.getById(id);
+        if (article == null) {
+            throw new NotFoundException("Article not found");
+        }
+
+        List<String> imageFilenames = articleImageDao.findByArticleId(id);
+
+        for (String filename : imageFilenames) {
+            articleImageService.deleteImage(filename);
+        }
+
+        articleDao.deleteById(id);
+    }
+
 }

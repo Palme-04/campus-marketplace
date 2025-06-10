@@ -17,6 +17,7 @@ import {AdminReportListComponent} from "./components/admin/admin-report-list/adm
 import {PasswordResetRequestComponent} from "./components/password-reset-request/password-reset-request.component";
 import {ResetPasswordComponent} from "./components/reset-password/reset-password.component";
 import {AdminUserDetailComponent} from "./components/admin/admin-user-detail/admin-user-detail.component";
+import {AdminArticleDetailComponent} from "./components/admin/admin-article-detail/admin-article-detail.component";
 
 const routes: Routes = [
   {path: '', component: LandingComponent},
@@ -35,6 +36,7 @@ const routes: Routes = [
   {path: 'admin/users', canActivate: [AuthGuard], component: AdminUserListComponent},
   {path: 'admin/users/:id', canActivate: [AuthGuard], component: AdminUserDetailComponent},
   {path: 'admin/reports', canActivate: [AuthGuard], component: AdminReportListComponent},
+  {path: 'admin/articles/:id', canActivate: [AuthGuard], component: AdminArticleDetailComponent},
 
   {path: 'forgot-password', component: PasswordResetRequestComponent},
   {path: 'reset-password', component: ResetPasswordComponent}
