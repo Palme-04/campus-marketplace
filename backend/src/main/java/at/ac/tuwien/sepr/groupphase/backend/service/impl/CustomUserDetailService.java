@@ -241,6 +241,11 @@ public class CustomUserDetailService implements UserService {
         accountJdbcDao.updateStatus(userId, status);
     }
 
+    @Override
+    public void adminDeleteUserbyId(int id) {
+        accountJdbcDao.deleteById(id);
+    }
+
 
 
 

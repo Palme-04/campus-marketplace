@@ -91,5 +91,7 @@ public interface UserService extends UserDetailsService {
 
     void changeUserStatus(int userId, UserStatus status);
 
+    void adminDeleteUserbyId(int id);
+
 
 }

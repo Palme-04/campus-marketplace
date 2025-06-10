@@ -7,6 +7,7 @@ import {UserStatus} from "../../../dtos/user-status";
 import {ConfirmActionDialogComponent} from "../adminConfirmDialogWindow/confirm-action-dialog.component";
 import {MatDialog} from "@angular/material/dialog";
 import {ToastrService} from "ngx-toastr";
+import {RouterLink} from "@angular/router";
 
 @Component({
   selector: 'app-admin-user-list',
@@ -14,7 +15,8 @@ import {ToastrService} from "ngx-toastr";
   imports: [
     NgForOf,
     NgClass,
-    NgIf
+    NgIf,
+    RouterLink
   ],
   templateUrl: './admin-user-list.component.html',
   styleUrl: './admin-user-list.component.scss'

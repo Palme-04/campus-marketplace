@@ -21,7 +21,11 @@
     {{ user.status }}
   </span>
             </p>
-            <div class="mt-2">
+            <div class="mt-2 d-flex gap-2">
+              <a [routerLink]="['/admin/users', user.id]"
+                 class="btn btn-sm btn-outline-primary">
+                Account Details
+              </a>
               <button *ngIf="user.status === UserStatus.ACTIVE"
                       class="btn btn-sm btn-outline-danger"
                       (click)="changeUserStatus(user.id, UserStatus.DISABLED)">
