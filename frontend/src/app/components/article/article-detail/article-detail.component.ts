@@ -97,7 +97,7 @@ export class ArticleDetailComponent implements OnInit {
   }
 
   buyProduct() {
-    const successUrl = `${window.location.origin}#/purchaseHistory`
+    const successUrl = `${window.location.origin}#/articles`
     const failureUrl = window.location.href;
       this.paymentService.createStripeCheckoutSession(this.article.id, this.article.seller.id, successUrl, failureUrl).subscribe({
         next: async (res) => {
