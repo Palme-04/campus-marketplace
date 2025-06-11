@@ -26,13 +26,14 @@ export class ChatListComponent implements OnInit {
   selectedChat: ChatOverview | null = null;
 
   constructor(
-    private http: HttpClient,
-    private auth: AuthService,
-    private route: ActivatedRoute,
-    private router: Router
+      private http: HttpClient,
+      private auth: AuthService,
+      private route: ActivatedRoute,
+      private router: Router
   ) {}
 
   ngOnInit() {
+    // Reagiere reaktiv auf Navigation innerhalb der gleichen Komponente
     this.route.paramMap.subscribe(() => {
       this.loadChatsAndSelect();
     });
@@ -42,32 +43,37 @@ export class ChatListComponent implements OnInit {
     const recipientId = Number(this.route.snapshot.paramMap.get('recipientId'));
     const articleId = Number(this.route.snapshot.paramMap.get('articleId'));
 
-    this.http.get<ChatOverview[]>(`${environment.backendUrl}/api/chats`)
-      .subscribe(data => {
-        this.chats = data;
+    this.http.get<ChatOverview[]>(`${environment.backendUrl}/api/chats`).subscribe(data => {
+      this.chats = data;
 
-        const matching = data.find(
+      const matching = data.find(
           c => c.conversationPartnerId === recipientId && c.articleId === articleId
-        );
+      );
 
-        if (matching) {
-          this.selectedChat = matching;
-        } else if (recipientId && articleId) {
-          this.selectedChat = {
-            chatId: -1,
-            articleId: articleId,
-            articleTitle: 'Neuer Chat',
-            conversationPartnerId: recipientId,
-            conversationPartnerUsername: 'Unbekannt'
-          };
-        } else {
-          this.selectedChat = null;
-        }
-      });
+      if (matching) {
+        this.selectedChat = matching;
+      } else if (recipientId && articleId) {
+        this.selectedChat = {
+          chatId: -1,
+          articleId,
+          articleTitle: 'Neuer Chat',
+          conversationPartnerId: recipientId,
+          conversationPartnerUsername: 'Unbekannt'
+        };
+      } else {
+        this.selectedChat = null;
+      }
+    });
   }
 
   openChat(chat: ChatOverview) {
-    this.router.navigate(['/chats', chat.conversationPartnerId, chat.articleId]);
+    if (
+        chat.conversationPartnerId !== this.selectedChat?.conversationPartnerId ||
+        chat.articleId !== this.selectedChat?.articleId
+    ) {
+      this.selectedChat = null; // trick: force refresh
+      this.router.navigate(['/chats', chat.conversationPartnerId, chat.articleId]);
+    }
   }
 
   get selectedChatKey(): string {
