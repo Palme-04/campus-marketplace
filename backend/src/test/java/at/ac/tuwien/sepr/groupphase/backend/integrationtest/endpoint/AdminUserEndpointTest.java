@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserStatus;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
 
 import org.junit.jupiter.api.Test;
@@ -47,14 +48,14 @@ class AdminUserEndpointTest {
         ApplicationUserDetailDto user1 = new ApplicationUserDetailDto(
             1,
             "admin", "admin@example.com",
-            "ADMIN", "ACTIVE", "/images/admin.png",
+            "ADMIN", UserStatus.ACTIVE, "/images/admin.png",
             "1010", "Wien", "Max", "Mustermann", "Admin user"
         );
 
         ApplicationUserDetailDto user2 = new ApplicationUserDetailDto(
             2,
             "user", "user@example.com",
-            "USER", "ACTIVE", "/images/user.png",
+            "USER", UserStatus.ACTIVE, "/images/user.png",
             "8010", "Graz", "Anna", "Beispiel", "Regular user"
         );
 

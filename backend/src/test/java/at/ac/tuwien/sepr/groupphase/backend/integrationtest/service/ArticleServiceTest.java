@@ -260,7 +260,7 @@ public class ArticleServiceTest {
     void getAllArticles_returnsAllArticles() {
         List<Article> articles = articleService.getAllArticles();
         assertThat(articles).isNotEmpty();
-        assertThat(articles).anyMatch(a -> a.title().equals("Desk Lamp"));
+        assertThat(articles).anyMatch(a -> a.title().equals("Betriebssysteme Skriptum"));
     }
 
     @Test
@@ -274,7 +274,7 @@ public class ArticleServiceTest {
     @Test
     void getArticleById_returnsCorrectArticleDetails() {
         ArticleDetailDto article = articleService.getArticleById(-6);
-        assertThat(article.title()).isEqualTo("Desk Lamp");
+        assertThat(article.title()).isEqualTo("Betriebssysteme Skriptum");
         assertThat(article.description()).contains("LED");
         assertThat(article.seller().id()).isEqualTo(-8);
     }

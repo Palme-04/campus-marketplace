@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.integrationtest.service;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserStatus;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.AccountJdbcDao;
 import at.ac.tuwien.sepr.groupphase.backend.repository.UserImageRepository;
@@ -72,7 +73,7 @@ class UserImageServiceImplTest {
     void deleteImageForUser_withImage_shouldDeleteAndRemovePath() throws Exception {
         int userId = 42;
         ApplicationUserDetailDto user = new ApplicationUserDetailDto(
-            userId, "user", "email@example.com", "ROLE_USER", "ACTIVE",
+            userId, "user", "email@example.com", "ROLE_USER", UserStatus.ACTIVE,
             "test.jpg", null, null, null, null, null
         );
 
@@ -88,7 +89,7 @@ class UserImageServiceImplTest {
     void deleteImageForUser_withoutImage_shouldDoNothing() throws Exception {
         int userId = 1;
         ApplicationUserDetailDto user = new ApplicationUserDetailDto(
-            userId, "user", "email@example.com", "ROLE_USER", "ACTIVE",
+            userId, "user", "email@example.com", "ROLE_USER", UserStatus.ACTIVE,
             null, null, null, null, null, null
         );
 

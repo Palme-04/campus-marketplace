@@ -1,9 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.integrationtest.service;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserCreateDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserDetailDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserUpdateDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.*;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.UserAlreadyTakenException;
@@ -13,6 +10,7 @@ import at.ac.tuwien.sepr.groupphase.backend.security.JwtTokenizer;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserImageService;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.CustomUserDetailService;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.ImageValidator;
+import at.ac.tuwien.sepr.groupphase.backend.service.impl.StripeService;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.UserValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -39,7 +37,7 @@ class CustomUserDetailServiceTest {
     private ImageValidator imageValidator;
     private UserImageService imageService;
     private UserValidator userValidator;
-
+    private StripeService stripeService;
 
     private CustomUserDetailService customUserDetailService;
 
@@ -51,9 +49,10 @@ class CustomUserDetailServiceTest {
         imageValidator = mock(ImageValidator.class);
         imageService = mock(UserImageService.class);
         userValidator = mock(UserValidator.class);
+        stripeService = mock(StripeService.class);
 
         customUserDetailService = new CustomUserDetailService(
-            accountJdbcDao, passwordEncoder, jwtTokenizer, imageValidator, imageService, userValidator
+            accountJdbcDao, passwordEncoder, jwtTokenizer, imageValidator, imageService, userValidator, stripeService
         );
     }
 
@@ -72,7 +71,7 @@ class CustomUserDetailServiceTest {
         String savedImagePath = "saved/path/image.jpg";
 
         ApplicationUserDetailDto existingUserDto = new ApplicationUserDetailDto(
-            userId, "oldUsername", "old@email.com", "USER", "ACTIVE", "old/path/image.jpg", "1010", "Wien", "Max", "Mustermann", "Altbeschreibung"
+            userId, "oldUsername", "old@email.com", "USER", UserStatus.ACTIVE, "old/path/image.jpg", "1010", "Wien", "Max", "Mustermann", "Altbeschreibung"
         );
 
         ApplicationUser updatedUser = new ApplicationUser();
@@ -113,7 +112,7 @@ class CustomUserDetailServiceTest {
             "1234", "Vienna", "Testbeschreibung", "Test", "User");
 
         ApplicationUserDetailDto existingUser = new ApplicationUserDetailDto(
-            userId, "testuser", "user@example.com", "USER", "ACTIVE", "old/path.jpg",
+            userId, "testuser", "user@example.com", "USER", UserStatus.ACTIVE, "old/path.jpg",
             "1234", "Vienna", "Test", "User", "Testbeschreibung");
 
         MockMultipartFile invalidImage = new MockMultipartFile(
@@ -143,7 +142,7 @@ class CustomUserDetailServiceTest {
             "1234", "City", "desc", "First", "Last");
 
         ApplicationUserDetailDto existingUser = new ApplicationUserDetailDto(
-            userId, "olduser", "old@example.com", "USER", "ACTIVE", "old.jpg",
+            userId, "olduser", "old@example.com", "USER", UserStatus.ACTIVE, "old.jpg",
             "1234", "City", "First", "Last", "desc");
 
         when(accountJdbcDao.getByEmail(invalidDto.email())).thenReturn(existingUser);
@@ -169,7 +168,7 @@ class CustomUserDetailServiceTest {
         // Arrange
         int userId = 1;
         ApplicationUserDetailDto expectedUser = new ApplicationUserDetailDto(
-            userId, "user123", "user@example.com", "USER", "ACTIVE",
+            userId, "user123", "user@example.com", "USER", UserStatus.ACTIVE,
             "image.jpg", "1234", "Vienna", "Max", "Mustermann", "test");
 
         when(accountJdbcDao.getById(userId)).thenReturn(expectedUser);
@@ -217,7 +216,7 @@ class CustomUserDetailServiceTest {
         user.setRole("ROLE_USER");
 
         ApplicationUserDetailDto userDto = new ApplicationUserDetailDto(
-            userId, "user", email, "ROLE_USER", "ACTIVE", null,
+            userId, "user", email, "ROLE_USER", UserStatus.ACTIVE, null,
             null, null, null, null, null
         );
 
@@ -233,9 +232,10 @@ class CustomUserDetailServiceTest {
         ImageValidator validator = mock(ImageValidator.class);
         UserImageService imageService = mock(UserImageService.class);
         UserValidator userValidator = mock(UserValidator.class);
+        StripeService stripeService = mock(StripeService.class);
 
         CustomUserDetailService service = new CustomUserDetailService(
-            accountJdbcDao, encoder, jwtTokenizer, validator, imageService, userValidator
+            accountJdbcDao, encoder, jwtTokenizer, validator, imageService, userValidator, stripeService
         );
 
         when(encoder.matches(password, "encodedSecret")).thenReturn(true);
@@ -265,7 +265,7 @@ class CustomUserDetailServiceTest {
         user.setRole("ROLE_USER");
 
         ApplicationUserDetailDto userDto = new ApplicationUserDetailDto(
-            1, "user", email, "ROLE_USER", "ACTIVE", null,
+            1, "user", email, "ROLE_USER", UserStatus.ACTIVE, null,
             null, null, null, null, null
         );
 
@@ -279,9 +279,10 @@ class CustomUserDetailServiceTest {
         ImageValidator validator = mock(ImageValidator.class);
         UserImageService imageService = mock(UserImageService.class);
         UserValidator userValidator = mock(UserValidator.class);
+        StripeService stripeService = mock(StripeService.class);
 
         CustomUserDetailService service = new CustomUserDetailService(
-            accountJdbcDao, encoder, jwtTokenizer, validator, imageService, userValidator
+            accountJdbcDao, encoder, jwtTokenizer, validator, imageService, userValidator, stripeService
         );
 
         // Act & Assert
@@ -294,7 +295,7 @@ class CustomUserDetailServiceTest {
     void register_withDuplicateUsername_shouldThrowUserAlreadyTakenException() {
         // Arrange
         ApplicationUserCreateDto dto = new ApplicationUserCreateDto(
-            "takenUser", "new@example.com", "password123", "ROLE_USER", "ACTIVE"
+            "takenUser", "new@example.com", "password123", "ROLE_USER", UserStatus.ACTIVE
         );
 
         when(accountJdbcDao.findByUsername("takenUser")).thenReturn(new ApplicationUserDetailDto());
@@ -304,9 +305,10 @@ class CustomUserDetailServiceTest {
         ImageValidator validator = mock(ImageValidator.class);
         UserImageService imageService = mock(UserImageService.class);
         UserValidator userValidator = mock(UserValidator.class);
+        StripeService stripeService = mock(StripeService.class);
 
         CustomUserDetailService service = new CustomUserDetailService(
-            accountJdbcDao, encoder, jwtTokenizer, validator, imageService, userValidator
+            accountJdbcDao, encoder, jwtTokenizer, validator, imageService, userValidator, stripeService
         );
 
         // Act & Assert
@@ -323,12 +325,12 @@ class CustomUserDetailServiceTest {
         String encodedPassword = "$2a$10$encodedPassword";
 
         ApplicationUserDetailDto user = new ApplicationUserDetailDto(
-            userId, "testuser", email, "ROLE_USER", "ACTIVE", null,
+            userId, "testuser", email, "ROLE_USER", UserStatus.ACTIVE, null,
             "1010", "Vienna", "Test", "User", "desc"
         );
 
         when(accountJdbcDao.getById(userId)).thenReturn(user);
-        when(accountJdbcDao.findByEmail(email)).thenReturn(new ApplicationUser(userId, "testuser", email, encodedPassword, "ROLE_USER", "ACTIVE", null, null, "1010", "Vienna", "desc", "Test", "User"));
+        when(accountJdbcDao.findByEmail(email)).thenReturn(new ApplicationUser(userId, "testuser", email, encodedPassword, "ROLE_USER", UserStatus.ACTIVE, null, null, "1010", "Vienna", "desc", "Test", "User"));
         when(passwordEncoder.matches(rawPassword, encodedPassword)).thenReturn(true);
 
         boolean result = customUserDetailService.deleteApplicationUserById(userId, rawPassword);
@@ -344,12 +346,12 @@ class CustomUserDetailServiceTest {
         String encodedPassword = "$2a$10$encodedPassword";
 
         ApplicationUserDetailDto user = new ApplicationUserDetailDto(
-            userId, "testuser", email, "ROLE_USER", "ACTIVE", null,
+            userId, "testuser", email, "ROLE_USER", UserStatus.ACTIVE, null,
             "1010", "Vienna", "Test", "User", "desc"
         );
 
         when(accountJdbcDao.getById(userId)).thenReturn(user);
-        when(accountJdbcDao.findByEmail(email)).thenReturn(new ApplicationUser(userId, "testuser", email, encodedPassword, "ROLE_USER", "ACTIVE", null, null, "1010", "Vienna", "desc", "Test", "User"));
+        when(accountJdbcDao.findByEmail(email)).thenReturn(new ApplicationUser(userId, "testuser", email, encodedPassword, "ROLE_USER", UserStatus.ACTIVE, null, null, "1010", "Vienna", "desc", "Test", "User"));
         when(passwordEncoder.matches(rawPassword, encodedPassword)).thenReturn(false);
 
         boolean result = customUserDetailService.deleteApplicationUserById(userId, rawPassword);
@@ -365,7 +367,7 @@ class CustomUserDetailServiceTest {
         String encodedOldPassword = "$2a$10$encoded";
 
         ApplicationUserDetailDto userDto = new ApplicationUserDetailDto(
-            userId, "user", email, "USER", "ACTIVE", null, "1234", "City", "First", "Last", "desc"
+            userId, "user", email, "USER", UserStatus.ACTIVE, null, "1234", "City", "First", "Last", "desc"
         );
 
         ApplicationUser user = new ApplicationUser();
@@ -391,7 +393,7 @@ class CustomUserDetailServiceTest {
         String newPassword = "newPassword123";
 
         ApplicationUserDetailDto userDto = new ApplicationUserDetailDto(
-            userId, "user", email, "USER", "ACTIVE", null, "1234", "City", "First", "Last", "desc"
+            userId, "user", email, "USER", UserStatus.ACTIVE, null, "1234", "City", "First", "Last", "desc"
         );
 
         ApplicationUser user = new ApplicationUser();
@@ -417,7 +419,7 @@ class CustomUserDetailServiceTest {
         String newPassword = "short";
 
         ApplicationUserDetailDto userDto = new ApplicationUserDetailDto(
-            userId, "user", email, "USER", "ACTIVE", null, "1234", "City", "First", "Last", "desc"
+            userId, "user", email, "USER", UserStatus.ACTIVE, null, "1234", "City", "First", "Last", "desc"
         );
 
         ApplicationUser user = new ApplicationUser();
@@ -477,7 +479,7 @@ class CustomUserDetailServiceTest {
 
     @Test
     void register_withValidData_shouldCreateAndReturnUserDetailDto() {
-        ApplicationUserCreateDto dto = new ApplicationUserCreateDto("newUser", "new@example.com", "pw123456", "ROLE_USER", "ACTIVE");
+        ApplicationUserCreateDto dto = new ApplicationUserCreateDto("newUser", "new@example.com", "pw123456", "ROLE_USER", UserStatus.ACTIVE);
         ApplicationUser user = new ApplicationUser();
         user.setId(1);
         user.setUsername("newUser");

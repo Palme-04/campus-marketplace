@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.integrationtest.repository;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserUpdateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserStatus;
 import at.ac.tuwien.sepr.groupphase.backend.repository.impl.AccountJdbcDaoImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -39,7 +40,7 @@ class AccountJdbcImplTest {
     @Test
     void create_shouldInsertUserAndReturnId() {
         ApplicationUserCreateDto newUser = new ApplicationUserCreateDto(
-            "newuser", "new@email.com", "newpw", "USER", "ACTIVE"
+            "newuser", "new@email.com", "newpw", "USER", UserStatus.ACTIVE
         );
 
         int id = accountJdbcDao.create(newUser);
