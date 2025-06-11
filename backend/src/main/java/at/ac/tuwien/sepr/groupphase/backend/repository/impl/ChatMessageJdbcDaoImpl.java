@@ -29,7 +29,7 @@ public class ChatMessageJdbcDaoImpl implements ChatMessageJdbcDao {
         jdbcTemplate.update("""
             INSERT INTO message (chat_id, sender_id, content, timestamp)
             VALUES (?, ?, ?, ?)
-        """, chatId, message.getSenderId(), message.getContent(), Timestamp.valueOf(message.getTimestamp()));
+            """, chatId, message.getSenderId(), message.getContent(), Timestamp.valueOf(message.getTimestamp()));
     }
 
     @Override
@@ -65,7 +65,9 @@ public class ChatMessageJdbcDaoImpl implements ChatMessageJdbcDao {
 
     private Long findOrCreateChat(Long sender, Long recipient, Long articleId) {
         Long existing = findChatId(sender, recipient, articleId);
-        if (existing != null) return existing;
+        if (existing != null) {
+            return existing;
+        }
 
         // insert and return new ID
         KeyHolder keyHolder = new GeneratedKeyHolder();
@@ -73,7 +75,7 @@ public class ChatMessageJdbcDaoImpl implements ChatMessageJdbcDao {
             PreparedStatement ps = con.prepareStatement("""
                 INSERT INTO chat (article_id, user1_id, user2_id)
                 VALUES (?, ?, ?)
-            """, Statement.RETURN_GENERATED_KEYS);
+                """, Statement.RETURN_GENERATED_KEYS);
             ps.setLong(1, articleId);
             ps.setLong(2, sender);
             ps.setLong(3, recipient);

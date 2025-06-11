@@ -27,7 +27,7 @@ public class ChatEndpoint {
             throw new IllegalStateException("Principal is not expected type");
         }
         ApplicationUser user = (ApplicationUser) token.getPrincipal();
-        return dao.findChatsForUser((long)user.getId());
+        return dao.findChatsForUser((long) user.getId());
     }
 
 }
