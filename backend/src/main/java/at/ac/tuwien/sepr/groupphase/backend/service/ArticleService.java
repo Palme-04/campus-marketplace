@@ -30,4 +30,6 @@ public interface ArticleService {
     void updateArticleWithImages(ArticleUpdateDto dto, int userId, List<MultipartFile> images, List<String> deleteImages) throws IOException;
 
     void deleteArticleById(int articleId, int userId) throws IOException;
+
+    void adminDeleteArticlebyId(int id) throws IOException;
 }

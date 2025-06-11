@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserStatus;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.StripeService;
 import jakarta.annotation.security.PermitAll;
@@ -33,7 +34,7 @@ public class RegistrationEndpoint {
             userCreateDto.email(),
             userCreateDto.password(),
             "ROLE_USER",
-            "ACTIVE"
+            UserStatus.ACTIVE
             );
 
         ApplicationUserDetailDto dto = userService.register(appUserCreateDto);

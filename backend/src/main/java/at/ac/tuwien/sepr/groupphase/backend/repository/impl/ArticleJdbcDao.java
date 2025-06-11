@@ -159,6 +159,12 @@ public class ArticleJdbcDao implements ArticleDao {
 
     @Override
     public List<Article> getAll() {
+        String sql = "SELECT a.* FROM article a JOIN app_user u ON a.seller_id = u.id WHERE u.status = 'ACTIVE'";
+        return jdbcTemplate.query(sql, this::mapRow);
+    }
+
+    @Override
+    public List<Article> getAllold() {
         String sql = "SELECT * FROM article";
         return jdbcTemplate.query(sql, this::mapRow);
     }

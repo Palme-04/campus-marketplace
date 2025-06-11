@@ -7,6 +7,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleStatus;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleUpdateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserStatus;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Article;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.AccountJdbcDao;
@@ -45,6 +46,11 @@ public class ArticleServiceImpl implements ArticleService {
 
     @Override
     public int createArticle(ArticleCreateDto dto, int userId) {
+        ApplicationUserDetailDto user = accountJdbcDao.getById(userId);
+        if (user.status() != UserStatus.ACTIVE) {
+            throw new AccessDeniedException("Your account is limited and you cannot create new articles.");
+        }
+
         validator.validate(dto);
 
         var now = LocalDateTime.now();
@@ -60,6 +66,11 @@ public class ArticleServiceImpl implements ArticleService {
 
     @Override
     public int createArticleWithImages(ArticleCreateDto dto, int userId, List<MultipartFile> images) throws IOException {
+        ApplicationUserDetailDto user = accountJdbcDao.getById(userId);
+        if (user.status() != UserStatus.ACTIVE) {
+            throw new AccessDeniedException("Your account is limited and you cannot create new articles.");
+        }
+
         validator.validate(dto);
         var now = LocalDateTime.now();
 
@@ -196,6 +207,22 @@ public class ArticleServiceImpl implements ArticleService {
         }
 
         articleDao.deleteById(articleId);
+    }
+
+    @Override
+    public void adminDeleteArticlebyId(int id) throws IOException {
+        Article article = articleDao.getById(id);
+        if (article == null) {
+            throw new NotFoundException("Article not found");
+        }
+
+        List<String> imageFilenames = articleImageDao.findByArticleId(id);
+
+        for (String filename : imageFilenames) {
+            articleImageService.deleteImage(filename);
+        }
+
+        articleDao.deleteById(id);
     }
 
 }

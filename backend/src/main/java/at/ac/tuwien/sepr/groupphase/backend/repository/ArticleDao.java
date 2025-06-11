@@ -22,6 +22,8 @@ public interface ArticleDao {
 
     List<Article> getAll();
 
+    List<Article> getAllold();
+
     Article update(ArticleUpdateDto dto);
 
     Article update(ArticleDetailDto dto);

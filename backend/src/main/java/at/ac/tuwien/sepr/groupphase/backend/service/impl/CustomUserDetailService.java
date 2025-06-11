@@ -4,6 +4,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserCreateDt
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserStatus;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.UserAlreadyTakenException;
@@ -18,6 +19,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.userdetails.User;
@@ -68,6 +70,8 @@ public class CustomUserDetailService implements UserService {
         try {
             ApplicationUser applicationUser = findApplicationUserByEmail(email);
 
+            UserStatus status = applicationUser.getStatus();
+
             List<GrantedAuthority> grantedAuthorities;
             if (Objects.equals(applicationUser.getRole(), "ROLE_ADMIN")) {
                 grantedAuthorities = AuthorityUtils.createAuthorityList("ROLE_ADMIN", "ROLE_USER");
@@ -75,7 +79,7 @@ public class CustomUserDetailService implements UserService {
                 grantedAuthorities = AuthorityUtils.createAuthorityList("ROLE_USER");
             }
 
-            return new User(applicationUser.getEmail(), applicationUser.getPassword(), grantedAuthorities);
+            return new User(applicationUser.getEmail(), applicationUser.getPassword(), status == UserStatus.ACTIVE, true, true, true, grantedAuthorities);
         } catch (NotFoundException e) {
             throw new UsernameNotFoundException(e.getMessage(), e);
         }
@@ -152,26 +156,38 @@ public class CustomUserDetailService implements UserService {
 
     @Override
     public String login(UserLoginDto userLoginDto) {
-        UserDetails userDetails = loadUserByUsername(userLoginDto.getEmail());
+        try {
+            UserDetails userDetails = loadUserByUsername(userLoginDto.getEmail());
 
-        ApplicationUserDetailDto userData = accountJdbcDao.getByEmail(userLoginDto.getEmail());
+            if (userDetails != null) {
+                if (!passwordEncoder.matches(userLoginDto.getPassword(), userDetails.getPassword())) {
+                    throw new BadCredentialsException("Invalid username or password.");
+                }
 
-        if (userDetails != null
-            && userDetails.isAccountNonExpired()
-            && userDetails.isAccountNonLocked()
-            && userDetails.isCredentialsNonExpired()
-            && passwordEncoder.matches(userLoginDto.getPassword(), userDetails.getPassword())
-        ) {
+                if (!userDetails.isAccountNonExpired()
+                    || !userDetails.isAccountNonLocked()
+                    || !userDetails.isCredentialsNonExpired()) {
+                    throw new BadCredentialsException("Invalid username or password.");
+                }
 
-            ApplicationUser applicationUser = findApplicationUserByEmail(userLoginDto.getEmail());
+                if (!userDetails.isEnabled()) {
+                    throw new DisabledException("Account is disabled.");
+                }
 
-            List<String> roles = userDetails.getAuthorities()
-                .stream()
-                .map(GrantedAuthority::getAuthority)
-                .toList();
-            return jwtTokenizer.getAuthToken(userDetails.getUsername(), roles, userData.id());
-        }
-        throw new BadCredentialsException("Username or password is incorrect or account is locked");
+                LOGGER.warn("Here");
+
+                ApplicationUserDetailDto userData = accountJdbcDao.getByEmail(userLoginDto.getEmail());
+
+                List<String> roles = userDetails.getAuthorities()
+                    .stream()
+                    .map(GrantedAuthority::getAuthority)
+                    .toList();
+                return jwtTokenizer.getAuthToken(userDetails.getUsername(), roles, userData.id());
+            }
+        } catch (UsernameNotFoundException | NotFoundException e) {
+            throw new BadCredentialsException("Invalid username or password.");
+            }
+        throw new BadCredentialsException("Invalid username or password.");
     }
 
     public ApplicationUserDetailDto register(ApplicationUserCreateDto userCreateDto) {
@@ -249,6 +265,16 @@ public class CustomUserDetailService implements UserService {
 
         LOGGER.info("Password successfully changed for user ID {}", id);
         return true;
+    }
+
+    @Override
+    public void changeUserStatus(int userId, UserStatus status) {
+        accountJdbcDao.updateStatus(userId, status);
+    }
+
+    @Override
+    public void adminDeleteUserbyId(int id) {
+        accountJdbcDao.deleteById(id);
     }
 
 

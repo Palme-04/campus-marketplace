@@ -1,0 +1,21 @@
+<div class="p-4">
+  <h3 class="mb-3 text-danger">{{ data.title }}</h3>
+  <p>{{ data.message }}</p>
+
+  <div *ngIf="data.requireCheckbox" class="form-check mt-3">
+    <input
+      type="checkbox"
+      class="form-check-input"
+      id="confirmCheckbox"
+      [(ngModel)]="confirmChecked"
+    />
+    <label class="form-check-label" for="confirmCheckbox">
+      I understand this action cannot be undone.
+    </label>
+  </div>
+
+  <div class="d-flex justify-content-end gap-2 mt-4">
+    <button type="button" class="btn btn-secondary" (click)="cancel()">Cancel</button>
+    <button type="button" class="btn btn-danger" [disabled]="data.requireCheckbox && !confirmChecked" (click)="confirm()">Confirm</button>
+  </div>
+</div>

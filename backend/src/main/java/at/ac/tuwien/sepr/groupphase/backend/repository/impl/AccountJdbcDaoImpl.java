@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.repository.impl;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserUpdateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserStatus;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.AccountJdbcDao;
@@ -33,7 +34,7 @@ public class AccountJdbcDaoImpl implements AccountJdbcDao {
         user.setEmail(rs.getString("email"));
         user.setPassword(rs.getString("password"));
         user.setRole(rs.getString("role"));
-        user.setStatus(rs.getString("status"));
+        user.setStatus(UserStatus.valueOf(rs.getString("status")));
         user.setImagePath(rs.getString("image_path"));
         user.setImageMediaType(rs.getString("image_media_type"));
         user.setZipCode(rs.getString("zip_code"));
@@ -50,7 +51,7 @@ public class AccountJdbcDaoImpl implements AccountJdbcDao {
             rs.getString("username"),
             rs.getString("email"),
             rs.getString("role"),
-            rs.getString("status"),
+            UserStatus.valueOf(rs.getString("status")),
             rs.getString("image_path"),
             rs.getString("zip_code"),
             rs.getString("city"),
@@ -125,7 +126,7 @@ public class AccountJdbcDaoImpl implements AccountJdbcDao {
             INSERT INTO app_user (username, email, password, role, status)
             VALUES (?, ?, ?, ?, ?)
             """;
-        jdbcTemplate.update(sql, user.username(), user.email(), user.password(), user.role(), user.status());
+        jdbcTemplate.update(sql, user.username(), user.email(), user.password(), user.role(), user.status().name());
 
         // Return generated ID
         return jdbcTemplate.queryForObject("SELECT id FROM app_user WHERE email = ?", Integer.class, user.email());
@@ -278,6 +279,12 @@ public class AccountJdbcDaoImpl implements AccountJdbcDao {
     public int resetPassword(int userId, String newPassword) {
         String sql = "UPDATE app_user SET password = ? WHERE id = ?";
         return jdbcTemplate.update(sql, newPassword, userId);
+    }
+
+    @Override
+    public void updateStatus(int userId, UserStatus status) {
+        String sql = "UPDATE app_user SET status = ? WHERE id = ?";
+        jdbcTemplate.update(sql, status.name(), userId);
     }
 
     @Override
