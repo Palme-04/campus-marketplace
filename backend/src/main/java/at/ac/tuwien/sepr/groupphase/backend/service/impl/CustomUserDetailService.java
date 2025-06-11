@@ -186,7 +186,7 @@ public class CustomUserDetailService implements UserService {
             }
         } catch (UsernameNotFoundException | NotFoundException e) {
             throw new BadCredentialsException("Invalid username or password.");
-            }
+        }
         throw new BadCredentialsException("Invalid username or password.");
     }
 
