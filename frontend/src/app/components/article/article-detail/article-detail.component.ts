@@ -25,6 +25,7 @@ export class ArticleDetailComponent implements OnInit {
   canEdit: boolean = false;
   isOwnArticle: boolean = false;
   stripeAccountSetupComplete: boolean = true;
+  isLoggedIn: boolean = false;
 
   constructor(
     private route: ActivatedRoute,
@@ -38,6 +39,10 @@ export class ArticleDetailComponent implements OnInit {
 
   ngOnInit(): void {
     this.currentUserId = this.authService.getUserId();
+
+    if (this.currentUserId) {
+      this.isLoggedIn = true;
+    }
 
     const id = Number(this.route.snapshot.paramMap.get('id'));
 

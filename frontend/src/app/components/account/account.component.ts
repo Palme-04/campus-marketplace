@@ -76,6 +76,7 @@ export class AccountComponent implements OnInit {
   allZipEntries: { PLZ: string, Ort: string }[] = [];
   filteredZipcodes: { PLZ: string, Ort: string }[] = [];
   filteredCities: { PLZ: string, Ort: string }[] = [];
+  isLoggedIn: boolean = false;
 
 
 
@@ -98,6 +99,11 @@ export class AccountComponent implements OnInit {
       this.isOwnProfile = false;
     }
 
+    if (!this.authService.isLoggedIn()){
+      this.isLoggedIn = false;
+      this.isOwnProfile = false;
+    }
+
 
     // if isOwnProfile show blocked users
     if (this.isOwnProfile){
@@ -114,7 +120,7 @@ export class AccountComponent implements OnInit {
 
 
     // check if user is blocked
-    if(!this.isOwnProfile){
+    if(!this.isOwnProfile && this.isLoggedIn){
       this.blocklistService.isUserBlocked(parseInt(this.viewedUserId)).subscribe(isBlocked => {
         if(isBlocked){
           this.userIsBlocked = true;

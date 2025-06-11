@@ -28,6 +28,7 @@ export class ArticleListComponent implements OnInit {
   selectedCategories: string[] = [];
 
   allCategories: string[] = ['AlgebraBooks', 'LectureScriptCopies'];
+  isLoggedIn: boolean;
 
 
   constructor(
@@ -56,19 +57,23 @@ export class ArticleListComponent implements OnInit {
   }
 
   ngOnInit(): void {
-     this.currentUserId = this.authService.getCurrentUserId()
-
+    this.currentUserId = this.authService.getCurrentUserId()
+    if (this.currentUserId) {
+      this.isLoggedIn = true;
+    }
     this.articleService.getAllArticles().subscribe({
       next: data => this.articles = data,
       error: err => console.error('Failed to load articles', err)
     });
-    this.wishlistService.getArticlesInWishlist().subscribe({
-      next: articles => {
-        this.wishlistArticleIds = new Set(articles.map(a => a.id));
+     if (this.isLoggedIn) {
+       this.wishlistService.getArticlesInWishlist().subscribe({
+         next: articles => {
+           this.wishlistArticleIds = new Set(articles.map(a => a.id));
 
-      },
-      error: err => console.error('Failed to load wishlist', err)
-    });
+         },
+         error: err => console.error('Failed to load wishlist', err)
+       });
+     }
   }
 
   onFilterSubmit(searchTerm: string, minPrice: number, maxPrice:number, categories: string[]) {
