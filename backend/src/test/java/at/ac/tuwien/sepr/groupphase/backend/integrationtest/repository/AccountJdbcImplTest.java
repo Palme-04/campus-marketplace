@@ -49,7 +49,7 @@ class AccountJdbcImplTest {
         assertThat(created.username()).isEqualTo("newuser");
         assertThat(created.email()).isEqualTo("new@email.com");
         assertThat(created.role()).isEqualTo("USER");
-        assertThat(created.status()).isEqualTo("ACTIVE");
+        assertThat(created.status()).isEqualTo(UserStatus.ACTIVE);
     }
 
 

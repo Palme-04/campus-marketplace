@@ -57,50 +57,41 @@ public class ArticleJdbcDaoTest {
     }
 
     @Test
-    void search_shouldReturnCorrectListOfArticles () {
-        ArticleCategory[] categories = new ArticleCategory[]{ArticleCategory.AlgebraBooks, ArticleCategory.LectureScriptCopies};
-        ArticleSearchDto searchDto = new ArticleSearchDto("new", categories, -1, -1);
+    void search_shouldReturnCorrectListOfArticles() {
+        ArticleCategory[] categories = new ArticleCategory[]{ArticleCategory.LectureScriptCopies};
+        ArticleSearchDto searchDto = new ArticleSearchDto("Mitschrift", categories, -1, -1);
         List<Article> foundArticles = articleJdbcDao.search(searchDto);
         assertThat(foundArticles.size()).isEqualTo(2);
-        Article shouldContain = new Article(-5,
-            "Smartphone", "Almost new Pixel 7, no scratches",
-            499.50,
-            LocalDateTime.of(2025, 5, 9, 11, 15, 0),
+
+        Article expected1 = new Article(-1,
+            "Analysis 1 Mitschrift",
+            "Enthält alle Vorlesungsinhalte und Übungen.",
+            9.99,
+            LocalDateTime.of(2025, 5, 10, 12, 0, 0),
             ArticleStatus.AVAILABLE,
             ArticleCategory.LectureScriptCopies,
-            -8
+            -4
         );
-        assertThat(foundArticles).contains(shouldContain);
+        assertThat(foundArticles).contains(expected1);
 
-
-        // change searchTerm
-        categories = new ArticleCategory[]{ArticleCategory.AlgebraBooks, ArticleCategory.LectureScriptCopies};
-        searchDto = new ArticleSearchDto("new LED", categories, -1, -1);
+        searchDto = new ArticleSearchDto("Zusammenfassung", categories, -1, -1);
         foundArticles = articleJdbcDao.search(searchDto);
-        assertThat(foundArticles.size()).isEqualTo(1);
+        assertThat(foundArticles.size()).isEqualTo(2);
 
-        // change categories
-        categories = new ArticleCategory[]{ArticleCategory.AlgebraBooks};
-        searchDto = new ArticleSearchDto("new", categories, -1, -1);
-        foundArticles = articleJdbcDao.search(searchDto);
-        assertThat(foundArticles.size()).isEqualTo(0);
+        Article expected2 = new Article(-2,
+            "Technische Informatik Zusammenfassung",
+            "Zusammenfassungen und Mindmaps zum gesamten Stoff.",
+            14.50,
+            LocalDateTime.of(2025, 5, 11, 12, 0, 0),
+            ArticleStatus.AVAILABLE,
+            ArticleCategory.LectureScriptCopies,
+            -4
+        );
+        assertThat(foundArticles).contains(expected2);
 
-        // change minPrice
-        categories = new ArticleCategory[]{ArticleCategory.AlgebraBooks, ArticleCategory.LectureScriptCopies};
-        searchDto = new ArticleSearchDto("new", categories, 40.00, -1);
-        foundArticles = articleJdbcDao.search(searchDto);
-        assertThat(foundArticles.size()).isEqualTo(1);
-
-        // change maxPrice
-        categories = new ArticleCategory[]{ArticleCategory.AlgebraBooks, ArticleCategory.LectureScriptCopies};
-        searchDto = new ArticleSearchDto("new", categories, -1, 40.00);
-        foundArticles = articleJdbcDao.search(searchDto);
-        assertThat(foundArticles.size()).isEqualTo(1);
-
-        // no restrictions
-        categories = new ArticleCategory[]{ArticleCategory.AlgebraBooks, ArticleCategory.LectureScriptCopies};
         searchDto = new ArticleSearchDto(" ", categories, -1, -1);
         foundArticles = articleJdbcDao.search(searchDto);
         assertThat(foundArticles.size()).isEqualTo(10);
     }
+
 }

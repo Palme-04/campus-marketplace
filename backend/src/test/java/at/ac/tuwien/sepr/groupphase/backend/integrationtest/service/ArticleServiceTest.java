@@ -146,51 +146,53 @@ public class ArticleServiceTest {
     @Test
     void searchArticles_returnsCorrectAmountOfArticles() {
         ArticleListDto expectedArticle = new ArticleListDto(
-            -6,
-            "Desk Lamp",
-            "new LED lamp with adjustable brightness",
-            29.99,
-            LocalDateTime.of(2025, 5, 7, 19, 0, 0),
+            -1,
+            "Analysis 1 Mitschrift",
+            "Enthält alle Vorlesungsinhalte und Übungen.",
+            9.99,
+            LocalDateTime.of(2025, 5, 10, 12, 0, 0),
             ArticleStatus.AVAILABLE,
             ArticleCategory.LectureScriptCopies,
-            -8,
-            new ArrayList<String>()
+            -4,
+            new ArrayList<>()
         );
 
-        ArticleCategory[] categories = new ArticleCategory[]{ArticleCategory.AlgebraBooks, ArticleCategory.LectureScriptCopies};
+        // Search for "Mitschrift" in LectureScriptCopies category
+        ArticleCategory[] categories = new ArticleCategory[]{ArticleCategory.LectureScriptCopies};
         ArticleSearchDto searchDto = new ArticleSearchDto(
-            "lamp",
+            "Mitschrift",
             categories,
-            10,
-            1000
+            0,
+            100
         );
+
         Exception exception = null;
-        try{
+        try {
             List<ArticleListDto> articles = articleService.searchArticles(searchDto);
             assertThat(articles).contains(expectedArticle);
-        } catch (Exception e){
+        } catch (Exception e) {
             exception = e;
         }
-        assertThat(exception).isEqualTo(null);
+        assertThat(exception).isNull();
 
-
+        // Search without filters, should return all 10 articles
         searchDto = new ArticleSearchDto(
             null,
             new ArticleCategory[]{},
             -1,
             -1
         );
+
         exception = null;
-        try{
+        try {
             List<ArticleListDto> articles = articleService.searchArticles(searchDto);
             assertThat(articles).hasSize(10);
-
-        } catch (Exception e){
+        } catch (Exception e) {
             exception = e;
         }
-        assertThat(exception).isEqualTo(null);
-
+        assertThat(exception).isNull();
     }
+
 
     @Test
     void createArticle_createsArticleSuccessfully() {
@@ -275,14 +277,14 @@ public class ArticleServiceTest {
     void getArticleById_returnsCorrectArticleDetails() {
         ArticleDetailDto article = articleService.getArticleById(-6);
         assertThat(article.title()).isEqualTo("Betriebssysteme Skriptum");
-        assertThat(article.description()).contains("LED");
-        assertThat(article.seller().id()).isEqualTo(-8);
+        assertThat(article.description()).contains("Skriptum mit Theorie und Übungen.");
+        assertThat(article.seller().id()).isEqualTo(-6);
     }
 
     @Test
     void deleteArticleById_removesArticleSuccessfully() throws IOException {
         int articleId = -6;
-        articleService.deleteArticleById(articleId, -8);
+        articleService.deleteArticleById(articleId, -6);
 
         Exception exception = null;
         try {
@@ -309,7 +311,7 @@ public class ArticleServiceTest {
     @Test
     void updateArticleWithImages_updatesImagesSuccessfully() throws IOException {
         int articleId = -6;
-        int userId = -8;
+        int userId = -6;
 
         byte[] pngData = Base64.getDecoder().decode(
             "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADElEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg=="

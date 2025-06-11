@@ -214,6 +214,7 @@ class CustomUserDetailServiceTest {
         user.setEmail(email);
         user.setPassword("encodedSecret");
         user.setRole("ROLE_USER");
+        user.setStatus(UserStatus.ACTIVE);
 
         ApplicationUserDetailDto userDto = new ApplicationUserDetailDto(
             userId, "user", email, "ROLE_USER", UserStatus.ACTIVE, null,
@@ -288,7 +289,7 @@ class CustomUserDetailServiceTest {
         // Act & Assert
         assertThatThrownBy(() -> service.login(loginDto))
             .isInstanceOf(BadCredentialsException.class)
-            .hasMessageContaining("Username or password is incorrect");
+            .hasMessageContaining("Invalid username or password.");
     }
 
     @Test

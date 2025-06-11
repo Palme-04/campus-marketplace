@@ -107,6 +107,7 @@ public interface UserService extends UserDetailsService {
      * @throws ValidationException if the new password is shorter than 8 characters
      */
     Boolean changePassword(int userId, String oldPassword, String newPassword);
+
     void changeUserStatus(int userId, UserStatus status);
 
     void adminDeleteUserbyId(int id);
