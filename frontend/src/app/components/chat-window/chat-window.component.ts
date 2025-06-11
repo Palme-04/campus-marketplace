@@ -74,6 +74,13 @@ export class ChatWindowComponent implements OnInit, AfterViewChecked, OnDestroy 
     return '?';
   }
 
+  onEditorKeydown(event: KeyboardEvent) {
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      this.send();
+    }
+  }
+
   send(): void {
     if (!this.messageText.trim()) return;
 

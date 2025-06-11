@@ -1,8 +1,5 @@
 .chat-window {
-  height: 1000px;
-  border: 1px solid #dee2e6;
-  border-radius: 0.375rem;
-  background-color: #f8f9fa;
+  height: 500px;
   display: flex;
   flex-direction: column;
 
@@ -13,7 +10,7 @@
   }
 
   .chat-input {
-    background-color: #fff;
+    background-color: white;
     border-top: 1px solid #dee2e6;
   }
 

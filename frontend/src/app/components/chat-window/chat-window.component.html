@@ -1,17 +1,12 @@
-<div class="chat-window d-flex flex-column">
-    <div #messagesContainer class="chat-messages overflow-auto flex-grow-1">
+<div class="chat-window border-start d-flex flex-column" style="height: 1000px;">
+    <div #messagesContainer class="chat-messages flex-grow-1 overflow-auto p-3">
         <div *ngFor="let msg of messages" class="mb-3 d-flex"
              [ngClass]="{'justify-content-end': msg.senderId === currentUserId, 'justify-content-start': msg.senderId !== currentUserId}">
-
             <div *ngIf="msg.senderId !== currentUserId" class="avatar me-2">
                 {{ getInitials('User ' + msg.senderId) }}
             </div>
-
             <div class="message-bubble"
-                 [ngClass]="{
-             'own-message': msg.senderId === currentUserId,
-             'received-message': msg.senderId !== currentUserId
-           }">
+                 [ngClass]="{ 'own-message': msg.senderId === currentUserId, 'received-message': msg.senderId !== currentUserId }">
                 <div [innerHTML]="msg.content"></div>
                 <div class="timestamp text-muted text-end mt-1 small">
                     {{ msg.timestamp | date:'shortTime' }}
@@ -28,11 +23,10 @@
                           [readOnly]="!connected"
                           placeholder="Nachricht schreiben..."
                           format="html"
-                          style="height: 100px;">
+                          [style.height.px]="100"
+                          (keydown)="onEditorKeydown($event)">
             </quill-editor>
-            <div class="d-flex justify-content-end">
-                <button class="btn btn-primary" type="submit" [disabled]="!messageText.trim()">Senden</button>
-            </div>
         </form>
     </div>
+
 </div>
