@@ -1,26 +1,39 @@
 <div class="chat-window border-start d-flex flex-column" style="height: 100%; background-color: #f8f9fa;">
-  <div #messagesContainer class="chat-messages flex-grow-1 overflow-auto p-3">
-    <div *ngFor="let msg of messages" [class.text-end]="msg.senderId === currentUserId">
-      <div [innerHTML]="msg.content" class="p-2 mb-2 rounded bg-light d-inline-block"></div>
-    </div>
-  </div>
+    <div #messagesContainer class="chat-messages flex-grow-1 overflow-auto p-3">
+        <div *ngFor="let msg of messages" class="mb-3 d-flex"
+             [ngClass]="{'justify-content-end': msg.senderId === currentUserId, 'justify-content-start': msg.senderId !== currentUserId}">
 
-  <div class="chat-input border-top p-3" style="background-color: #ffffff;">
-    <form (ngSubmit)="send()" class="d-flex flex-column">
-      <quill-editor [(ngModel)]="messageText"
-                    name="chat"
-                    [modules]="quillModules"
-                    [readOnly]="!connected"
-                    placeholder="Nachricht schreiben..."
-                    format="html"
-                    [style.height.px]="100"
-                    (keydown.enter)="onEnter($event)">
-      </quill-editor>
-      <div class="d-flex justify-content-end mt-2">
-        <button class="btn btn-primary" type="submit" [disabled]="!messageText.trim()">
-          Senden
-        </button>
-      </div>
-    </form>
-  </div>
+            <div *ngIf="msg.senderId !== currentUserId" class="avatar me-2">
+                {{ getInitials('User ' + msg.senderId) }}
+            </div>
+
+            <div class="message-bubble"
+                 [ngClass]="{
+             'own-message': msg.senderId === currentUserId,
+             'received-message': msg.senderId !== currentUserId
+           }">
+                <div [innerHTML]="msg.content"></div>
+                <div class="timestamp text-muted text-end mt-1 small">
+                    {{ msg.timestamp | date:'shortTime' }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="chat-input border-top p-3 bg-white">
+        <form (ngSubmit)="send()" class="d-flex flex-column">
+            <quill-editor [(ngModel)]="messageText"
+                          name="chat"
+                          [modules]="quillModules"
+                          [readOnly]="!connected"
+                          placeholder="Nachricht schreiben..."
+                          format="html"
+                          [style.height.px]="100"
+                          (keydown.enter)="onEnter($event)">
+            </quill-editor>
+            <div class="d-flex justify-content-end mt-2">
+                <button class="btn btn-primary" type="submit" [disabled]="!messageText.trim()">Senden</button>
+            </div>
+        </form>
+    </div>
 </div>

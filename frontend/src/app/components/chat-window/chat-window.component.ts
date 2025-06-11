@@ -13,14 +13,14 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { FormsModule } from '@angular/forms';
 import { QuillEditorComponent } from 'ngx-quill';
-import { NgForOf } from '@angular/common';
+import {DatePipe, NgClass, NgForOf, NgIf} from '@angular/common';
 
 @Component({
   selector: 'app-chat-window',
   templateUrl: './chat-window.component.html',
   standalone: true,
   styleUrls: ['./chat-window.component.scss'],
-  imports: [FormsModule, QuillEditorComponent, NgForOf]
+  imports: [FormsModule, QuillEditorComponent, NgForOf, NgClass, DatePipe, NgIf]
 })
 export class ChatWindowComponent implements OnInit, AfterViewChecked, OnDestroy {
   @Input() recipientId!: number;
@@ -68,6 +68,10 @@ export class ChatWindowComponent implements OnInit, AfterViewChecked, OnDestroy 
     if (this.messagesContainer) {
       this.messagesContainer.nativeElement.scrollTop = this.messagesContainer.nativeElement.scrollHeight;
     }
+  }
+
+  getInitials(name: string): string {
+    return '?';
   }
 
   send(): void {
