@@ -1,11 +1,10 @@
-package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
+package at.ac.tuwien.sepr.groupphase.backend.integrationtest.repository;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.repository.impl.BlocklistJdbcDao;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,8 +19,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Transactional
 @Sql(scripts = "/sql/insertData.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
 public class BlocklistJdbcDaoTest {
-    @Autowired
-    private JdbcTemplate jdbcTemplate;
 
     @Autowired
     private BlocklistJdbcDao dao;

@@ -1,19 +1,16 @@
-package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
+package at.ac.tuwien.sepr.groupphase.backend.integrationtest.repository;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleCategory;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleSearchDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleStatus;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Article;
 import at.ac.tuwien.sepr.groupphase.backend.repository.impl.ArticleJdbcDao;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,8 +24,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Transactional
 @Sql(scripts = "/sql/insertData.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
 public class ArticleJdbcDaoTest {
-    @Autowired
-    private JdbcTemplate jdbcTemplate;
 
     @Autowired
     private ArticleJdbcDao articleJdbcDao;

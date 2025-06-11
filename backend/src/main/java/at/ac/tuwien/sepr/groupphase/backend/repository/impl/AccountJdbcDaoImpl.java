@@ -8,15 +8,12 @@ import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.AccountJdbcDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.dao.DataAccessException;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
 import java.lang.invoke.MethodHandles;
-import java.util.List;
-
 import java.util.List;
 
 @Repository
@@ -180,10 +177,10 @@ public class AccountJdbcDaoImpl implements AccountJdbcDao {
     @Override
     public void removeImagePath(int userId) throws NotFoundException {
 
-        int updated = jdbcTemplate.update("UPDATE horse SET image_path = NULL, image_media_type = NULL WHERE id = ?", userId);
+        int updated = jdbcTemplate.update("UPDATE app_user SET image_path = NULL, image_media_type = NULL WHERE id = ?", userId);
 
         if (updated == 0) {
-            throw new NotFoundException("No horse with ID " + userId + " found to remove image path.");
+            throw new NotFoundException("No user with ID " + userId + " found to remove image path.");
         }
     }
 

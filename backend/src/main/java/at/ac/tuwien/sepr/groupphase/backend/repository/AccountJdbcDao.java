@@ -38,4 +38,6 @@ public interface AccountJdbcDao {
     String getStripeAccountIdByUserId(int id);
 
     int resetPassword(int userId, String newPassword);
+
+
 }

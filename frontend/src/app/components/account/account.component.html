@@ -184,6 +184,15 @@
                   <div *ngIf="accountForm.get('description')?.errors?.['maxlength']">Description must be at most 4095 characters.</div>
                 </div>
               </div>
+
+              <div class="mb-3">
+                <label class="form-label">Password</label>
+                <div class="input-group">
+                  <input type="password" class="form-control" [value]="'••••••••'" disabled>
+                  <button class="btn btn-secondary" type="button" (click)="openChangePasswordDialog()">Change</button>
+                </div>
+              </div>
+
             </div>
           </div>
           <div class="text-center mt-3">
@@ -192,12 +201,15 @@
           </div>
         </form>
       </ng-template>
+
+
+
     </div>
   </div>
 
-  <div class="container px-0">
-    <h2 *ngIf="isOwnProfile">My Products:</h2>
-    <h2 *ngIf="!isOwnProfile">Products:</h2>
+  <div *ngIf="!isOwnProfile" class="container px-0">
+
+    <h2 >Products:</h2>
 
     <div *ngFor="let article of articles" class="card mb-1" [ngClass]="{'opacity-50': article.status === 'SOLD'}">
       <div class="d-flex flex-column position-absolute end-0 mt-5 me-3">
@@ -243,18 +255,29 @@
     <div *ngIf="isOwnProfile && blockedUsers && blockedUsers.length > 0" class="container px-0">
       <h2 class="mb-3">Blocked Users:</h2>
 
-      <div *ngFor="let blockedUser of blockedUsers" class="card mb-2 p-3 d-flex flex-row align-items-center justify-content-between">
-        <div class="d-flex align-items-center gap-3">
-          <!-- Optional profile image (use fallback if none exists) -->
-          <div>
-            <small class="text-muted">{{ blockedUser.username }}</small><br>
-            <small class="text-muted">{{ blockedUser.email }}</small>
+      <div *ngFor="let blockedUser of blockedUsers" class="card mb-2 position-relative">
+
+        <a [routerLink]="['/account', blockedUser.id]" class="text-decoration-none text-body d-block">
+          <div class="card-body d-flex justify-content-between align-items-center">
+            <div>
+              <h6 class="mb-0">{{ blockedUser.username }}</h6>
+              <small class="text-muted">{{ blockedUser.email }}</small>
+            </div>
+            <div style="width: 80px;"><!-- spacing placeholder to align with button --></div>
           </div>
-        </div>
-        <button type="button" class="btn btn-outline-danger btn-sm" (click)="unblockUser(blockedUser.id)">
+        </a>
+
+        <!-- Non-clickable button overlay -->
+        <button
+          type="button"
+          class="btn btn-outline-danger btn-sm position-absolute top-50 end-0 translate-middle-y me-3"
+          (click)="unblockUser(blockedUser.id); $event.stopPropagation();">
           Unblock
         </button>
       </div>
+
+
+
     </div>
 </div>
 </div>

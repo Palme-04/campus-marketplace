@@ -1,4 +1,4 @@
-package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
+package at.ac.tuwien.sepr.groupphase.backend.integrationtest.service;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportDetailDto;
@@ -43,10 +43,10 @@ public class ReportServiceTest {
         List<ReportDetailDto> reports = service.getReportsForUser(-1);
 
         assertThat(reports).hasSizeGreaterThanOrEqualTo(1);
-        assertThat(reports.get(0).reporterId()).isEqualTo(-2);
-        assertThat(reports.get(0).reportMessage()).isEqualTo("String reportMessage");
-        assertThat(reports.get(0).status()).isEqualTo(ReportStatus.PENDING);
-        assertThat(reports.get(0).violations()).containsExactlyInAnyOrder(1, 3, 4);
+        assertThat(reports.getFirst().reporterId()).isEqualTo(-2);
+        assertThat(reports.getFirst().reportMessage()).isEqualTo("String reportMessage");
+        assertThat(reports.getFirst().status()).isEqualTo(ReportStatus.PENDING);
+        assertThat(reports.getFirst().violations()).containsExactlyInAnyOrder(1, 3, 4);
 
         ReportCreateDto invalid = new ReportCreateDto(
             -1,

@@ -1,14 +1,12 @@
-package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
+package at.ac.tuwien.sepr.groupphase.backend.integrationtest.service;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.*;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Article;
-import at.ac.tuwien.sepr.groupphase.backend.repository.impl.ArticleJdbcDao;
 import at.ac.tuwien.sepr.groupphase.backend.service.ArticleService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.test.context.ActiveProfiles;
@@ -255,7 +253,7 @@ public class ArticleServiceTest {
 
         ArticleDetailDto created = articleService.getArticleById(articleId);
         assertThat(created.imageFilenames()).isNotEmpty();
-        assertThat(created.imageFilenames().get(0)).endsWith(".png");
+        assertThat(created.imageFilenames().getFirst()).endsWith(".png");
     }
 
     @Test
@@ -336,7 +334,7 @@ public class ArticleServiceTest {
         List<String> updatedImages = afterUpdate.imageFilenames();
 
         assertThat(updatedImages).hasSize(1);
-        assertThat(updatedImages.get(0)).contains("newImage.png");
+        assertThat(updatedImages.getFirst()).contains("newImage.png");
         if (!oldImages.isEmpty()) {
             assertThat(updatedImages).doesNotContainAnyElementsOf(oldImages);
         }

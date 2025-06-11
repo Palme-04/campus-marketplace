@@ -42,4 +42,8 @@ export class UserService {
 
 
 
+  changePassword(oldPassword : string , newPassword : string): Observable<void>{
+    return this.http.post<void>(`${this.baseUrl}/change-password`, { oldPassword, newPassword });
+  }
+
 }

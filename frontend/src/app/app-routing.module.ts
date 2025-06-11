@@ -20,6 +20,7 @@ import {
 import {PasswordResetRequestComponent} from "./components/password-reset-request/password-reset-request.component";
 import {ResetPasswordComponent} from "./components/reset-password/reset-password.component";
 import {ChatListComponent} from "./components/chat-list/chat-list.component";
+import {MyProductsComponent} from "./components/my-products/my-products.component";
 
 const routes: Routes = [
   {path: '', component: LandingComponent},
@@ -35,6 +36,7 @@ const routes: Routes = [
   {path: 'account', canActivate: mapToCanActivate([AuthGuard]),component: AccountComponent},
   {path: 'payments/refreshStripeAccountOnboardingLink', canActivate: [AuthGuard],component: RefreshAccountOnboardingLinkComponent},
 
+  {path: 'my-products', canActivate: [AuthGuard], component: MyProductsComponent},
 
   {path: 'admin/users', canActivate: [AuthGuard], component: AdminUserListComponent},
   {path: 'admin/reports', canActivate: [AuthGuard], component: AdminReportListComponent},

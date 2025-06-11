@@ -23,6 +23,7 @@ import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import {HttpClient, HttpClientModule} from "@angular/common/http"
 import { MatDialog } from '@angular/material/dialog';
 import {ConfirmDeleteDialogComponent} from "./account-delete/account-confirm-delete-dialog.component";
+import {ChangePasswordDialogComponent} from "./change-password/change-password-dialog.component";
 
 
 
@@ -524,6 +525,23 @@ export class AccountComponent implements OnInit {
     });
 
     this.closeReportModal();
+  }
+
+  openChangePasswordDialog(): void {
+    const dialogRef = this.dialog.open(ChangePasswordDialogComponent, {
+      width: '400px'
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (!result) return;
+
+      const { oldPassword, newPassword } = result;
+
+      this.userService.changePassword(oldPassword, newPassword).subscribe({
+        next: () =>  this.toastr.success('Password changed successfully.'),
+        error: () =>  this.toastr.error('Password change failed: current password invalid!')
+      });
+    });
   }
 
 
