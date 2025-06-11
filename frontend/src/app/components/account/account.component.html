@@ -41,15 +41,21 @@
           </div>
         </div>
 
-        <div class="text-center mt-3">
-          <button  *ngIf="isOwnProfile" (click)="toggleEditMode()" class="btn btn-primary">Edit Account</button>
+        <div class="d-flex justify-content-start align-items-center gap-2 mt-3">
+          <button *ngIf="isOwnProfile"
+                  type="button"
+                  class="btn btn-outline-danger btn-sm"
+                  (click)="deleteAccount()">
+            Delete my Account
+          </button>
+
+          <button *ngIf="isOwnProfile"
+                  (click)="toggleEditMode()"
+                  class="btn btn-primary btn-sm">
+            Edit Account
+          </button>
         </div>
-        <button *ngIf="isOwnProfile"  type="button"
-                class="btn btn-outline-danger btn-sm  mt-3"
-                (click)="deleteAccount()"
-        >
-          Delete my Account
-        </button>
+
 
         <!-- Report User Button -->
         <button *ngIf="!isOwnProfile" type="button"
@@ -159,23 +165,64 @@
                 </div>
               </div>
 
+              <!-- ZIP and City -->
               <div class="row mb-3">
                 <div class="col">
-                  <label for="zip" class="form-label">ZIP</label>
-                  <input id="zip" class="form-control" formControlName="zipCode">
-                  <div *ngIf="submitted && accountForm.get('zipCode')?.invalid" class="text-danger">
-                    <div *ngIf="accountForm.get('zipCode')?.errors?.['invalidZipCode']">ZIP code must be exactly 4 digits.</div>
+                  <div class="mb-3">
+                    <label for="zip" class="form-label">ZIP</label>
+                    <input
+                      type="text"
+                      id="zip"
+                      class="form-control"
+                      matInput
+                      [formControl]="zipControl"
+                      [matAutocomplete]="autoZip"
+                    />
+                    <mat-autocomplete #autoZip="matAutocomplete" (optionSelected)="onZipSelected($event)">
+                      <mat-option *ngFor="let option of filteredZipcodes" [value]="option.PLZ">
+                        {{ option.PLZ }} {{ option.Ort }}
+                      </mat-option>
+                    </mat-autocomplete>
+                    <div style="min-height: 24px;" class="text-danger">
+                      <div *ngIf="submitted && zipControl.invalid">
+                        <div *ngIf="zipControl.errors?.['invalidZipCode']">
+                          ZIP code must be exactly 4 digits.
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
+
                 <div class="col">
-                  <label for="city" class="form-label">City</label>
-                  <input id="city" class="form-control" formControlName="city">
-                  <div *ngIf="submitted && accountForm.get('city')?.invalid" class="text-danger">
-                    <div *ngIf="accountForm.get('city')?.errors?.['minlength']">City must be at least 2 characters.</div>
-                    <div *ngIf="accountForm.get('city')?.errors?.['maxlength']">City must be at most 255 characters.</div>
+                  <div class="mb-3">
+                    <label for="city" class="form-label">City</label>
+                    <input
+                      type="text"
+                      id="city"
+                      class="form-control"
+                      matInput
+                      [formControl]="cityControl"
+                      [matAutocomplete]="autoCity"
+                    />
+                    <mat-autocomplete #autoCity="matAutocomplete" (optionSelected)="onCitySelected($event)">
+                      <mat-option *ngFor="let option of filteredCities" [value]="option.Ort">
+                        {{ option.Ort }} ({{ option.PLZ }})
+                      </mat-option>
+                    </mat-autocomplete>
+                    <div style="min-height: 24px;" class="text-danger">
+                      <div *ngIf="submitted && cityControl.invalid">
+                        <div *ngIf="cityControl.errors?.['minlength']">
+                          City must be at least 2 characters.
+                        </div>
+                        <div *ngIf="cityControl.errors?.['maxlength']">
+                          City must be at most 255 characters.
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
+
 
               <div class="mb-3">
                 <label for="description" class="form-label">Description</label>
