@@ -27,4 +27,6 @@ public interface ArticleDao {
     Article update(ArticleDetailDto dto);
 
     List<Article> getAllFromUser(int userId);
+
+    void updateStatusById(int id, ArticleStatus status);
 }

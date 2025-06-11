@@ -113,6 +113,12 @@
             <artifactId>spring-security-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- stripe -->
+        <dependency>
+            <groupId>com.stripe</groupId>
+            <artifactId>stripe-java</artifactId>
+            <version>29.2.0</version>
+        </dependency>
         <!-- WebSocket und STOMP Support -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

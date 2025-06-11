@@ -46,6 +46,12 @@ article:
   images:
     path: ./uploads
 
+stripe:
+  secret-key: ${STRIPE_SECRET_KEY}
+  public-key: ${STRIPE_PUBLISHABLE_KEY}
+  webhook:
+    secret: "insert Secret"
+
 security:
   auth:
     header: Authorization
@@ -92,5 +98,4 @@ spring:
     timeout-per-shutdown-phase: 30s
 server:
   shutdown: graceful
-
 

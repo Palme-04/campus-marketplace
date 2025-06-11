@@ -24,7 +24,9 @@ CREATE TABLE IF NOT EXISTS app_user (
                                         city VARCHAR(255),
                                         description VARCHAR(4095),
                                         firstname VARCHAR(50),
-                                        lastname VARCHAR(50)
+                                        lastname VARCHAR(50),
+                                        stripe_customer_id VARCHAR(50),
+                                        stripe_account_id VARCHAR(50)
 );
 
 CREATE TABLE IF NOT EXISTS article (

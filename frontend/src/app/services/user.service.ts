@@ -1,7 +1,7 @@
 // user.service.ts
 import {HttpClient} from "@angular/common/http";
 import {Injectable} from "@angular/core";
-import {Observable} from "rxjs";
+import {catchError, map, Observable, of} from "rxjs";
 import {environment} from "../../environments/environment";
 
 export interface User {
@@ -39,5 +39,7 @@ export class UserService {
   deleteCurrentUser(password: string): Observable<void> {
     return this.http.post<void>(`${this.baseUrl}/delete`, { password });
   }
+
+
 
 }

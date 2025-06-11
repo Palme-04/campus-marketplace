@@ -170,6 +170,24 @@ public class ArticleJdbcDao implements ArticleDao {
         return jdbcTemplate.query(sql, this::mapRow, userId);
     }
 
+    @Override
+    public void updateStatusById(int id, ArticleStatus status) {
+        String sql = """
+            UPDATE article
+            SET status = ?
+            WHERE id = ?
+            """;
+
+        int affected = jdbcTemplate.update(sql,
+            status.name(),
+            id
+        );
+
+        if (affected < 1) {
+            throw new NotFoundException("Failed to update article with id: " + id);
+        }
+    }
+
     private Article mapRow(ResultSet rs, int rowNum) throws SQLException {
         return new Article(
             rs.getInt("id"),

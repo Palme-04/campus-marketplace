@@ -29,5 +29,13 @@ public interface AccountJdbcDao {
 
     void deleteById(int id);
 
+    void updateStripeCustomerIdByUserId(int id, String stripeCustomerId);
+
+    String getStripeCustomerIdByUserId(int id);
+
+    void updateStripeAccountIdByUserId(int id, String stripeAccountId);
+
+    String getStripeAccountIdByUserId(int id);
+
     int resetPassword(int userId, String newPassword);
 }

@@ -1,8 +1,11 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.exceptionhandler;
 
+import at.ac.tuwien.sepr.groupphase.backend.exception.ArticleUnavailibleException;
+import at.ac.tuwien.sepr.groupphase.backend.exception.CustomStripeException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.UserAlreadyTakenException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
+import com.stripe.exception.StripeException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
@@ -79,6 +82,25 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(UserAlreadyTakenException.class)
     public ResponseEntity<String> handleUserAlreadyTaken(UserAlreadyTakenException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
+    }
+
+    @ExceptionHandler(CustomStripeException.class)
+    public ResponseEntity<String> handleStripeException(CustomStripeException runtimeEx) {
+        HttpStatus status;
+        Throwable ex = runtimeEx.getCause();
+        status = switch (ex) {
+            case com.stripe.exception.AuthenticationException authenticationException -> HttpStatus.UNAUTHORIZED;
+            case com.stripe.exception.InvalidRequestException invalidRequestException -> HttpStatus.BAD_REQUEST;
+            case com.stripe.exception.CardException cardException -> HttpStatus.PAYMENT_REQUIRED;
+            case null, default -> HttpStatus.INTERNAL_SERVER_ERROR;
+        };
+
+        return ResponseEntity.status(status).body("Stripe error: " + ex.getMessage());
+    }
+
+    @ExceptionHandler(ArticleUnavailibleException.class)
+    public ResponseEntity<String> handleStripeException(ArticleUnavailibleException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
     }
 }

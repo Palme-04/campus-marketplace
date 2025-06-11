@@ -10,6 +10,7 @@ import at.ac.tuwien.sepr.groupphase.backend.security.JwtTokenizer;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.CustomUserDetailService;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.ImageValidator;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserImageService;
+import at.ac.tuwien.sepr.groupphase.backend.service.impl.StripeService;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.UserValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,6 +33,7 @@ class CustomUserDetailServiceTest {
     private ImageValidator imageValidator;
     private UserImageService imageService;
     private UserValidator userValidator;
+    private StripeService stripeService;
 
     private CustomUserDetailService customUserDetailService;
 
@@ -43,9 +45,10 @@ class CustomUserDetailServiceTest {
         imageValidator = mock(ImageValidator.class);
         imageService = mock(UserImageService.class);
         userValidator = mock(UserValidator.class);
+        stripeService = mock(StripeService.class);
 
         customUserDetailService = new CustomUserDetailService(
-            accountJdbcDao, passwordEncoder, jwtTokenizer, imageValidator, imageService, userValidator
+            accountJdbcDao, passwordEncoder, jwtTokenizer, imageValidator, imageService, userValidator, stripeService
         );
     }
     /**

@@ -5,6 +5,10 @@ import {ArticleDetailDto, ArticleService} from "../../../services/article.servic
 import {WishlistService} from "../../../services/wishlist.service";
 import { environment } from '../../../../environments/environment';
 import {AuthService} from "../../../services/auth.service";
+import {UserService} from "../../../services/user.service";
+import {PaymentService} from "../../../services/payment.service";
+import {loadStripe} from "@stripe/stripe-js";
+import {ToastrService} from "ngx-toastr";
 
 @Component({
   selector: 'app-article-detail',
@@ -20,12 +24,16 @@ export class ArticleDetailComponent implements OnInit {
   currentUserId: number | null = null;
   canEdit: boolean = false;
   isOwnArticle: boolean = false;
+  stripeAccountSetupComplete: boolean = true;
 
   constructor(
     private route: ActivatedRoute,
     private articleService: ArticleService,
     private wishlistService: WishlistService,
-    private authService: AuthService
+    private authService: AuthService,
+    private toastr: ToastrService,
+    private userService: UserService,
+    private paymentService: PaymentService
   ) {}
 
   ngOnInit(): void {
@@ -47,6 +55,11 @@ export class ArticleDetailComponent implements OnInit {
       this.wishlistService.getArticlesInWishlist().subscribe(wishlist => {
         this.isInWishlist = wishlist.some(a => a.id === dto.id);
       });
+
+      this.paymentService.isStripeAccountOnboardingCompleteForUserById(this.article.seller.id).subscribe(isComplete => {
+          this.stripeAccountSetupComplete = isComplete;
+        }
+      )
     });
 
   }
@@ -83,4 +96,24 @@ export class ArticleDetailComponent implements OnInit {
     }
   }
 
+  buyProduct() {
+    const successUrl = `${window.location.origin}#/articles`
+    const failureUrl = window.location.href;
+      this.paymentService.createStripeCheckoutSession(this.article.id, this.article.seller.id, successUrl, failureUrl).subscribe({
+        next: async (res) => {
+          const stripe = await loadStripe(environment.stripePublicKey);
+          await stripe?.redirectToCheckout({ sessionId: res.sessionId });
+        },
+        error: (err) => {
+          if (err.status === 409) {
+            // Handle conflict error (e.g. article already reserved)
+            const message = typeof err.error === 'string' ? err.error : JSON.stringify(err.error);
+            this.toastr.info(message);
+            // Show message to user, open modal, etc.
+          } else {
+            console.error("Error creating Stripe Checkout Session:", err);
+          }
+        }
+      });
+  }
 }

@@ -219,6 +219,65 @@ public class AccountJdbcDaoImpl implements AccountJdbcDao {
     }
 
     @Override
+    public void updateStripeCustomerIdByUserId(int id, String stripeCustomerId) {
+        String sql = """
+                UPDATE app_user SET
+                    stripe_customer_id = ?
+                WHERE id = ?
+            """;
+
+        int rowsAffected = jdbcTemplate.update(sql,
+            stripeCustomerId,
+            id
+        );
+        LOGGER.info("Updated stripeCustomerId in {} rows", rowsAffected);
+        if (rowsAffected == 0) {
+            throw new NotFoundException("No rows modified for method updateStripeCustomerIdByUserId for id: " + id);
+        }
+    }
+
+    @Override
+    public String getStripeCustomerIdByUserId(int id) {
+        String sql = """
+          SELECT stripe_customer_id
+            FROM app_user
+             WHERE id = ?
+            """;
+        List<String> result = jdbcTemplate.query(sql, (rs, rowNum) -> rs.getString("stripe_customer_id"), id);
+        return result.isEmpty() ? null : result.getFirst();
+    }
+
+    @Override
+    public void updateStripeAccountIdByUserId(int id, String stripeAccountId) {
+        String sql = """
+                UPDATE app_user SET
+                    stripe_account_id = ?
+                WHERE id = ?
+            """;
+
+        int rowsAffected = jdbcTemplate.update(sql,
+            stripeAccountId,
+            id
+        );
+        LOGGER.info("Updated stripeAccountId in {} rows", rowsAffected);
+        if (rowsAffected == 0) {
+            throw new NotFoundException("No rows modified for method updateStripeAccountIdByUserId for id: " + id);
+        }
+    }
+
+    @Override
+    public String getStripeAccountIdByUserId(int id) {
+        String sql = """
+          SELECT stripe_account_id
+            FROM app_user
+             WHERE id = ?
+            """;
+        List<String> result = jdbcTemplate.query(sql, (rs, rowNum) -> rs.getString("stripe_account_id"), id);
+        return result.isEmpty() ? null : result.getFirst();
+    }
+
+
+    @Override
     public int resetPassword(int userId, String newPassword) {
         String sql = "UPDATE app_user SET password = ? WHERE id = ?";
         return jdbcTemplate.update(sql, newPassword, userId);

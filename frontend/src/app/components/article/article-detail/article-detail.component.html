@@ -84,6 +84,9 @@
               <button *ngIf="canEdit" class="btn btn-outline-primary" [routerLink]="['/articles', article.id, 'edit']">
                 <i class="bi bi-pencil"></i> Edit Article
               </button>
+              <button *ngIf="stripeAccountSetupComplete" class="btn btn-outline-secondary" (click)="buyProduct()">
+                <i class="bi fa-money-bill-transfer"></i> Buy Article
+              </button>
             </div>
           </div>
         </div>

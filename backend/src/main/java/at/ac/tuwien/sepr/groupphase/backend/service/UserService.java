@@ -88,5 +88,4 @@ public interface UserService extends UserDetailsService {
      */
     Boolean deleteApplicationUserById(int id, String password);
 
-
 }

@@ -13,6 +13,7 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.AccountJdbcDao;
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtTokenizer;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserImageService;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
+import com.stripe.exception.StripeException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -42,6 +43,7 @@ public class CustomUserDetailService implements UserService {
     private final ImageValidator imageValidator;
     private final UserImageService imageService;
     private final UserValidator userValidator;
+    private final StripeService stripeService;
 
     @Autowired
     public CustomUserDetailService(AccountJdbcDao accountJdbcDao,
@@ -49,13 +51,15 @@ public class CustomUserDetailService implements UserService {
                                    JwtTokenizer jwtTokenizer,
                                    ImageValidator imageValidator,
                                    UserImageService imageService,
-                                   UserValidator userValidator) {
+                                   UserValidator userValidator,
+                                   StripeService stripeService) {
         this.accountJdbcDao = accountJdbcDao;
         this.passwordEncoder = passwordEncoder;
         this.jwtTokenizer = jwtTokenizer;
         this.imageValidator = imageValidator;
         this.imageService = imageService;
         this.userValidator = userValidator;
+        this.stripeService = stripeService;
     }
 
     @Override
@@ -158,7 +162,6 @@ public class CustomUserDetailService implements UserService {
             && userDetails.isCredentialsNonExpired()
             && passwordEncoder.matches(userLoginDto.getPassword(), userDetails.getPassword())
         ) {
-            LOGGER.warn("Here");
 
             ApplicationUser applicationUser = findApplicationUserByEmail(userLoginDto.getEmail());
 
@@ -166,13 +169,11 @@ public class CustomUserDetailService implements UserService {
                 .stream()
                 .map(GrantedAuthority::getAuthority)
                 .toList();
-            //return jwtTokenizer.getAuthToken(userDetails.getUsername(), roles, applicationUser.getId());
             return jwtTokenizer.getAuthToken(userDetails.getUsername(), roles, userData.id());
         }
         throw new BadCredentialsException("Username or password is incorrect or account is locked");
     }
 
-    // TODO: should this return dto or entity? consistent for the service layer
     public ApplicationUserDetailDto register(ApplicationUserCreateDto userCreateDto) {
         if (usernameAlreadyTaken(userCreateDto.username())) {
             throw new UserAlreadyTakenException("Username already in use");

@@ -6,8 +6,10 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.service.impl.StripeService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
@@ -18,20 +20,13 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import at.ac.tuwien.sepr.groupphase.backend.mapper.ApplicationUserMapper;
 
 
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.RequestPart;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.http.HttpStatus;
-
+import org.springframework.web.bind.annotation.*;
 
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.Map;
+
 /**
  * REST controller that provides endpoints for accessing and updating user profile information.
  */
@@ -42,9 +37,11 @@ public class UserEndpoint {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(UserEndpoint.class);
     private final UserService userService;
+    private final StripeService stripeService;
 
-    public UserEndpoint(UserService userService) {
+    public UserEndpoint(UserService userService, StripeService stripeService) {
         this.userService = userService;
+        this.stripeService = stripeService;
     }
 
 
@@ -126,6 +123,8 @@ public class UserEndpoint {
         SecurityContextHolder.clearContext(); // logout effect
         return ResponseEntity.noContent().build();
     }
+
+
 
 
 
