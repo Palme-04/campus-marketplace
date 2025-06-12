@@ -81,12 +81,15 @@ export class ArticleListComponent implements OnInit {
       next: data => this.articles = data,
       error: err => console.error('Failed to load articles', err)
     });
-    this.wishlistService.getArticlesInWishlist().subscribe({
-      next: articles => {
-        this.wishlistArticleIds = new Set(articles.map(a => a.id));
-      },
-      error: err => console.error('Failed to load wishlist', err)
-    });
+
+    if (this.isLoggedIn) {
+      this.wishlistService.getArticlesInWishlist().subscribe({
+        next: articles => {
+          this.wishlistArticleIds = new Set(articles.map(a => a.id));
+        },
+        error: err => console.error('Failed to load wishlist', err)
+      });
+    }
   }
 
   onCategoryChange(category: string, event: Event) {

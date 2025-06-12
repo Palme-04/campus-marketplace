@@ -23,7 +23,9 @@ export class AuthInterceptor implements HttpInterceptor {
 
     const isPublicGetProfile =
       req.method === 'GET' &&
-      new RegExp(`${environment.backendUrl}/api/userprofile/\\d+$`).test(req.url);
+      new RegExp(`${environment.backendUrl}/api/userprofile/-?\\d+$`).test(req.url);
+
+
 
 
 
@@ -31,6 +33,7 @@ export class AuthInterceptor implements HttpInterceptor {
     // Do not intercept login / register / password reset requests
     if (req.url === loginUri || req.url === registerUri || req.url === passwortResetUri || req.url === resetPasswordUri ||
       isPublicGetArticles || isPublicGetProfile) {
+      console.log("no interception  " + req.url)
       return next.handle(req);
     }
 

@@ -52,20 +52,24 @@ export class ArticleDetailComponent implements OnInit {
       this.canEdit = (this.currentUserId === dto.seller.id);
 
 
-      if ( this.authService.getCurrentUserEmail() == this.article.seller.email){
+      if (this.authService.getCurrentUserEmail() == this.article.seller.email) {
         this.isOwnArticle = true;
 
       }
 
-      this.wishlistService.getArticlesInWishlist().subscribe(wishlist => {
-        this.isInWishlist = wishlist.some(a => a.id === dto.id);
-      });
+      if (this.isLoggedIn) {
+        this.wishlistService.getArticlesInWishlist().subscribe(wishlist => {
+          this.isInWishlist = wishlist.some(a => a.id === dto.id);
+        });
+
 
       this.paymentService.isStripeAccountOnboardingCompleteForUserById(this.article.seller.id).subscribe(isComplete => {
           this.stripeAccountSetupComplete = isComplete;
         }
       )
+    }
     });
+
 
   }
 

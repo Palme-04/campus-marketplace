@@ -214,7 +214,7 @@
     <div *ngFor="let article of articles" class="card mb-1" [ngClass]="{'opacity-50': article.status === 'SOLD'}">
       <div class="d-flex flex-column position-absolute end-0 mt-5 me-3">
         <button
-          *ngIf="!isOwnProfile"
+          *ngIf="!isOwnProfile && isLoggedIn"
           (click)="toggleWishlist(article)"
           [class.text-warning]="inWishlist(article)"
           class="btn btn-outline-secondary btn-sm"

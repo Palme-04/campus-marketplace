@@ -46,6 +46,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/articles").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/articles/{id}").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/articles/search").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/articles/user/{id}").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/userprofile/{id}").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/articles").authenticated()
                 .requestMatchers("/health").permitAll()
