@@ -64,7 +64,10 @@ CREATE TABLE IF NOT EXISTS message (
                                        chat_id INT NOT NULL,
                                        sender_id INT NOT NULL,
                                        content CLOB NOT NULL,
-                                       timestamp TIMESTAMP NOT NULL
+                                       timestamp TIMESTAMP NOT NULL,
+                                       type VARCHAR(50),
+                                       offer_amount DOUBLE,
+                                       stripe_url VARCHAR(255)
 );
 
 CREATE TABLE IF NOT EXISTS payment (

@@ -22,14 +22,23 @@ public class ChatMessageJdbcDaoImpl implements ChatMessageJdbcDao {
     }
 
     @Override
-    public void save(ChatMessage message) {
-        Long chatId = findOrCreateChat(message.getSenderId(), message.getRecipientId(), message.getArticleId());
+    public void save(ChatMessage msg) {
+        Long chatId = findOrCreateChat(msg.getSenderId(), msg.getRecipientId(), msg.getArticleId());
 
-        jdbcTemplate.update("""
-            INSERT INTO message (chat_id, sender_id, content, timestamp)
-            VALUES (?, ?, ?, ?)
-            """, chatId, message.getSenderId(), message.getContent(), Timestamp.valueOf(message.getTimestamp()));
+        String sql = "INSERT INTO message (chat_id, sender_id, content, timestamp, type, offer_amount, stripe_url) " +
+            "VALUES (?, ?, ?, ?, ?, ?, ?)";
+
+        jdbcTemplate.update(sql,
+            chatId,
+            msg.getSenderId(),
+            msg.getContent(),
+            Timestamp.valueOf(msg.getTimestamp()),
+            msg.getType(),
+            msg.getOfferAmount(),
+            msg.getStripeUrl()
+        );
     }
+
 
     @Override
     public List<ChatMessage> findMessages(Long user1Id, Long user2Id, Long articleId) {
@@ -39,19 +48,25 @@ public class ChatMessageJdbcDaoImpl implements ChatMessageJdbcDao {
         }
 
         return jdbcTemplate.query("""
-            SELECT sender_id, content, timestamp FROM message
-            WHERE chat_id = ?
-            ORDER BY timestamp ASC
-        """, (rs, rowNum) -> {
+        SELECT sender_id, content, timestamp, type, offer_amount, stripe_url
+        FROM message
+        WHERE chat_id = ?
+        ORDER BY timestamp ASC
+    """, (rs, rowNum) -> {
             ChatMessage m = new ChatMessage();
-            m.setSenderId(rs.getLong("sender_id"));
-            m.setRecipientId(user1Id.equals(rs.getLong("sender_id")) ? user2Id : user1Id);
+            Long senderId = rs.getLong("sender_id");
+            m.setSenderId(senderId);
+            m.setRecipientId(user1Id.equals(senderId) ? user2Id : user1Id);
             m.setArticleId(articleId);
             m.setContent(rs.getString("content"));
             m.setTimestamp(rs.getTimestamp("timestamp").toLocalDateTime());
+            m.setType(rs.getString("type"));
+            m.setOfferAmount(rs.getObject("offer_amount") != null ? rs.getDouble("offer_amount") : null);
+            m.setStripeUrl(rs.getString("stripe_url"));
             return m;
         }, chatId);
     }
+
 
     public Long findOrCreateChat(Long user1, Long user2, Long articleId) {
         Long existing = findChatId(user1, user2, articleId);

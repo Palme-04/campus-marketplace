@@ -18,7 +18,7 @@
         <!-- OFFER Message (rendered for recipient only) -->
         <ng-container *ngIf="msg.type === 'OFFER'">
           <div class="text-muted small">
-            senderId = {{ msg.senderId }} | currentUserId = {{ currentUserId }}
+            {{ msg.content }}
           </div>
 
           <div *ngIf="msg.senderId !== currentUserId" class="mt-2 d-flex gap-2">
@@ -26,12 +26,6 @@
             <button class="btn btn-sm btn-outline-danger" (click)="declineOffer(msg)">Decline</button>
           </div>
         </ng-container>
-
-        <div class="text-muted small">
-          msg.senderId = {{ msg.senderId }} (type: {{ msg.senderId | json }}) <br>
-          currentUserId = {{ currentUserId }} (type: {{ currentUserId | json }})
-        </div>
-
 
         <!-- OFFER_ACCEPTED -->
         <ng-container *ngIf="msg.type === 'OFFER_ACCEPTED'">
