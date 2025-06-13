@@ -133,25 +133,22 @@ public class StripeService {
 
     public Map<String, String> generateStripeCheckoutSession(int buyerId, PaymentRequestDto paymentRequest) throws ArticleUnavailibleException {
         Article article = articleJdbcDao.getById(paymentRequest.productId());
+
         if (!article.status().equals(ArticleStatus.AVAILABLE)) {
             String message = "We are sorry. ";
             if (article.status().equals(ArticleStatus.RESERVED)) {
-                message += "The article is already reserved for another person";
+                message += "The article is already reserved for another person.";
             }
             if (article.status().equals(ArticleStatus.SOLD)) {
                 message += "The article has already been sold.";
             }
             throw new ArticleUnavailibleException(message);
         }
-        // reserve article for the current user
-        // TODO: implement logic so the reserved status is mapped to user ids
+
         articleJdbcDao.updateStatusById(article.id(), ArticleStatus.RESERVED);
 
         String buyerStripeCustomerId = accountJdbcDao.getStripeCustomerIdByUserId(buyerId);
         String sellerStripeAccountId = accountJdbcDao.getStripeAccountIdByUserId(paymentRequest.sellerId());
-        Article product = articleJdbcDao.getById(paymentRequest.productId());
-        // price is now the price that is saved in the databease, maybe include oprion to update price from frontend
-        // e.g different negotiated prices per chat
 
         SessionCreateParams params = SessionCreateParams.builder()
             .setMode(SessionCreateParams.Mode.PAYMENT)
@@ -164,10 +161,10 @@ public class StripeService {
                     .setPriceData(
                         SessionCreateParams.LineItem.PriceData.builder()
                             .setCurrency("eur")
-                            .setUnitAmount((long) (product.price() * 100)) // convert to cents and truncate remaining decimals
+                            .setUnitAmount((long) (paymentRequest.negotiatedPrice() * 100))
                             .setProductData(
                                 SessionCreateParams.LineItem.PriceData.ProductData.builder()
-                                    .setName(product.title())
+                                    .setName(article.title())
                                     .build()
                             )
                             .build()
@@ -179,21 +176,21 @@ public class StripeService {
                 SessionCreateParams.PaymentIntentData.builder()
                     .setTransferData(
                         SessionCreateParams.PaymentIntentData.TransferData.builder()
-                            .setDestination(sellerStripeAccountId) // Connect account ID
+                            .setDestination(sellerStripeAccountId)
                             .build()
                     )
                     .build()
             )
             .build();
+
         try {
             Session session = Session.create(params);
             return Map.of("sessionId", session.getId());
         } catch (StripeException e) {
             throw new CustomStripeException(e);
         }
-
-
     }
+
 
     public Boolean stripeAccountOnboardingComplete(int userId) {
         String accountId = accountJdbcDao.getStripeAccountIdByUserId(userId);

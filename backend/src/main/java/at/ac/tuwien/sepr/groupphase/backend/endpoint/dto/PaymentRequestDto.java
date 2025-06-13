@@ -4,6 +4,7 @@ public record PaymentRequestDto(
     int productId,
     int sellerId,
     String successUrl,
-    String failureUrl
+    String failureUrl,
+    double negotiatedPrice
 ) {
 }

@@ -97,23 +97,23 @@ export class ArticleDetailComponent implements OnInit {
   }
 
   buyProduct() {
-    const successUrl = `${window.location.origin}#/articles`
-    const failureUrl = window.location.href;
-      this.paymentService.createStripeCheckoutSession(this.article.id, this.article.seller.id, successUrl, failureUrl).subscribe({
-        next: async (res) => {
-          const stripe = await loadStripe(environment.stripePublicKey);
-          await stripe?.redirectToCheckout({ sessionId: res.sessionId });
-        },
-        error: (err) => {
-          if (err.status === 409) {
-            // Handle conflict error (e.g. article already reserved)
-            const message = typeof err.error === 'string' ? err.error : JSON.stringify(err.error);
-            this.toastr.info(message);
-            // Show message to user, open modal, etc.
-          } else {
-            console.error("Error creating Stripe Checkout Session:", err);
-          }
-        }
-      });
+    // const successUrl = `${window.location.origin}#/articles`
+    // const failureUrl = window.location.href;
+    //   this.paymentService.createStripeCheckoutSession(this.article.id, this.article.seller.id, successUrl, failureUrl).subscribe({
+    //     next: async (res) => {
+    //       const stripe = await loadStripe(environment.stripePublicKey);
+    //       await stripe?.redirectToCheckout({ sessionId: res.sessionId });
+    //     },
+    //     error: (err) => {
+    //       if (err.status === 409) {
+    //         // Handle conflict error (e.g. article already reserved)
+    //         const message = typeof err.error === 'string' ? err.error : JSON.stringify(err.error);
+    //         this.toastr.info(message);
+    //         // Show message to user, open modal, etc.
+    //       } else {
+    //         console.error("Error creating Stripe Checkout Session:", err);
+    //       }
+    //     }
+    //   });
   }
 }

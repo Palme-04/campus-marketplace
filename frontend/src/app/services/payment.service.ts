@@ -5,6 +5,13 @@ import {catchError, map, Observable, of} from "rxjs";
 import {User} from "./user.service";
 import {StripeLinkResponse} from "../dtos/stripe-link-response";
 
+export interface PaymentRequest {
+  productId: number;
+  sellerId: number;
+  successUrl: string;
+  failureUrl: string;
+  negotiatedPrice: number;
+}
 
 @Injectable({
   providedIn: 'root'
@@ -23,10 +30,16 @@ export class PaymentService {
     return this.http.post<StripeLinkResponse>(`${this.baseUrl}/refreshAccountOnboarding`, { returnUrl, refreshUrl });
   }
 
-  createStripeCheckoutSession(productId: number, sellerId: number, successUrl: string, failureUrl: string): Observable<{sessionId: string}> {
-    return this.http.post<{ sessionId: string }>(`${this.baseUrl}/createStripeCheckoutSession`,
-      { productId, sellerId, successUrl, failureUrl }
-    )
+  createStripeCheckoutSession(productId: number, sellerId: number, successUrl: string, failureUrl: string, negotiatedPrice: number)
+    : Observable<{ sessionId: string }> {
+    return this.http.post<{ sessionId: string }>(`${this.baseUrl}/createStripeCheckoutSession`, {
+      productId,
+      sellerId,
+      successUrl,
+      failureUrl,
+      negotiatedPrice
+    });
+
   }
 
   isStripeAccountOnboardingCompleteForCurrentUser(): Observable<boolean> {

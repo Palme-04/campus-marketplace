@@ -3,12 +3,17 @@ import { Client, IMessage } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
 import { environment } from '../../environments/environment';
 
+export type ChatMessageType = 'TEXT' | 'OFFER' | 'OFFER_ACCEPTED' | 'OFFER_DECLINED' | 'PAYMENT_LINK';
+
 export interface ChatMessage {
   senderId: number;
   recipientId: number;
   articleId: number;
   content: string;
   timestamp?: string;
+  type: ChatMessageType;
+  offerAmount?: number;
+  stripeUrl?: string;
 }
 
 @Injectable({ providedIn: 'root' })

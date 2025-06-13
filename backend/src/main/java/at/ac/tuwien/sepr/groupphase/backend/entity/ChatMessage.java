@@ -22,6 +22,10 @@ public class ChatMessage {
 
     private LocalDateTime timestamp;
 
+    private String type;
+    private Double offerAmount;
+    private String stripeUrl;
+
     public Long getId() {
         return id;
     }
@@ -68,5 +72,29 @@ public class ChatMessage {
 
     public void setTimestamp(LocalDateTime timestamp) {
         this.timestamp = timestamp;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
+
+    public Double getOfferAmount() {
+        return offerAmount;
+    }
+
+    public void setOfferAmount(Double offerAmount) {
+        this.offerAmount = offerAmount;
+    }
+
+    public String getStripeUrl() {
+        return stripeUrl;
+    }
+
+    public void setStripeUrl(String stripeUrl) {
+        this.stripeUrl = stripeUrl;
     }
 }
