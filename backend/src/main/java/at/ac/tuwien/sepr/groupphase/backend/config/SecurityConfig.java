@@ -46,6 +46,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/articles").authenticated()
                 .requestMatchers("/health").permitAll()
                 .requestMatchers("/api/images/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/stripe/webhook").permitAll()  // Allow stripe webhook post requests
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtAuthorizationFilter, UsernamePasswordAuthenticationFilter.class)

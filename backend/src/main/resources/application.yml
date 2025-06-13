@@ -50,7 +50,7 @@ stripe:
   secret-key: ${STRIPE_SECRET_KEY}
   public-key: ${STRIPE_PUBLISHABLE_KEY}
   webhook:
-    secret: "insert Secret"
+    secret: whsec_86e13b161a695cc7d223be38da91429ba7aa11103debe4e3800e98a18c278797
 
 security:
   auth:
