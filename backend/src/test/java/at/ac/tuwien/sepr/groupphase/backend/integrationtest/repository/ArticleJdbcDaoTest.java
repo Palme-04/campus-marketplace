@@ -60,7 +60,7 @@ public class ArticleJdbcDaoTest {
     void search_shouldReturnCorrectListOfArticles() {
         ArticleCategory[] categories = new ArticleCategory[]{ArticleCategory.LectureScriptCopies};
         ArticleSearchDto searchDto = new ArticleSearchDto("Mitschrift", categories, -1, -1);
-        List<Article> foundArticles = articleJdbcDao.search(searchDto);
+        List<Article> foundArticles = articleJdbcDao.search(searchDto, true);
         assertThat(foundArticles.size()).isEqualTo(2);
 
         Article expected1 = new Article(-1,
@@ -75,7 +75,7 @@ public class ArticleJdbcDaoTest {
         assertThat(foundArticles).contains(expected1);
 
         searchDto = new ArticleSearchDto("Zusammenfassung", categories, -1, -1);
-        foundArticles = articleJdbcDao.search(searchDto);
+        foundArticles = articleJdbcDao.search(searchDto, true);
         assertThat(foundArticles.size()).isEqualTo(2);
 
         Article expected2 = new Article(-2,
@@ -90,7 +90,7 @@ public class ArticleJdbcDaoTest {
         assertThat(foundArticles).contains(expected2);
 
         searchDto = new ArticleSearchDto(" ", categories, -1, -1);
-        foundArticles = articleJdbcDao.search(searchDto);
+        foundArticles = articleJdbcDao.search(searchDto, true);
         assertThat(foundArticles.size()).isEqualTo(10);
     }
 

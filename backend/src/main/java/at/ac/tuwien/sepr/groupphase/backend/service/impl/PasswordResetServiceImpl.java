@@ -44,6 +44,7 @@ public class PasswordResetServiceImpl implements PasswordResetService {
     public void generateAndSendToken(String email) {
         ApplicationUser user = accountDao.findByEmail(email);
         if (user == null) {
+            LOGGER.warn("Password reset requested for non-existent email: {}", email);
             return;
         }
 

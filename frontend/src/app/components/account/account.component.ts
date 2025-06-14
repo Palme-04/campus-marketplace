@@ -8,7 +8,7 @@ import {ToastrService} from "ngx-toastr";
 import {Article, ArticleService} from "../../services/article.service";
 import {WishlistService} from "../../services/wishlist.service";
 import {environment} from "../../../environments/environment";
-import {ActivatedRoute, RouterLink} from "@angular/router";
+import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {AuthService} from "../../services/auth.service";
 import {BlocklistService} from "../../services/blocklist.service";
 import {parseInt} from "lodash";
@@ -90,6 +90,7 @@ export class AccountComponent implements OnInit {
               private reportService: ReportService,
               private http: HttpClient,
               private dialog: MatDialog,
+              private router: Router
   ) {}
 
   ngOnInit(): void {
@@ -224,6 +225,12 @@ export class AccountComponent implements OnInit {
       error: (err) => {
         console.error('Failed to load user:', err);
         this.isLoading = false;
+        if (err.status === 403 || err.status === 404) {
+          this.toastr.warning("This profile is not available.");
+          this.router.navigate(['/articles']);
+        } else {
+          this.toastr.error("Unexpected error loading user.");
+        }
       }
     });
 

@@ -44,9 +44,8 @@
               <div *ngFor="let d of details[report.reportedId]; let i = index" class="mb-3">
                     <p class="mb-1"><small>
                       <h6 class="text-muted">Report #{{ details[report.reportedId].length - i }}</h6>
-                        <strong>Report ID:</strong> {{ d.id }} |
                         <strong>Reporter:</strong> {{ userNames[d.reporterId] }} |
-                        <strong>Reporting Time:</strong> {{ d.createdAt }}
+                      <strong>Reporting Time:</strong> {{ d.createdAt | date:'medium' }}
                     </small></p>
                     <p class="mb-1"><strong>Report Message:</strong> {{ d.reportMessage }}</p>
                     <p class="mb-1">

@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ChangePasswordRequestDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.DeleteAccountRequestDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserStatus;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
@@ -103,8 +104,15 @@ public class UserEndpoint {
     public ResponseEntity<ApplicationUserDetailDto> getUserById(@PathVariable("id") int id) {
         LOGGER.info("Requested profile data of user with id: '{}'", id);
 
-
         ApplicationUserDetailDto dto = userService.findApplicationUserById(id);
+
+        boolean isAdmin = SecurityContextHolder.getContext().getAuthentication().getAuthorities().stream()
+            .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+
+        if (!isAdmin && dto.status() != UserStatus.ACTIVE) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
         return ResponseEntity.ok(dto);
     }
 

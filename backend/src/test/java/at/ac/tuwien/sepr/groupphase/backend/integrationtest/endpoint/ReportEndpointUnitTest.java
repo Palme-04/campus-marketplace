@@ -4,6 +4,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.ReportEndpoint;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.*;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.service.ReportService;
+import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -22,12 +23,14 @@ import static org.mockito.Mockito.*;
 public class ReportEndpointUnitTest {
 
     private ReportService reportService;
+    private UserService userService;
     private ReportEndpoint endpoint;
 
     @BeforeEach
     void setUp() {
         reportService = mock(ReportService.class);
-        endpoint = new ReportEndpoint(reportService);
+        userService = mock(UserService.class);
+        endpoint = new ReportEndpoint(reportService, userService);
     }
 
     @AfterEach

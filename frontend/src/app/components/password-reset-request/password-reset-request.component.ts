@@ -16,6 +16,7 @@ import {PasswordResetService} from "../../services/password-reset.service";
 export class PasswordResetRequestComponent implements OnInit {
   form: FormGroup;
   sent = false;
+  tooManyRequests = false;
 
   constructor(
     private fb: FormBuilder,
@@ -35,10 +36,17 @@ export class PasswordResetRequestComponent implements OnInit {
     this.resetService.requestPasswordReset(email).subscribe({
       next: () => {
         this.sent = true;
+        this.tooManyRequests = false;
       },
       error: err => {
         console.error('Error requesting Password Reset:', err);
-        this.sent = true;
+        if (err.status === 429) {
+          this.tooManyRequests = true;
+          this.sent = false;
+        } else {
+          this.tooManyRequests = false;
+          this.sent = true;
+        }
       }
     });
   }

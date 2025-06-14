@@ -1,6 +1,6 @@
 import {Component, OnInit} from '@angular/core';
 import {ReportDetail, ReportListEntry, ReportService, ReportUpdateDto} from "../../../services/report.service";
-import {NgClass, NgForOf, NgIf} from "@angular/common";
+import {DatePipe, NgClass, NgForOf, NgIf} from "@angular/common";
 import {RouterLink} from "@angular/router";
 import {ReportStatus} from "../../../dtos/report-status";
 import {AdminService} from "../../../services/admin.service";
@@ -11,7 +11,8 @@ import {AdminService} from "../../../services/admin.service";
     NgClass,
     RouterLink,
     NgForOf,
-    NgIf
+    NgIf,
+    DatePipe
   ],
   templateUrl: './admin-report-list.component.html',
   styleUrl: './admin-report-list.component.scss'

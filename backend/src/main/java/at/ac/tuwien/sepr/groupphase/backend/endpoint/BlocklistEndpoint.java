@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserStatus;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.service.BlocklistService;
 
@@ -66,6 +67,10 @@ public class BlocklistEndpoint {
         ApplicationUser user = (ApplicationUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         LOGGER.info("Authenticated user '{}' (ID: {}) is adding an user to his blocklist", user.getEmail(), user.getId());
 
+        if (userService.findApplicationUserById(blockId).status() != UserStatus.ACTIVE) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("You cannot block an inactive or banned user.");
+        }
+
         int userId = user.getId();
 
         service.createBlocklistEntry(userId, blockId);
@@ -79,6 +84,10 @@ public class BlocklistEndpoint {
         //        ApplicationUser user = userService.findApplicationUserByEmail(username);
         ApplicationUser user = (ApplicationUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         LOGGER.info("Authenticated user '{}' (ID: {}) is removing an user from his blocklist", user.getEmail(), user.getId());
+
+        if (userService.findApplicationUserById(blockId).status() != UserStatus.ACTIVE) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("You cannot unblock an inactive or banned user.");
+        }
 
         int userId = user.getId();
         service.deleteBlocklistEntry(userId, blockId);

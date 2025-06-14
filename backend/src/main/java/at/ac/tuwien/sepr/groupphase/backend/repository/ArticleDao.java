@@ -16,13 +16,11 @@ public interface ArticleDao {
 
     List<Article> getAllBySellerId(int sellerId);
 
-    List<Article> search(ArticleSearchDto searchParams);
+    List<Article> search(ArticleSearchDto searchParams, boolean includeInactiveUsers);
 
     int create(String title, String description, Double price, LocalDateTime createdAt, ArticleStatus status, int sellerId);
 
-    List<Article> getAll();
-
-    List<Article> getAllold();
+    List<Article> getAll(boolean includeInactiveUsers);
 
     Article update(ArticleUpdateDto dto);
 

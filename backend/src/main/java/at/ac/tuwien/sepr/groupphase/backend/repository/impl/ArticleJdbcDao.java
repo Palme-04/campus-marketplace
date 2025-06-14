@@ -65,15 +65,21 @@ public class ArticleJdbcDao implements ArticleDao {
     }
 
     @Override
-    public List<Article> search(ArticleSearchDto searchParams) {
-        StringBuilder sql = new StringBuilder("SELECT * FROM article WHERE 1=1");
+    public List<Article> search(ArticleSearchDto searchParams, boolean includeInactiveUsers) {
+
+        StringBuilder sql = new StringBuilder();
+        if (includeInactiveUsers) {
+            sql.append("SELECT a.* FROM article a JOIN app_user u ON a.seller_id = u.id WHERE 1=1");
+        } else {
+            sql.append("SELECT a.* FROM article a JOIN app_user u ON a.seller_id = u.id WHERE u.status = 'ACTIVE'");
+        }
 
         // tokenize searchTerm (nach Leerzeichen)
         List<Object> args = new ArrayList<>();
         if (searchParams.searchTerm() != null && !searchParams.searchTerm().isBlank()) {
             String[] tokens = searchParams.searchTerm().trim().split("\\s+");
             for (String token : tokens) {
-                sql.append(" AND (LOWER(title) LIKE ? OR LOWER(description) LIKE ?)");
+                sql.append(" AND (LOWER(a.title) LIKE ? OR LOWER(a.description) LIKE ?)");
                 String likePattern = "%" + token.toLowerCase() + "%";
                 args.add(likePattern);
                 args.add(likePattern);
@@ -158,14 +164,10 @@ public class ArticleJdbcDao implements ArticleDao {
     }
 
     @Override
-    public List<Article> getAll() {
-        String sql = "SELECT a.* FROM article a JOIN app_user u ON a.seller_id = u.id WHERE u.status = 'ACTIVE'";
-        return jdbcTemplate.query(sql, this::mapRow);
-    }
-
-    @Override
-    public List<Article> getAllold() {
-        String sql = "SELECT * FROM article";
+    public List<Article> getAll(boolean includeInactiveUsers) {
+        String sql = includeInactiveUsers
+            ? "SELECT * FROM article"
+            : "SELECT a.* FROM article a JOIN app_user u ON a.seller_id = u.id WHERE u.status = 'ACTIVE'";
         return jdbcTemplate.query(sql, this::mapRow);
     }
 

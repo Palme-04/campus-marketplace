@@ -5,8 +5,10 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportListEntryDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportSingleUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserStatus;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.service.ReportService;
+import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -27,9 +29,11 @@ import java.util.Map;
 public class ReportEndpoint {
 
     private final ReportService service;
+    private final UserService userService;
 
-    public ReportEndpoint(ReportService service) {
+    public ReportEndpoint(ReportService service, UserService userService) {
         this.service = service;
+        this.userService = userService;
     }
 
     @GetMapping
@@ -65,6 +69,11 @@ public class ReportEndpoint {
     public ResponseEntity<?> createReport(
         @RequestBody ReportCreateDto dto
     ) {
+
+        if (userService.findApplicationUserById(dto.reportedId()).status() != UserStatus.ACTIVE) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("You cannot report an inactive or banned user.");
+        }
+
         ApplicationUser user = (ApplicationUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         int userId = user.getId();
 

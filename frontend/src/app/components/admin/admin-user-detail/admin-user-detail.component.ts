@@ -2,7 +2,7 @@ import {Component, OnInit} from '@angular/core';
 import {User} from "../../../services/user.service";
 import {AdminService} from "../../../services/admin.service";
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
-import {NgClass, NgForOf, NgIf} from "@angular/common";
+import {DatePipe, NgClass, NgForOf, NgIf} from "@angular/common";
 import {environment} from "../../../../environments/environment";
 import {UserStatus} from "../../../dtos/user-status";
 import {ConfirmActionDialogComponent} from "../adminConfirmDialogWindow/confirm-action-dialog.component";
@@ -18,7 +18,8 @@ import {ReportStatus} from "../../../dtos/report-status";
     NgIf,
     NgClass,
     NgForOf,
-    RouterLink
+    RouterLink,
+    DatePipe
   ],
   templateUrl: './admin-user-detail.component.html',
   styleUrl: './admin-user-detail.component.scss'
