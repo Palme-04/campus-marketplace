@@ -23,7 +23,6 @@ public class ChatMessageJdbcDaoImpl implements ChatMessageJdbcDao {
 
     @Override
     public void save(ChatMessage message) {
-        // find or create chat_id
         Long chatId = findOrCreateChat(message.getSenderId(), message.getRecipientId(), message.getArticleId());
 
         jdbcTemplate.update("""
@@ -54,22 +53,12 @@ public class ChatMessageJdbcDaoImpl implements ChatMessageJdbcDao {
         }, chatId);
     }
 
-    private Long findChatId(Long user1, Long user2, Long articleId) {
-        return jdbcTemplate.query("""
-            SELECT id FROM chat
-            WHERE article_id = ?
-            AND ((user1_id = ? AND user2_id = ?) OR (user1_id = ? AND user2_id = ?))
-        """, rs -> rs.next() ? rs.getLong("id") : null,
-            articleId, user1, user2, user2, user1);
-    }
-
-    private Long findOrCreateChat(Long sender, Long recipient, Long articleId) {
-        Long existing = findChatId(sender, recipient, articleId);
+    public Long findOrCreateChat(Long user1, Long user2, Long articleId) {
+        Long existing = findChatId(user1, user2, articleId);
         if (existing != null) {
             return existing;
         }
 
-        // insert and return new ID
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbcTemplate.update(con -> {
             PreparedStatement ps = con.prepareStatement("""
@@ -77,10 +66,19 @@ public class ChatMessageJdbcDaoImpl implements ChatMessageJdbcDao {
                 VALUES (?, ?, ?)
                 """, Statement.RETURN_GENERATED_KEYS);
             ps.setLong(1, articleId);
-            ps.setLong(2, sender);
-            ps.setLong(3, recipient);
+            ps.setLong(2, user1);
+            ps.setLong(3, user2);
             return ps;
         }, keyHolder);
         return keyHolder.getKey().longValue();
+    }
+
+    private Long findChatId(Long user1, Long user2, Long articleId) {
+        return jdbcTemplate.query("""
+            SELECT id FROM chat
+            WHERE article_id = ?
+            AND ((user1_id = ? AND user2_id = ?) OR (user1_id = ? AND user2_id = ?))
+        """, rs -> rs.next() ? rs.getLong("id") : null,
+            articleId, user1, user2, user2, user1);
     }
 }

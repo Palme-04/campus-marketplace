@@ -33,7 +33,7 @@ export class ChatListComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    // Reagiere reaktiv auf Navigation innerhalb der gleichen Komponente
+
     this.route.paramMap.subscribe(() => {
       this.loadChatsAndSelect();
     });
@@ -43,12 +43,28 @@ export class ChatListComponent implements OnInit {
     const recipientId = Number(this.route.snapshot.paramMap.get('recipientId'));
     const articleId = Number(this.route.snapshot.paramMap.get('articleId'));
 
+    if (recipientId && articleId) {
+
+      this.http.post(`${environment.backendUrl}/api/chats/start`, null, {
+        params: {
+          articleId: articleId.toString(),
+          recipientId: recipientId.toString()
+        }
+      }).subscribe(() => {
+        this.refreshChatList(recipientId, articleId);
+      });
+    } else {
+      this.refreshChatList();
+    }
+  }
+
+  private refreshChatList(recipientId?: number, articleId?: number) {
     this.http.get<ChatOverview[]>(`${environment.backendUrl}/api/chats`).subscribe(data => {
       this.chats = data;
 
-      const matching = data.find(
-          c => c.conversationPartnerId === recipientId && c.articleId === articleId
-      );
+      const matching = recipientId && articleId
+        ? data.find(c => c.conversationPartnerId === recipientId && c.articleId === articleId)
+        : null;
 
       if (matching) {
         this.selectedChat = matching;
@@ -65,6 +81,7 @@ export class ChatListComponent implements OnInit {
       }
     });
   }
+
 
   openChat(chat: ChatOverview) {
     if (
