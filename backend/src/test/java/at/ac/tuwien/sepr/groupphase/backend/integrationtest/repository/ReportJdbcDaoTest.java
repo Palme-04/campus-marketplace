@@ -49,7 +49,7 @@ public class ReportJdbcDaoTest {
         assertThat(reports.getFirst().reporterId()).isEqualTo(-2);
         assertThat(reports.getFirst().reportMessage()).isEqualTo("String reportMessage");
         assertThat(reports.getFirst().status()).isEqualTo(ReportStatus.PENDING);
-        assertThat(reports.getFirst().violations()).containsExactlyInAnyOrder(1, 3, 4);
+        assertThat(reports.getFirst().violations()).containsExactlyInAnyOrder("Inappropriate Content", "Harassment / Spam", "Prohibited Items");
     }
 
 }

@@ -33,27 +33,27 @@ public class ReportJdbcDao implements ReportDao {
                    COUNT(*) AS report_count,
                    CASE WHEN MIN(status) = 'PENDING' THEN 'PENDING'
                         ELSE 'RESOLVED' END AS status,
-                   MAX(violation_1) AS has_violation_1,
-                   MAX(violation_2) AS has_violation_2,
-                   MAX(violation_3) AS has_violation_3,
-                   MAX(violation_4) AS has_violation_4
+                   MAX(violationInappropriateContent) AS has_violation_1,
+                   MAX(violationFraudulentActivity) AS has_violation_2,
+                   MAX(violationHarassmentSpam) AS has_violation_3,
+                   MAX(violationProhibitedItems) AS has_violation_4
             FROM report
             GROUP BY reported_id
             ORDER BY MAX(created_at) DESC
             """;
         return jdbc.query(sql, (rs, rn) -> {
-            List<Integer> violations = new ArrayList<>();
+            List<String> violations = new ArrayList<>();
             if (rs.getBoolean("has_violation_1")) {
-                violations.add(1);
+                violations.add("Inappropriate Content");
             }
             if (rs.getBoolean("has_violation_2")) {
-                violations.add(2);
+                violations.add("Fraudulent Activity");
             }
             if (rs.getBoolean("has_violation_3")) {
-                violations.add(3);
+                violations.add("Harassment / Spam");
             }
             if (rs.getBoolean("has_violation_4")) {
-                violations.add(4);
+                violations.add("Prohibited Items");
             }
 
             return new ReportListEntryDto(
@@ -88,7 +88,7 @@ public class ReportJdbcDao implements ReportDao {
     @Override
     public int create(ReportCreateDto reportToCreate) {
         String sql = """
-        INSERT INTO report (reported_id, reporter_id, report_message, status, created_at, violation_1, violation_2, violation_3, violation_4)
+        INSERT INTO report (reported_id, reporter_id, report_message, status, created_at, violationInappropriateContent, violationFraudulentActivity, violationHarassmentSpam, violationProhibitedItems)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             """;
 
@@ -101,10 +101,10 @@ public class ReportJdbcDao implements ReportDao {
             ps.setString(3, reportToCreate.reportMessage());
             ps.setObject(4, reportToCreate.status().name());
             ps.setObject(5, reportToCreate.createdAt());
-            ps.setBoolean(6, reportToCreate.violation1());
-            ps.setBoolean(7, reportToCreate.violation2());
-            ps.setBoolean(8, reportToCreate.violation3());
-            ps.setBoolean(9, reportToCreate.violation4());
+            ps.setBoolean(6, reportToCreate.violationInappropriateContent());
+            ps.setBoolean(7, reportToCreate.violationFraudulentActivity());
+            ps.setBoolean(8, reportToCreate.violationHarassmentSpam());
+            ps.setBoolean(9, reportToCreate.violationProhibitedItems());
             return ps;
         }, keyHolder);
 
@@ -115,24 +115,24 @@ public class ReportJdbcDao implements ReportDao {
     public List<ReportDetailDto> getReportsByReportedId(int reportedId) {
         String sql = """
         SELECT id, reporter_id, report_message, status, created_at,
-               violation_1, violation_2, violation_3, violation_4
+               violationInappropriateContent, violationFraudulentActivity, violationHarassmentSpam, violationProhibitedItems
           FROM report
          WHERE reported_id = ?
          ORDER BY created_at DESC
             """;
         return jdbc.query(sql, ps -> ps.setInt(1, reportedId), (rs, rn) -> {
-            List<Integer> violations = new ArrayList<>();
-            if (rs.getBoolean("violation_1")) {
-                violations.add(1);
+            List<String> violations = new ArrayList<>();
+            if (rs.getBoolean("violationInappropriateContent")) {
+                violations.add("Inappropriate Content");
             }
-            if (rs.getBoolean("violation_2")) {
-                violations.add(2);
+            if (rs.getBoolean("violationFraudulentActivity")) {
+                violations.add("Fraudulent Activity");
             }
-            if (rs.getBoolean("violation_3")) {
-                violations.add(3);
+            if (rs.getBoolean("violationHarassmentSpam")) {
+                violations.add("Harassment / Spam");
             }
-            if (rs.getBoolean("violation_4")) {
-                violations.add(4);
+            if (rs.getBoolean("violationProhibitedItems")) {
+                violations.add("Prohibited Items");
             }
             return new ReportDetailDto(
                 rs.getInt("id"),

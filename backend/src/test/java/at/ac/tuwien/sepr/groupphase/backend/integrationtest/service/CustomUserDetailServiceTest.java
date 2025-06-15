@@ -325,12 +325,20 @@ class CustomUserDetailServiceTest {
         String rawPassword = "password123";
         String encodedPassword = "$2a$10$encodedPassword";
 
-        ApplicationUserDetailDto user = new ApplicationUserDetailDto(
+        ApplicationUserDetailDto userDto = new ApplicationUserDetailDto(
             userId, "testuser", email, "ROLE_USER", UserStatus.ACTIVE, null,
             "1010", "Vienna", "Test", "User", "desc"
         );
 
-        when(accountJdbcDao.getById(userId)).thenReturn(user);
+        when(accountJdbcDao.getById(userId)).thenReturn(userDto);
+
+        ApplicationUser user = new ApplicationUser();
+        user.setEmail(email);
+        user.setPassword(encodedPassword);
+        user.setRole("ROLE_USER");
+        user.setStatus(UserStatus.ACTIVE);
+
+        when(accountJdbcDao.findById(userId)).thenReturn(user);
         when(accountJdbcDao.findByEmail(email)).thenReturn(new ApplicationUser(userId, "testuser", email, encodedPassword, "ROLE_USER", UserStatus.ACTIVE, null, null, "1010", "Vienna", "desc", "Test", "User"));
         when(passwordEncoder.matches(rawPassword, encodedPassword)).thenReturn(true);
 
@@ -375,6 +383,7 @@ class CustomUserDetailServiceTest {
         user.setEmail(email);
         user.setPassword(encodedOldPassword);
         user.setRole("ROLE_USER");
+        user.setStatus(UserStatus.ACTIVE);
 
         when(accountJdbcDao.getById(userId)).thenReturn(userDto);
         when(accountJdbcDao.findByEmail(email)).thenReturn(user);

@@ -4,5 +4,5 @@ public record ReportListEntryDto(
     int reportedId,
     long reportCount,
     ReportStatus status,
-    java.util.List<Integer> violations) {
+    java.util.List<String> violations) {
 }

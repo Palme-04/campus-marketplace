@@ -5,6 +5,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserDetailDt
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ChangePasswordRequestDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.DeleteAccountRequestDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserStatus;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
@@ -147,7 +148,7 @@ public class UserEndpointTest {
     void getUserById_existingId_shouldReturnUserProfile() {
         // Arrange
         int userId = 4;
-        ApplicationUserDetailDto dto = new ApplicationUserDetailDto(userId,  null,"byid@example.com", null, null, null, null, null, null, null, null);
+        ApplicationUserDetailDto dto = new ApplicationUserDetailDto(userId,  null,"byid@example.com", null, UserStatus.ACTIVE, null, null, null, null, null, null);
 
 
         when(userService.findApplicationUserById(userId)).thenReturn(dto);

@@ -84,10 +84,10 @@ CREATE TABLE IF NOT EXISTS report (
                                       report_message CLOB,
                                       status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
                                       created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                                      violation_1 BOOLEAN NOT NULL,
-                                      violation_2 BOOLEAN NOT NULL,
-                                      violation_3 BOOLEAN NOT NULL,
-                                      violation_4 BOOLEAN NOT NULL
+                                      violationInappropriateContent BOOLEAN NOT NULL,
+                                      violationFraudulentActivity BOOLEAN NOT NULL,
+                                      violationHarassmentSpam BOOLEAN NOT NULL,
+                                      violationProhibitedItems BOOLEAN NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS blocklist_map (

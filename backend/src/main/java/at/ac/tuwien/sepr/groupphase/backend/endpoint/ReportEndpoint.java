@@ -83,10 +83,10 @@ public class ReportEndpoint {
             dto.reportMessage(),
             null,
             null,
-            dto.violation1(),
-            dto.violation2(),
-            dto.violation3(),
-            dto.violation4()
+            dto.violationInappropriateContent(),
+            dto.violationFraudulentActivity(),
+            dto.violationHarassmentSpam(),
+            dto.violationProhibitedItems()
         );
 
         int id = service.createReport(dto1);

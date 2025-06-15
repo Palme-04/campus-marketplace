@@ -49,10 +49,10 @@ public class ReportServiceImpl implements ReportService {
             dto.reportMessage(),
             ReportStatus.PENDING,
             LocalDateTime.now(),
-            dto.violation1(),
-            dto.violation2(),
-            dto.violation3(),
-            dto.violation4()
+            dto.violationInappropriateContent(),
+            dto.violationFraudulentActivity(),
+            dto.violationHarassmentSpam(),
+            dto.violationProhibitedItems()
         );
 
         return dao.create(toCreate);

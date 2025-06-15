@@ -9,7 +9,7 @@ export interface ReportListEntry {
   reportMessage: string;
   reportCount:   number;
   status:        ReportStatus;
-  violations:    number[];
+  violations:    string[];
 }
 
 export interface ReportUpdateDto {
@@ -21,10 +21,10 @@ export interface ReportUpdateDto {
 export interface ReportCreateDto {
   reportedId:    number;
   reportMessage: string;
-  violation1:    boolean;
-  violation2:    boolean;
-  violation3:    boolean;
-  violation4:    boolean;
+  violationInappropriateContent:    boolean;
+  violationFraudulentActivity:    boolean;
+  violationHarassmentSpam:    boolean;
+  violationProhibitedItems:    boolean;
 }
 
 export interface ReportDetail {
@@ -33,7 +33,7 @@ export interface ReportDetail {
   reportMessage: string;
   status:        ReportStatus;
   createdAt:     string;
-  violations:    number[];
+  violations:    string[];
 }
 
 @Injectable({

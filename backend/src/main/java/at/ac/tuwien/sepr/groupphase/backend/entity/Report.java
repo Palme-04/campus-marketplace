@@ -11,10 +11,10 @@ public record Report(
      String reportMessage,
      ReportStatus status,
      LocalDateTime createdAt,
-     boolean violation1,
-     boolean violation2,
-     boolean violation3,
-     boolean violation4
+     boolean violationInappropriateContent,
+     boolean violationFraudulentActivity,
+     boolean violationHarassmentSpam,
+     boolean violationProhibitedItems
 ) {
 }
 

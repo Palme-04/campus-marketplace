@@ -35,7 +35,7 @@ INSERT INTO article (id, title, description, price, created_at, status, category
                                                                                                  (-10, 'Diskrete Mathematik Mitschrift', 'Mitschrift und Übungsangaben mit Lösungen.', 9.70, '2025-05-19 12:00:00', 'AVAILABLE', 'LectureScriptCopies', -8);
 
 -- Reports
-INSERT INTO report (reported_id, reporter_id, report_message, status, violation_1, violation_2, violation_3, violation_4) VALUES
+INSERT INTO report (reported_id, reporter_id, report_message, status, violationInappropriateContent, violationFraudulentActivity, violationHarassmentSpam, violationProhibitedItems) VALUES
                                                                                                                               (-8, -4, 'Spam', 'PENDING', TRUE, FALSE, TRUE, FALSE),
                                                                                                                               (-8, -5, 'Spam', 'PENDING', FALSE, FALSE, TRUE, FALSE),
                                                                                                                               (-8, -6, 'Spam', 'PENDING', TRUE, TRUE, FALSE, FALSE),
