@@ -38,7 +38,8 @@ public class ReportJdbcDaoTest {
         true,
         false,
         true,
-            true
+            true,
+            null
         );
 
         dao.create(reportCreateDto);

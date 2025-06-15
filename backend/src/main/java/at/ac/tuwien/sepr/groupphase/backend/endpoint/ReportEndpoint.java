@@ -7,6 +7,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserStatus;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.service.ArticleService;
 import at.ac.tuwien.sepr.groupphase.backend.service.ReportService;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
 import org.springframework.http.HttpStatus;
@@ -30,10 +31,12 @@ public class ReportEndpoint {
 
     private final ReportService service;
     private final UserService userService;
+    private final ArticleService articleService;
 
-    public ReportEndpoint(ReportService service, UserService userService) {
+    public ReportEndpoint(ReportService service, UserService userService, ArticleService articleService) {
         this.service = service;
         this.userService = userService;
+        this.articleService = articleService;
     }
 
     @GetMapping
@@ -74,6 +77,10 @@ public class ReportEndpoint {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body("You cannot report an inactive or banned user.");
         }
 
+        if (dto.articleId() != null && articleService.getArticleById(dto.articleId()) == null) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Cannot report non-existing or unavailable article.");
+        }
+
         ApplicationUser user = (ApplicationUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         int userId = user.getId();
 
@@ -86,7 +93,8 @@ public class ReportEndpoint {
             dto.violationInappropriateContent(),
             dto.violationFraudulentActivity(),
             dto.violationHarassmentSpam(),
-            dto.violationProhibitedItems()
+            dto.violationProhibitedItems(),
+            dto.articleId()
         );
 
         int id = service.createReport(dto1);

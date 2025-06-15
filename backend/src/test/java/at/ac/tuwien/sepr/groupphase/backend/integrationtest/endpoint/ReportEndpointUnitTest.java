@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.ReportEndpoint;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.*;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.service.ArticleService;
 import at.ac.tuwien.sepr.groupphase.backend.service.ReportService;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
 import org.junit.jupiter.api.AfterEach;
@@ -25,12 +26,14 @@ public class ReportEndpointUnitTest {
     private ReportService reportService;
     private UserService userService;
     private ReportEndpoint endpoint;
+    private ArticleService articleService;
 
     @BeforeEach
     void setUp() {
         reportService = mock(ReportService.class);
         userService = mock(UserService.class);
-        endpoint = new ReportEndpoint(reportService, userService);
+        articleService = mock(ArticleService.class);
+        endpoint = new ReportEndpoint(reportService, userService, articleService);
     }
 
     @AfterEach
@@ -56,7 +59,7 @@ public class ReportEndpointUnitTest {
     @Test
     void getAllReports_shouldReturnList() {
         var reports = List.of(
-            new ReportListEntryDto(1, 2L, ReportStatus.PENDING, List.of("Inappropriate Content", "Harassment / Spam"))
+            new ReportListEntryDto(1, 2L, ReportStatus.PENDING, List.of("Inappropriate Content", "Harassment / Spam"), List.of(1,2))
         );
         when(reportService.getAllReports()).thenReturn(reports);
 
@@ -101,7 +104,7 @@ public class ReportEndpointUnitTest {
     @Test
     void getReportsForUser_shouldReturnList() {
         var details = List.of(
-            new ReportDetailDto(1, 99, "test", ReportStatus.PENDING, LocalDateTime.now(), List.of("Inappropriate Content", "Fraudulent Activity"))
+            new ReportDetailDto(1, 99, "test", ReportStatus.PENDING, LocalDateTime.now(), List.of("Inappropriate Content", "Fraudulent Activity"), null)
         );
         when(reportService.getReportsForUser(99)).thenReturn(details);
 
@@ -117,7 +120,7 @@ public class ReportEndpointUnitTest {
         mockAuthenticatedUser(88);
         var input = new ReportCreateDto(
             10, 0, "test report", null, null,
-            true, false, true, false
+            true, false, true, false, null
         );
 
         var activeUserDto = new ApplicationUserDetailDto(
@@ -130,7 +133,7 @@ public class ReportEndpointUnitTest {
 
         var expected = new ReportCreateDto(
             10, 88, "test report", null, null,
-            true, false, true, false
+            true, false, true, false, null
         );
 
         when(reportService.createReport(expected)).thenReturn(1234);

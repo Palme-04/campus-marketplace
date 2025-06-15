@@ -9,11 +9,13 @@ import {UserService} from "../../../services/user.service";
 import {PaymentService} from "../../../services/payment.service";
 import {loadStripe} from "@stripe/stripe-js";
 import {ToastrService} from "ngx-toastr";
+import {ReportService} from "../../../services/report.service";
+import {FormsModule} from "@angular/forms";
 
 @Component({
   selector: 'app-article-detail',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, FormsModule],
   templateUrl: './article-detail.component.html',
   styleUrl: './article-detail.component.scss'
 })
@@ -26,6 +28,11 @@ export class ArticleDetailComponent implements OnInit {
   isOwnArticle: boolean = false;
   stripeAccountSetupComplete: boolean = true;
 
+  modalOpen = false;
+  reportViolations = ['Inappropriate Content', 'Fraudulent Activity', 'Harassment / Spam', 'Prohibited Items'];
+  selectedViolations: boolean[] = new Array(4).fill(false);
+  reportMessage: string = '';
+
   constructor(
     private route: ActivatedRoute,
     private articleService: ArticleService,
@@ -33,7 +40,8 @@ export class ArticleDetailComponent implements OnInit {
     private authService: AuthService,
     private toastr: ToastrService,
     private userService: UserService,
-    private paymentService: PaymentService
+    private paymentService: PaymentService,
+    private reportService: ReportService
   ) {}
 
   ngOnInit(): void {
@@ -115,5 +123,46 @@ export class ArticleDetailComponent implements OnInit {
           }
         }
       });
+  }
+
+  openReportModal(): void {
+    this.modalOpen = true;
+    this.selectedViolations = [false, false, false, false];
+    this.reportMessage = '';
+  }
+
+  closeReportModal(): void {
+    this.modalOpen = false;
+  }
+
+  onViolationToggle(index: number, event: Event): void {
+    const checkbox = event.target as HTMLInputElement;
+    this.selectedViolations[index] = checkbox.checked;
+  }
+
+  submitReport(): void {
+    if (!this.article) return;
+
+    const dto = {
+      reportedId: this.article.seller.id,
+      reportMessage: this.reportMessage,
+      violationInappropriateContent: this.selectedViolations[0],
+      violationFraudulentActivity: this.selectedViolations[1],
+      violationHarassmentSpam: this.selectedViolations[2],
+      violationProhibitedItems: this.selectedViolations[3],
+      articleId: this.article.id
+    };
+
+    this.reportService.createReport(dto).subscribe({
+      next: () => {
+        this.toastr.success("Report successfully submitted!");
+      },
+      error: err => {
+        console.error("Error submitting report:", err);
+        this.toastr.error("Failed to submit report.");
+      }
+    });
+
+    this.closeReportModal();
   }
 }

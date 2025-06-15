@@ -84,6 +84,9 @@
                     <ng-template #noVio>None</ng-template>
                   </p>
                   <p><strong>Number of Reports:</strong> {{ report.reportCount }}</p>
+                  <p *ngIf="report.reportedArticleIds?.length">
+                    <strong>Reported Article IDs:</strong> {{ report.reportedArticleIds.join(', ') }}
+                  </p>
                   <p>
                     <strong>Status: </strong>
                     <span [ngClass]="{
@@ -110,6 +113,10 @@
                     <strong>Reporting Time:</strong> {{ d.createdAt | date:'medium' }}
                   </small></p>
                   <p class="mb-1"><strong>Report Message:</strong> {{ d.reportMessage }}</p>
+                  <p *ngIf="d.articleId">
+                    <strong>Article: </strong>
+                    <a [routerLink]="['/admin/articles', d.articleId]">#{{ d.articleId }}</a>
+                  </p>
                   <p class="mb-1">
                     <strong>Violation(s): </strong>
                     <span *ngIf="d.violations.length; else noneTpl">{{ d.violations.join(', ') }}</span>

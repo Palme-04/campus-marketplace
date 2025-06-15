@@ -10,6 +10,7 @@ export interface ReportListEntry {
   reportCount:   number;
   status:        ReportStatus;
   violations:    string[];
+  reportedArticleIds?: number[];
 }
 
 export interface ReportUpdateDto {
@@ -25,6 +26,7 @@ export interface ReportCreateDto {
   violationFraudulentActivity:    boolean;
   violationHarassmentSpam:    boolean;
   violationProhibitedItems:    boolean;
+  articleId?:    number;
 }
 
 export interface ReportDetail {
@@ -34,6 +36,7 @@ export interface ReportDetail {
   status:        ReportStatus;
   createdAt:     string;
   violations:    string[];
+  articleId?: number;
 }
 
 @Injectable({

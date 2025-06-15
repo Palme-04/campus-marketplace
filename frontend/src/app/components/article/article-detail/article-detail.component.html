@@ -84,10 +84,51 @@
               <button *ngIf="canEdit" class="btn btn-outline-primary" [routerLink]="['/articles', article.id, 'edit']">
                 <i class="bi bi-pencil"></i> Edit Article
               </button>
+              <button *ngIf="!isOwnArticle" class="btn btn-outline-danger" (click)="openReportModal()">
+                <i class="bi bi-flag"></i> Report Article
+              </button>
               <button *ngIf="stripeAccountSetupComplete" class="btn btn-outline-secondary" (click)="buyProduct()">
                 <i class="bi fa-money-bill-transfer"></i> Buy Article
               </button>
             </div>
+
+            <div *ngIf="modalOpen" class="modal-backdrop">
+              <div class="modal-box">
+                <h4>Report User</h4>
+                <p>Select reason(s) for reporting this user:</p>
+
+                <!-- Checkbox list with index -->
+                <div *ngFor="let reason of reportViolations; let i = index" class="form-check">
+                  <input
+                    type="checkbox"
+                    class="form-check-input"
+                    [id]="'violation-' + i"
+                    [checked]="selectedViolations[i]"
+                    (change)="onViolationToggle(i, $event)">
+                  <label class="form-check-label" [for]="'violation-' + i">{{ reason }}</label>
+                </div>
+
+                <!-- Optional message -->
+                <div class="mt-3">
+                  <label for="reportMessage">Optional message:</label>
+                  <textarea
+                    id="reportMessage"
+                    class="form-control"
+                    [(ngModel)]="reportMessage"
+                    rows="3"
+                    placeholder="Describe the issue (optional)"></textarea>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-3">
+                  <button class="btn btn-secondary btn-sm" (click)="closeReportModal()">Cancel</button>
+                  <button
+                    class="btn btn-danger btn-sm"
+                    [disabled]="!selectedViolations.includes(true)"
+                    (click)="submitReport()">Submit</button>
+                </div>
+              </div>
+            </div>
+
           </div>
         </div>
       </div>

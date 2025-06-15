@@ -6,6 +6,7 @@ public record ReportDetailDto(
     String reportMessage,
     ReportStatus status,
     java.time.LocalDateTime createdAt,
-    java.util.List<String> violations
+    java.util.List<String> violations,
+    Integer articleId
 ) {
 }

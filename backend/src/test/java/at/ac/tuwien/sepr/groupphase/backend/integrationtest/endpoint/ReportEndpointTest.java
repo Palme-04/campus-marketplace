@@ -66,7 +66,7 @@ public class ReportEndpointTest {
             "This is inappropriate",
             ReportStatus.PENDING,
             LocalDateTime.of(2025, 5, 20, 12, 30),
-            true, false, false, false
+            true, false, false, false, null
         );
 
 

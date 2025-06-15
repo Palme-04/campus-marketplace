@@ -36,7 +36,8 @@ public class ReportServiceTest {
             true,
             false,
             true,
-            true
+            true,
+            null
         );
         service.createReport(reportCreateDto);
 
@@ -57,7 +58,8 @@ public class ReportServiceTest {
             true,
             false,
             true,
-            true
+            true,
+            null
         );
         Exception exception = null;
         try{

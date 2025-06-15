@@ -52,7 +52,8 @@ public class ReportServiceImpl implements ReportService {
             dto.violationInappropriateContent(),
             dto.violationFraudulentActivity(),
             dto.violationHarassmentSpam(),
-            dto.violationProhibitedItems()
+            dto.violationProhibitedItems(),
+            dto.articleId()
         );
 
         return dao.create(toCreate);

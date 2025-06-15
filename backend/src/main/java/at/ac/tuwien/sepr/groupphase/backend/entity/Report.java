@@ -14,7 +14,8 @@ public record Report(
      boolean violationInappropriateContent,
      boolean violationFraudulentActivity,
      boolean violationHarassmentSpam,
-     boolean violationProhibitedItems
+     boolean violationProhibitedItems,
+     Integer articleId
 ) {
 }
 

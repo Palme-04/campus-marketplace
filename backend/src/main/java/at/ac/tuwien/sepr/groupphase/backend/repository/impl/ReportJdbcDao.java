@@ -7,6 +7,8 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportSingleUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportStatus;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ReportDao;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
@@ -19,6 +21,8 @@ import java.util.Objects;
 
 @Repository
 public class ReportJdbcDao implements ReportDao {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(ReportJdbcDao.class);
 
     private final JdbcTemplate jdbc;
 
@@ -36,7 +40,8 @@ public class ReportJdbcDao implements ReportDao {
                    MAX(violationInappropriateContent) AS has_violation_1,
                    MAX(violationFraudulentActivity) AS has_violation_2,
                    MAX(violationHarassmentSpam) AS has_violation_3,
-                   MAX(violationProhibitedItems) AS has_violation_4
+                   MAX(violationProhibitedItems) AS has_violation_4,
+                   LISTAGG(CAST(COALESCE(article_id, 0) AS VARCHAR), ',') AS article_ids
             FROM report
             GROUP BY reported_id
             ORDER BY MAX(created_at) DESC
@@ -56,11 +61,27 @@ public class ReportJdbcDao implements ReportDao {
                 violations.add("Prohibited Items");
             }
 
+            List<Integer> articleIds = new ArrayList<>();
+            String articleIdsRaw = rs.getString("article_ids");
+            if (articleIdsRaw != null && !articleIdsRaw.isBlank()) {
+                for (String s : articleIdsRaw.split(",")) {
+                    try {
+                        int id = Integer.parseInt(s.trim());
+                        if (id != 0) {
+                            articleIds.add(id);
+                        }
+                    } catch (NumberFormatException ex) {
+                        LOGGER.warn("Invalid article ID in report: {}", s, ex);
+                    }
+                }
+            }
+
             return new ReportListEntryDto(
                 rs.getInt("reported_id"),
                 rs.getLong("report_count"),
                 ReportStatus.valueOf(rs.getString("status")),
-                violations
+                violations,
+                articleIds
             );
         });
     }
@@ -88,8 +109,8 @@ public class ReportJdbcDao implements ReportDao {
     @Override
     public int create(ReportCreateDto reportToCreate) {
         String sql = """
-        INSERT INTO report (reported_id, reporter_id, report_message, status, created_at, violationInappropriateContent, violationFraudulentActivity, violationHarassmentSpam, violationProhibitedItems)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO report (reported_id, reporter_id, report_message, status, created_at, violationInappropriateContent, violationFraudulentActivity, violationHarassmentSpam, violationProhibitedItems, article_id)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """;
 
         KeyHolder keyHolder = new GeneratedKeyHolder();
@@ -105,6 +126,11 @@ public class ReportJdbcDao implements ReportDao {
             ps.setBoolean(7, reportToCreate.violationFraudulentActivity());
             ps.setBoolean(8, reportToCreate.violationHarassmentSpam());
             ps.setBoolean(9, reportToCreate.violationProhibitedItems());
+            if (reportToCreate.articleId() != null) {
+                ps.setInt(10, reportToCreate.articleId());
+            } else {
+                ps.setNull(10, java.sql.Types.BIGINT);
+            }
             return ps;
         }, keyHolder);
 
@@ -115,7 +141,7 @@ public class ReportJdbcDao implements ReportDao {
     public List<ReportDetailDto> getReportsByReportedId(int reportedId) {
         String sql = """
         SELECT id, reporter_id, report_message, status, created_at,
-               violationInappropriateContent, violationFraudulentActivity, violationHarassmentSpam, violationProhibitedItems
+               violationInappropriateContent, violationFraudulentActivity, violationHarassmentSpam, violationProhibitedItems, article_id
           FROM report
          WHERE reported_id = ?
          ORDER BY created_at DESC
@@ -140,7 +166,8 @@ public class ReportJdbcDao implements ReportDao {
                 rs.getString("report_message"),
                 ReportStatus.valueOf(rs.getString("status")),
                 rs.getTimestamp("created_at").toLocalDateTime(),
-                violations
+                violations,
+                rs.getObject("article_id", Integer.class)
             );
         });
     }

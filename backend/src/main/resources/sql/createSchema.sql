@@ -87,7 +87,8 @@ CREATE TABLE IF NOT EXISTS report (
                                       violationInappropriateContent BOOLEAN NOT NULL,
                                       violationFraudulentActivity BOOLEAN NOT NULL,
                                       violationHarassmentSpam BOOLEAN NOT NULL,
-                                      violationProhibitedItems BOOLEAN NOT NULL
+                                      violationProhibitedItems BOOLEAN NOT NULL,
+                                      article_id BIGINT NULL
 );
 
 CREATE TABLE IF NOT EXISTS blocklist_map (
@@ -146,6 +147,8 @@ ALTER TABLE report
     ADD FOREIGN KEY (reported_id) REFERENCES app_user(id);
 ALTER TABLE report
     ADD FOREIGN KEY (reporter_id) REFERENCES app_user(id);
+ALTER TABLE report
+    ADD FOREIGN KEY (article_id) REFERENCES article(id);
 
 ALTER TABLE blocklist_map
     ADD FOREIGN KEY (user_id) REFERENCES app_user(id);
