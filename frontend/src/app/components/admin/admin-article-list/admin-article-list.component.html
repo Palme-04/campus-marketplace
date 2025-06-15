@@ -41,15 +41,6 @@
 
       <div class="col-md-8 col-lg-9 ps-4">
         <div *ngFor="let article of articles" class="card mb-1" [ngClass]="{'opacity-50': article.status === 'SOLD'}">
-          <div class="d-flex flex-column position-absolute end-0 mt-5 me-3">
-            <button *ngIf="currentUserId !== article.sellerId"
-                    (click)="toggleWishlist(article)"
-                    [class.text-warning]="inWishlist(article)"
-                    class="btn btn-outline-secondary btn-sm"
-                    [attr.title]="inWishlist(article) ? 'Remove from wishlist' : 'Add to wishlist'">
-              <i class="bi" [ngClass]="inWishlist(article) ? 'bi-star-fill' : 'bi-star'"></i>
-            </button>
-          </div>
           <div class="row g-0">
             <div class="col-auto">
               <img

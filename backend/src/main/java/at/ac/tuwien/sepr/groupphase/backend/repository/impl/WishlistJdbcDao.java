@@ -47,7 +47,9 @@ public class WishlistJdbcDao implements WishlistDao {
         SELECT a.*
         FROM article a
         JOIN wishlist_map w ON a.id = w.article_id
+        JOIN app_user u ON a.seller_id = u.id
         WHERE w.user_id = ?
+        AND u.status = 'ACTIVE'
             """;
 
         return jdbcTemplate.query(sql, this::mapRow, userId);

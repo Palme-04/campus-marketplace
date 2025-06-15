@@ -446,6 +446,9 @@ export class AccountComponent implements OnInit {
 
           if (err.status === 401 && err.error === 'Invalid password.') {
             this.toastr.error("Authentication failed. Please check your password.");
+          } else if (err.status === 400) {
+            const errorMessage = err.error?.errors?.[0] ?? 'Error deleting account';
+            this.toastr.error(errorMessage, 'Error');
           } else {
             this.toastr.error("Failed to delete your account. Please check your password.");
           }

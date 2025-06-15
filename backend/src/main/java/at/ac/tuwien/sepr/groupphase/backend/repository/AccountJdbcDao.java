@@ -40,7 +40,9 @@ public interface AccountJdbcDao {
 
     int resetPassword(int userId, String newPassword);
 
-
-
     void updateStatus(int userId, UserStatus status);
+
+    int countActiveAdmins();
+
+    void updateRole(int userId, String role);
 }

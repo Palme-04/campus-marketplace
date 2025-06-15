@@ -21,6 +21,16 @@
     {{ user.status }}
   </span>
             </p>
+            <p class="mb-1">
+              <strong>User Role: </strong>
+              <span class="badge"
+                    [ngClass]="{
+          'bg-success': user.role === 'ROLE_USER',
+          'bg-primary': user.role === 'ROLE_ADMIN'
+        }">
+    {{ user.role }}
+  </span>
+            </p>
             <div class="mt-2 d-flex gap-2">
               <a [routerLink]="['/admin/users', user.id]"
                  class="btn btn-sm btn-outline-primary">

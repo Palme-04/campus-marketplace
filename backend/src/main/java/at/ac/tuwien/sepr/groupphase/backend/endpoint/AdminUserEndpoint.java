@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ChangeRoleRequestDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ChangeStatusRequestDto;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
 import org.springframework.http.ResponseEntity;
@@ -59,6 +60,14 @@ public class AdminUserEndpoint {
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteUser(@PathVariable("id") int id) {
         userService.adminDeleteUserbyId(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/{id}/role")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> updateUserRole(@PathVariable("id") int id, @RequestBody ChangeRoleRequestDto dto) {
+        LOGGER.info("Admin changes role of user {} to {}", id, dto.role());
+        userService.changeUserRole(id, dto.role());
         return ResponseEntity.noContent().build();
     }
 }

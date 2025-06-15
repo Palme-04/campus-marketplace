@@ -288,6 +288,22 @@ public class AccountJdbcDaoImpl implements AccountJdbcDao {
     }
 
     @Override
+    public int countActiveAdmins() {
+        String sql = """
+        SELECT COUNT(*) FROM app_user
+        WHERE role = 'ROLE_ADMIN' AND status = 'ACTIVE'
+                     """;
+        Integer count = jdbcTemplate.queryForObject(sql, Integer.class);
+        return count != null ? count : 0;
+    }
+
+    @Override
+    public void updateRole(int userId, String role) {
+        String sql = "UPDATE app_user SET role = ? WHERE id = ?";
+        jdbcTemplate.update(sql, role, userId);
+    }
+
+    @Override
     public List<ApplicationUser> getAll() {
         String sql = "SELECT * FROM app_user";
         return jdbcTemplate.query(sql, USER_ROW_MAPPER);

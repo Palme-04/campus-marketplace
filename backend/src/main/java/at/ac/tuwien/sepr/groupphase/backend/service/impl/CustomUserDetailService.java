@@ -22,6 +22,7 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -234,6 +235,14 @@ public class CustomUserDetailService implements UserService {
             return false;
         }
 
+        ApplicationUser applicationUser = accountJdbcDao.findById(id);
+        if ("ROLE_ADMIN".equals(applicationUser.getRole()) && applicationUser.getStatus() == UserStatus.ACTIVE) {
+            int activeAdminCount = accountJdbcDao.countActiveAdmins();
+            if (activeAdminCount <= 1) {
+                throw new ValidationException("You cannot delete your account because you are the only active admin.");
+            }
+        }
+
         accountJdbcDao.deleteById(id);
         LOGGER.info("User with ID {} successfully deleted", id);
         return true;
@@ -269,12 +278,60 @@ public class CustomUserDetailService implements UserService {
 
     @Override
     public void changeUserStatus(int userId, UserStatus status) {
+        ApplicationUser user = accountJdbcDao.findById(userId);
+
+        if (user == null) {
+            throw new NotFoundException("User with id " + userId + " not found");
+        }
+
+        if ("ROLE_ADMIN".equals(user.getRole()) && user.getStatus() == UserStatus.ACTIVE && status != UserStatus.ACTIVE) {
+            int activeAdminCount = accountJdbcDao.countActiveAdmins();
+
+            if (activeAdminCount <= 1) {
+                throw new ValidationException("Cannot deactivate the only active admin.");
+            }
+        }
+
         accountJdbcDao.updateStatus(userId, status);
     }
 
     @Override
     public void adminDeleteUserbyId(int id) {
+        ApplicationUser user = accountJdbcDao.findById(id);
+
+        if (user == null) {
+            throw new NotFoundException("User with id " + id + " not found");
+        }
+
+        if ("ROLE_ADMIN".equals(user.getRole()) && user.getStatus() == UserStatus.ACTIVE) {
+            int activeAdminCount = accountJdbcDao.countActiveAdmins();
+
+            if (activeAdminCount <= 1) {
+                throw new ValidationException("Cannot delete the only active admin.");
+            }
+        }
         accountJdbcDao.deleteById(id);
+    }
+
+    @Override
+    public void changeUserRole(int id, String newRole) {
+        ApplicationUser user = accountJdbcDao.findById(id);
+
+        if (user == null) {
+            throw new NotFoundException("User with id " + id + " not found");
+        }
+
+        if (!"ROLE_ADMIN".equals(newRole) && !"ROLE_USER".equals(newRole)) {
+            throw new ValidationException("Invalid role: " + newRole);
+        }
+
+        ApplicationUser currentUser = (ApplicationUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+
+        if (currentUser.getId() == id && "ROLE_ADMIN".equals(user.getRole()) && "ROLE_USER".equals(newRole)) {
+            throw new ValidationException("You cannot remove your own admin role.");
+        }
+
+        accountJdbcDao.updateRole(id, newRole);
     }
 
 

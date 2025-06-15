@@ -17,6 +17,7 @@ export interface User {
   description: string;
   profileImageUrl: string;
   status: UserStatus;
+  role: string;
 }
 
 @Injectable({

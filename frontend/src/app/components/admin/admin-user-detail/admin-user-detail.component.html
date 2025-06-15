@@ -34,11 +34,26 @@
     {{ user.status }}
   </span>
             </p>
+            <p class="mb-1">
+              <strong>User Role: </strong>
+              <span class="badge"
+                    [ngClass]="{
+          'bg-success': user.role === 'ROLE_USER',
+          'bg-primary': user.role === 'ROLE_ADMIN'
+        }">
+    {{ user.role }}
+  </span>
+            </p>
           </div>
         </div>
 
         <!-- === Admin Features === -->
         <div class="mt-4 d-flex justify-content-end gap-2">
+          <button class="btn btn-outline-primary"
+                  [disabled]="user?.id === currentUserId"
+                  (click)="changeUserRole()">
+            Change Role
+          </button>
           <button *ngIf="user.status === UserStatus.ACTIVE"
                   class="btn btn-outline-danger"
                   (click)="changeUserStatus(user.id, UserStatus.DISABLED)">

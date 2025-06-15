@@ -2,13 +2,13 @@ import {Component, OnInit} from '@angular/core';
 import {ArticleDetailDto, ArticleService} from "../../../services/article.service";
 import {environment} from "../../../../environments/environment";
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
-import {WishlistService} from "../../../services/wishlist.service";
 import {AuthService} from "../../../services/auth.service";
 import {CurrencyPipe, NgClass, NgForOf, NgIf} from "@angular/common";
 import {AdminArticleService} from "../../../services/admin-article.service";
 import {ConfirmActionDialogComponent} from "../adminConfirmDialogWindow/confirm-action-dialog.component";
 import {MatDialog} from "@angular/material/dialog";
 import {ToastrService} from "ngx-toastr";
+import {UserStatus} from "../../../dtos/user-status";
 
 @Component({
   selector: 'app-admin-article-detail',
@@ -24,7 +24,6 @@ import {ToastrService} from "ngx-toastr";
 })
 export class AdminArticleDetailComponent implements OnInit {
   article: ArticleDetailDto | null = null;
-  isInWishlist: boolean = false;
   backendUrl = environment.backendUrl;
   currentUserId: number | null = null;
   canEdit: boolean = false;
@@ -33,7 +32,6 @@ export class AdminArticleDetailComponent implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private articleService: ArticleService,
-    private wishlistService: WishlistService,
     private authService: AuthService,
     private adminArticleService: AdminArticleService,
     private router: Router,
@@ -56,28 +54,8 @@ export class AdminArticleDetailComponent implements OnInit {
         this.isOwnArticle = true;
 
       }
-
-      this.wishlistService.getArticlesInWishlist().subscribe(wishlist => {
-        this.isInWishlist = wishlist.some(a => a.id === dto.id);
-      });
     });
 
-  }
-
-  toggleWishlist(): void {
-    if (!this.article) return;
-
-    const articleId = this.article.id;
-
-    if (this.isInWishlist) {
-      this.wishlistService.removeArticleFromWishlistById(articleId).subscribe(() => {
-        this.isInWishlist = false;
-      });
-    } else {
-      this.wishlistService.addArticleToWishlistById(articleId).subscribe(() => {
-        this.isInWishlist = true;
-      });
-    }
   }
 
   selectedImageIndex = 0;
@@ -124,4 +102,6 @@ export class AdminArticleDetailComponent implements OnInit {
       }
     });
   }
+
+  protected readonly UserStatus = UserStatus;
 }

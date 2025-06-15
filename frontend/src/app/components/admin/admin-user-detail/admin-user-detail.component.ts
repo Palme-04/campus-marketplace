@@ -1,5 +1,5 @@
 import {Component, OnInit} from '@angular/core';
-import {User} from "../../../services/user.service";
+import {User, UserService} from "../../../services/user.service";
 import {AdminService} from "../../../services/admin.service";
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {DatePipe, NgClass, NgForOf, NgIf} from "@angular/common";
@@ -11,6 +11,7 @@ import {MatDialog} from "@angular/material/dialog";
 import {Article, ArticleService} from "../../../services/article.service";
 import {ReportDetail, ReportListEntry, ReportService, ReportUpdateDto} from "../../../services/report.service";
 import {ReportStatus} from "../../../dtos/report-status";
+import {FormsModule} from "@angular/forms";
 
 @Component({
   selector: 'app-admin-user-detail',
@@ -19,7 +20,8 @@ import {ReportStatus} from "../../../dtos/report-status";
     NgClass,
     NgForOf,
     RouterLink,
-    DatePipe
+    DatePipe,
+    FormsModule
   ],
   templateUrl: './admin-user-detail.component.html',
   styleUrl: './admin-user-detail.component.scss'
@@ -33,9 +35,11 @@ export class AdminUserDetailComponent implements OnInit {
   details: ReportDetail[] = [];
   expanded = false;
   userNames: Record<number, string> = {};
+  currentUserId: string = '';
 
   constructor(
     private adminService: AdminService,
+    private userService: UserService,
     private articleService: ArticleService,
     private route: ActivatedRoute,
     private router: Router,
@@ -53,6 +57,13 @@ export class AdminUserDetailComponent implements OnInit {
         }
       },
       error: err => console.error('Failed to load users', err)
+    });
+
+    this.userService.getCurrentUser('').subscribe({
+      next: user => {
+        this.currentUserId = user.id;
+      },
+      error: err => console.error('Failed to load current user', err)
     });
 
     const id = this.route.snapshot.paramMap.get('id')!;
@@ -94,7 +105,8 @@ export class AdminUserDetailComponent implements OnInit {
           },
           error: err => {
             console.error(`Failed to change account status for user ${userId}`, err);
-            this.toastr.error('Error changing User Account Status.', 'Error');
+            const errorMessage = err.error?.errors?.[0] ?? 'Error changing User Account Status.';
+            this.toastr.error(errorMessage, 'Error');
           }
         });
       }
@@ -122,8 +134,8 @@ export class AdminUserDetailComponent implements OnInit {
           },
           error: err => {
             console.error('Error deleting user', err);
-            this.errorMessage = 'Could not delete user';
-            this.toastr.error('Error deleting user.');
+            const errorMessage = err.error?.errors?.[0] ?? 'Could not delete user.';
+            this.toastr.error(errorMessage, 'Error');
           }
         });
       }
@@ -162,6 +174,41 @@ export class AdminUserDetailComponent implements OnInit {
       .subscribe(() => {
         detail.status = ReportStatus.RESOLVED;
       });
+  }
+
+  userRoles = [
+    { label: 'User', value: 'ROLE_USER' },
+    { label: 'Admin', value: 'ROLE_ADMIN' }
+  ];
+
+  changeUserRole(): void {
+    if (!this.user) return;
+
+    const dialogRef = this.dialog.open(ConfirmActionDialogComponent, {
+      width: '400px',
+      data: {
+        title: 'Change User Role',
+        message: `Select a new role for "${this.user.username}":`,
+        requireCheckbox: true,
+        options: this.userRoles,
+        selectedOption: this.user.role
+      }
+    });
+
+    dialogRef.afterClosed().subscribe((selectedRole: string | false) => {
+      if (!selectedRole || selectedRole === this.user!.role) return;
+
+      this.adminService.changeUserRole(this.user.id.toString(), selectedRole).subscribe({
+        next: () => {
+          this.user!.role = selectedRole;
+          this.toastr.success(`User role changed to ${selectedRole}`);
+        },
+        error: err => {
+          const errorMsg = err.error?.errors?.[0] ?? 'Could not change user role.';
+          this.toastr.error(errorMsg);
+        }
+      });
+    });
   }
 
   readonly ReportStatus = ReportStatus;
