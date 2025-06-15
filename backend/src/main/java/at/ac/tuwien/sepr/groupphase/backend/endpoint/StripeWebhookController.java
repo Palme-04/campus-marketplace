@@ -1,5 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.service.ArticleService;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.StripeService;
 import com.stripe.exception.SignatureVerificationException;
 import com.stripe.model.Event;
@@ -20,6 +22,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZonedDateTime;
 import java.util.Scanner;
 
 @RestController
@@ -29,9 +34,11 @@ public class StripeWebhookController {
     private static final Logger LOGGER = LoggerFactory.getLogger(StripeWebhookController.class);
 
     private final StripeService stripeService;
+    private final ArticleService articleService;
 
-    public StripeWebhookController(StripeService stripeService) {
+    public StripeWebhookController(StripeService stripeService, ArticleService articleService) {
         this.stripeService = stripeService;
+        this.articleService = articleService;
     }
 
     @Value("${stripe.webhook.secret}")
@@ -61,19 +68,27 @@ public class StripeWebhookController {
 
         // Handle the event
         if ("checkout.session.completed".equals(event.getType())) {
-            LOGGER.info("Stripe event: checkout.session.completed");
+            LOGGER.warn("Stripe event: checkout.session.completed");
 
             EventDataObjectDeserializer dataObjectDeserializer = event.getDataObjectDeserializer();
             if (dataObjectDeserializer.getObject().isPresent()) {
                 Session session = (Session) dataObjectDeserializer.getObject().get();
                 int articleId = Integer.getInteger(session.getMetadata().get("articleId"));
-                // TODO: add service method to set the product to sold.
+                int buyerId = Integer.getInteger(session.getMetadata().get("userId"));
+
+                Long amount = session.getAmountTotal(); // typically in cents
+                String status = session.getPaymentStatus(); // e.g. "paid"
+                LocalDateTime paidAt = LocalDateTime.now();
+                String method = "card";
+
+                PaymentCreateDto dto = new PaymentCreateDto(buyerId, articleId, amount, method, status, paidAt);
+                stripeService.setArticleSoldByArticleIdForUser(dto);
             } else {
                 LOGGER.warn("Failed to deserialize Stripe session object.");
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid session data");
             }
         } else {
-            LOGGER.info("Received unhandled Stripe event type: {}", event.getType());
+            LOGGER.warn("Received unhandled Stripe event type: {}", event.getType());
         }
 
         return ResponseEntity.ok("received");
