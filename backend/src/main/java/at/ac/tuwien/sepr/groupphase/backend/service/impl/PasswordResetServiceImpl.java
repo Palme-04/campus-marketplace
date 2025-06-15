@@ -60,6 +60,7 @@ public class PasswordResetServiceImpl implements PasswordResetService {
         LOGGER.info("Passwort-Reset-Token for {}: {} {}", email, token, resetLink);
 
         SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom("uni-projekt@gmx.at"); //our mail account address
         message.setTo(user.getEmail());
         message.setSubject("TUBazar Reset Your Password");
         message.setText("Hello " + user.getUsername() + ",\n\n"

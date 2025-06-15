@@ -29,6 +29,9 @@ spring:
       mode: never
       schema-locations: classpath:/sql/createSchema.sql
       data-locations: classpath:/sql/insertData.sql
+
+      #mailhog config for quicker manual offline test if gmx not working
+
   mail:
     host: localhost
     port: 1025
@@ -41,6 +44,22 @@ spring:
           auth: false
           starttls:
             enable: false
+
+  #GMX config, working with password in environment variables, commented out for now, just swap mailhog config for gmx config for deployment:
+
+#  mail:
+#    host: mail.gmx.net
+#    port: 587
+#    username: uni-projekt@gmx.at
+#    password: ${MAIL_PASSWORD}
+#    protocol: smtp
+#    properties:
+#      mail:
+#        smtp:
+#          auth: true
+#          starttls:
+#            enable: true
+#            required: true
 
 article:
   images:
