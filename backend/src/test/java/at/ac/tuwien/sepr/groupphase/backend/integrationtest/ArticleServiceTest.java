@@ -4,8 +4,11 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.*;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Article;
 import at.ac.tuwien.sepr.groupphase.backend.repository.impl.ArticleJdbcDao;
 import at.ac.tuwien.sepr.groupphase.backend.service.ArticleService;
+import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -35,8 +38,12 @@ public class ArticleServiceTest {
 
     private ArticleCreateDto sampleArticle;
 
+    private static final Logger log = LoggerFactory.getLogger(ArticleServiceTest.class);
+
+
     @BeforeEach
     void setUp() {
+        Assertions.setMaxStackTraceElementsDisplayed(1000);
         sampleArticle = new ArticleCreateDto(
             "Test Article",
             "This is a test description",
@@ -78,7 +85,7 @@ public class ArticleServiceTest {
                 "Duis autem vel eum iriure dolor in",
             categories,
             10,
-            1000
+            1000, 0, 0, "created_at", "desc", false, 213, false
         );
 
         Exception exception = null;
@@ -96,7 +103,7 @@ public class ArticleServiceTest {
             "lamp",
             categories,
             -50,
-            1000
+            1000, 0, 0, "created_at", "desc", false, 213, false
         );
 
         exception = null;
@@ -114,7 +121,7 @@ public class ArticleServiceTest {
             "lamp",
             categories,
             -1,
-            -50
+            -50, 0, 0, "created_at", "desc", false, 213, false
         );
 
         exception = null;
@@ -132,7 +139,7 @@ public class ArticleServiceTest {
             "lamp",
             categories,
             80,
-            0
+            0, 0, 0, "created_at", "desc", false, 213, false
         );
 
         exception = null;
@@ -164,11 +171,11 @@ public class ArticleServiceTest {
             "lamp",
             categories,
             10,
-            1000
+            1000, 0, 0, "created_at", "desc", false, 213, false
         );
         Exception exception = null;
         try{
-            List<ArticleListDto> articles = articleService.searchArticles(searchDto);
+            List<ArticleListDto> articles = articleService.searchArticles(searchDto).getArticles();
             assertThat(articles).contains(expectedArticle);
         } catch (Exception e){
             exception = e;
@@ -180,11 +187,11 @@ public class ArticleServiceTest {
             null,
             new ArticleCategory[]{},
             -1,
-            -1
+            -1, 0, 0, "created_at", "desc", false, 213, false
         );
         exception = null;
         try{
-            List<ArticleListDto> articles = articleService.searchArticles(searchDto);
+            List<ArticleListDto> articles = articleService.searchArticles(searchDto).getArticles();
             assertThat(articles).hasSize(10);
 
         } catch (Exception e){

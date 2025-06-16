@@ -2,12 +2,16 @@ package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleCategory;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleSearchDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleSearchResultDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Article;
 import at.ac.tuwien.sepr.groupphase.backend.repository.impl.ArticleJdbcDao;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -34,6 +38,8 @@ public class ArticleJdbcDaoTest {
     private ArticleJdbcDao articleJdbcDao;
 
     private ArticleCreateDto sampleArticle;
+
+    private static final Logger log = LoggerFactory.getLogger(ArticleJdbcDaoTest.class);
 
     @BeforeEach
     void setUp() {
@@ -64,8 +70,8 @@ public class ArticleJdbcDaoTest {
     @Test
     void search_shouldReturnCorrectListOfArticles () {
         ArticleCategory[] categories = new ArticleCategory[]{ArticleCategory.AlgebraBooks, ArticleCategory.LectureScriptCopies};
-        ArticleSearchDto searchDto = new ArticleSearchDto("new", categories, -1, -1);
-        List<Article> foundArticles = articleJdbcDao.search(searchDto);
+        ArticleSearchDto searchDto = new ArticleSearchDto("new", categories, -1, -1, 0, 0, "created_at", "desc", false, 213, false);
+        List<Article> foundArticles = articleJdbcDao.search(searchDto).getArticles();
         assertThat(foundArticles.size()).isEqualTo(2);
         Article shouldContain = new Article(-5,
             "Smartphone", "Almost new Pixel 7, no scratches",
@@ -80,32 +86,36 @@ public class ArticleJdbcDaoTest {
 
         // change searchTerm
         categories = new ArticleCategory[]{ArticleCategory.AlgebraBooks, ArticleCategory.LectureScriptCopies};
-        searchDto = new ArticleSearchDto("new LED", categories, -1, -1);
-        foundArticles = articleJdbcDao.search(searchDto);
+        searchDto = new ArticleSearchDto("new LED", categories, -1, -1, 0, 0, "created_at", "desc", false, 213, false);
+        foundArticles = articleJdbcDao.search(searchDto).getArticles();
         assertThat(foundArticles.size()).isEqualTo(1);
 
         // change categories
         categories = new ArticleCategory[]{ArticleCategory.AlgebraBooks};
-        searchDto = new ArticleSearchDto("new", categories, -1, -1);
-        foundArticles = articleJdbcDao.search(searchDto);
+        searchDto = new ArticleSearchDto("new", categories, -1, -1, 0, 0, "created_at", "desc", false, 213, false);
+        foundArticles = articleJdbcDao.search(searchDto).getArticles();
         assertThat(foundArticles.size()).isEqualTo(0);
 
         // change minPrice
         categories = new ArticleCategory[]{ArticleCategory.AlgebraBooks, ArticleCategory.LectureScriptCopies};
-        searchDto = new ArticleSearchDto("new", categories, 40.00, -1);
-        foundArticles = articleJdbcDao.search(searchDto);
+        searchDto = new ArticleSearchDto("new", categories, 40.00, -1, 0, 0, "created_at", "desc", false, 213, false);
+        foundArticles = articleJdbcDao.search(searchDto).getArticles();
         assertThat(foundArticles.size()).isEqualTo(1);
 
         // change maxPrice
         categories = new ArticleCategory[]{ArticleCategory.AlgebraBooks, ArticleCategory.LectureScriptCopies};
-        searchDto = new ArticleSearchDto("new", categories, -1, 40.00);
-        foundArticles = articleJdbcDao.search(searchDto);
+        searchDto = new ArticleSearchDto("new", categories, -1, 40.00, 0, 0, "created_at", "desc", false, 213, false);
+        foundArticles = articleJdbcDao.search(searchDto).getArticles();
         assertThat(foundArticles.size()).isEqualTo(1);
 
         // no restrictions
         categories = new ArticleCategory[]{ArticleCategory.AlgebraBooks, ArticleCategory.LectureScriptCopies};
-        searchDto = new ArticleSearchDto(" ", categories, -1, -1);
-        foundArticles = articleJdbcDao.search(searchDto);
+        searchDto = new ArticleSearchDto(" ", categories, -1, -1, 0, 0, "created_at", "desc", false, 213, false);
+        foundArticles = articleJdbcDao.search(searchDto).getArticles();
+        log.warn("########################");
+        for (Article foundArticle:foundArticles) {
+            System.out.println(foundArticle.id());
+        }
         assertThat(foundArticles.size()).isEqualTo(10);
     }
 }

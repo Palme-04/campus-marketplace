@@ -5,6 +5,8 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleSearchDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleSearchResultDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleSearchResultListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleStatus;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Article;
@@ -133,11 +135,11 @@ public class ArticleServiceImpl implements ArticleService {
     }
 
     @Override
-    public List<ArticleListDto> searchArticles(ArticleSearchDto searchParams) {
+    public ArticleSearchResultListDto searchArticles(ArticleSearchDto searchParams) {
         articleValidator.validateSearch(searchParams);
-        List<Article> articles = articleDao.search(searchParams);
+        ArticleSearchResultDto articles = articleDao.search(searchParams);
 
-        return articles.stream().map(article -> new ArticleListDto(
+        List<ArticleListDto> articleList = articles.getArticles().stream().map(article -> new ArticleListDto(
             article.id(),
             article.title(),
             article.description(),
@@ -148,6 +150,8 @@ public class ArticleServiceImpl implements ArticleService {
             article.sellerId(),
             articleImageDao.findByArticleId(article.id())
         )).toList();
+
+        return new ArticleSearchResultListDto(articleList, articles.getTotalCount());
     }
 
     @Override

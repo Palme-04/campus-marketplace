@@ -5,6 +5,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleSearchDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleSearchResultListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleUpdateRestDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Article;
@@ -81,17 +82,31 @@ public class ArticleEndpoint {
     }
 
     @GetMapping("/search")
-    public List<ArticleListDto> searchArticles(
+    public ArticleSearchResultListDto searchArticles(
         @RequestParam(name = "searchTerm", required = false) String searchTerm,
         @RequestParam(name = "minPrice", required = false) Double minPrice,
         @RequestParam(name = "maxPrice", required = false) Double maxPrice,
-        @RequestParam(name = "categories", required = false) List<ArticleCategory> categories
+        @RequestParam(name = "categories", required = false) List<ArticleCategory> categories,
+        @RequestParam(name = "page", required = false) Integer page,
+        @RequestParam(name = "pageSize", required = false) Integer pageSize,
+        @RequestParam(name = "sortBy", required = false) String sortBy,
+        @RequestParam(name = "sortOrder", required = false) String sortOrder,
+        @RequestParam(name = "doNotShowSold", required = true) boolean doNotShowSold,
+        @RequestParam(name = "filterBySeller", required = true) boolean filterBySeller,
+        @RequestParam(name = "sellerId", required = false) Integer sellerId
     ) {
         ArticleSearchDto searchDto = new ArticleSearchDto(
             searchTerm,
             categories != null ? categories.toArray(new ArticleCategory[0]) : new ArticleCategory[0],
             minPrice != null ? minPrice : -1,
-            maxPrice != null ? maxPrice : -1
+            maxPrice != null ? maxPrice : -1,
+            page != null ? page : -1,
+            pageSize != null ? pageSize : -1,
+            sortBy != null ? sortBy : "created_at",
+            sortOrder != null ? sortOrder : "desc",
+            doNotShowSold,
+            sellerId != null ? sellerId : -1,
+            filterBySeller
         );
 
         return service.searchArticles(searchDto);

@@ -40,10 +40,16 @@ public class ArticleEndpointTest {
                 .param("maxPrice", "1000")
                 .param("categories", "LectureScriptCopies")
                 .param("categories", "AlgebraBooks")
+                .param("page", "0")
+                .param("pageSize", "1")
+                .param("doNotShowSold", "false")
+                .param("filterBySeller", "false")
                 .accept(MediaType.APPLICATION_JSON))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.length()").value(1))
-            .andExpect(jsonPath("$[0].title").value("Desk Lamp"));
+            .andExpect(jsonPath("$.articles.length()").value(1))
+            .andExpect(jsonPath("$.articles[0].title").value("Desk Lamp"))
+            .andExpect(jsonPath("$.totalCount").value(1));
+
     }
 
 }

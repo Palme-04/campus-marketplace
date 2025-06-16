@@ -4,6 +4,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleStatus;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleUpdateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleSearchResultDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Article;
 
 import java.time.LocalDateTime;
@@ -16,7 +17,7 @@ public interface ArticleDao {
 
     List<Article> getAllBySellerId(int sellerId);
 
-    List<Article> search(ArticleSearchDto searchParams);
+    ArticleSearchResultDto search(ArticleSearchDto searchParams);
 
     int create(String title, String description, Double price, LocalDateTime createdAt, ArticleStatus status, int sellerId);
 

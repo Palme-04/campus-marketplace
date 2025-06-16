@@ -1,15 +1,16 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleCategory;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleStatus;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleUpdateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleSearchResultDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Article;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ArticleDao;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
@@ -19,17 +20,21 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 @Repository
 public class ArticleJdbcDao implements ArticleDao {
 
     private final JdbcTemplate jdbcTemplate;
+    private final JdbcClient jdbcClient;
 
-    public ArticleJdbcDao(JdbcTemplate jdbcTemplate) {
+    public ArticleJdbcDao(JdbcTemplate jdbcTemplate, JdbcClient jdbcClient) {
         this.jdbcTemplate = jdbcTemplate;
+        this.jdbcClient = jdbcClient;
     }
 
     @Override
@@ -65,45 +70,108 @@ public class ArticleJdbcDao implements ArticleDao {
     }
 
     @Override
-    public List<Article> search(ArticleSearchDto searchParams) {
-        StringBuilder sql = new StringBuilder("SELECT * FROM article WHERE 1=1");
+    public ArticleSearchResultDto search(ArticleSearchDto searchParams) {
+        final StringBuilder sqlStart = new StringBuilder("SELECT * FROM article WHERE 1=1");
+        final StringBuilder sqlCountStart = new StringBuilder("SELECT COUNT(*) FROM article WHERE 1=1");
+        StringBuilder sqlFinal = new StringBuilder();
+
+        Map<String, Object> args = new HashMap<>();
 
         // tokenize searchTerm (nach Leerzeichen)
-        List<Object> args = new ArrayList<>();
         if (searchParams.searchTerm() != null && !searchParams.searchTerm().isBlank()) {
             String[] tokens = searchParams.searchTerm().trim().split("\\s+");
             for (String token : tokens) {
-                sql.append(" AND (LOWER(title) LIKE ? OR LOWER(description) LIKE ?)");
+                sqlFinal.append(" AND (LOWER(title) LIKE :title OR LOWER(description) LIKE :description)");
+
                 String likePattern = "%" + token.toLowerCase() + "%";
-                args.add(likePattern);
-                args.add(likePattern);
+                args.put("title", likePattern);
+                args.put("description", likePattern);
             }
         }
 
         // price
         if (searchParams.minPrice() >= 0) {
-            sql.append(" AND price >= ?");
-            args.add(searchParams.minPrice());
+            sqlFinal.append(" AND price >= :minPrice");
+
+            args.put("minPrice", searchParams.minPrice());
         }
         if (searchParams.maxPrice() >= 0) {
-            sql.append(" AND price <= ?");
-            args.add(searchParams.maxPrice());
+            sqlFinal.append(" AND price <= :maxPrice");
+
+            args.put("maxPrice", searchParams.maxPrice());
         }
 
         // categories
         if (searchParams.categories() != null && searchParams.categories().length > 0) {
-            sql.append(" AND (");
+            sqlFinal.append(" AND (");
             for (int i = 0; i < searchParams.categories().length; i++) {
                 if (i > 0) {
-                    sql.append(" OR ");
+                    sqlFinal.append(" OR ");
                 }
-                sql.append("category = ?");
-                args.add(searchParams.categories()[i].name());
+                sqlFinal.append("category = :category" + i);
+
+                args.put("category" + i, searchParams.categories()[i].name());
             }
-            sql.append(")");
+            sqlFinal.append(")");
         }
-        return jdbcTemplate.query(sql.toString(), this::mapRow, args.toArray());
+
+        // filter sold articles
+        if (searchParams.doNotShowSold()) {
+            sqlFinal.append(" AND status != status");
+            args.put("status", "SOLD");
+        }
+
+        // filter by seller
+        if (searchParams.filterBySeller()) {
+            sqlFinal.append(" AND seller_id = sellerId");
+            args.put("sellerId", searchParams.sellerId());
+        }
+
+        // get total number of articles for pagination
+        StringBuilder sqlCount = sqlCountStart.append(sqlFinal);
+        int totalNumberOfArticles = jdbcClient
+            .sql(sqlCount.toString())
+            .params(args)
+            .query(Integer.class)
+            .single();
+
+        // order by
+        String[] allowedSortBy = {"price", "created_at"};
+        if (Arrays.asList(allowedSortBy).contains(searchParams.sortBy())) {
+            sqlFinal.append(" ORDER BY ");
+            sqlFinal.append(searchParams.sortBy() + " ");
+            if (searchParams.sortOrder().equals("asc")) {
+                sqlFinal.append("ASC");
+            } else if (searchParams.sortOrder().equals("desc")) {
+                sqlFinal.append("DESC");
+            }  else {
+                throw new IllegalArgumentException("Invalid sort order: " + searchParams.sortOrder());
+            }
+        } else {
+            throw new IllegalArgumentException("Invalid sort by argument: " + searchParams.sortOrder());
+        }
+
+        // pagination
+        if (searchParams.pageSize() > 0 && searchParams.page() >= 0) {
+            sqlFinal.append(" LIMIT :limit OFFSET :offset");
+            args.put("limit", searchParams.pageSize());
+            args.put("offset", searchParams.page() * searchParams.pageSize());
+        } else if (searchParams.pageSize() < -1) {
+            throw new IllegalArgumentException("Invalid pageSize or page argument: " + searchParams.pageSize() + " " + searchParams.page());
+        }
+
+        //get total number of articles for pagination
+        StringBuilder sql = sqlStart.append(sqlFinal);
+        List<Article> articles = jdbcClient
+            .sql(sql.toString())
+            .params(args)
+            .query(this::mapRow)
+            .list();
+
+        return new ArticleSearchResultDto(articles, totalNumberOfArticles);
     }
+
+
 
     @Override
     public int create(String title, String description, Double price, LocalDateTime createdAt, ArticleStatus status, int sellerId) {
