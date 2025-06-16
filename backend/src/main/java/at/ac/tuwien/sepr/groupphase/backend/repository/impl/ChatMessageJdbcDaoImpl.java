@@ -25,8 +25,8 @@ public class ChatMessageJdbcDaoImpl implements ChatMessageJdbcDao {
     public void save(ChatMessage msg) {
         Long chatId = findOrCreateChat(msg.getSenderId(), msg.getRecipientId(), msg.getArticleId());
 
-        String sql = "INSERT INTO message (chat_id, sender_id, content, timestamp, type, offer_amount, stripe_url) " +
-            "VALUES (?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO message (chat_id, sender_id, content, timestamp, type, offer_amount, stripe_url) "
+            + "VALUES (?, ?, ?, ?, ?, ?, ?)";
 
         jdbcTemplate.update(sql,
             chatId,
@@ -64,7 +64,7 @@ public class ChatMessageJdbcDaoImpl implements ChatMessageJdbcDao {
             m.setOfferAmount(rs.getObject("offer_amount") != null ? rs.getDouble("offer_amount") : null);
             m.setStripeUrl(rs.getString("stripe_url"));
             return m;
-        }, chatId);
+            }, chatId);
     }
 
 
