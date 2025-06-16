@@ -32,12 +32,15 @@
             <p><strong>City:</strong> {{ user.zipCode }} {{ user.city }}</p>
             <p><strong>Description:</strong></p>
 
-            <p *ngIf="isOwnProfile" class="border rounded p-2"
-               style="height: 40px; overflow: hidden; background-color: #f8f9fa;">
-              {{ user.description || 'Add a description to your profile' }}</p>
-            <p *ngIf="!isOwnProfile && user.description" class="border rounded p-2"
-               style="height: 40px; overflow: hidden; background-color: #f8f9fa;">
-              {{ user.description}}</p>
+            <div *ngIf="isOwnProfile" class="border rounded p-2 bg-light"
+                 style="max-height: 150px; overflow: auto;">
+              <div [innerHTML]="user.description || '<em>Add a description to your profile</em>'"
+                   style="max-width: 100%; word-wrap: break-word;"></div>
+            </div>
+            <div *ngIf="!isOwnProfile && user.description" class="border rounded p-2 bg-light"
+                 style="max-height: 150px; overflow: auto;">
+              <div [innerHTML]="user.description"></div>
+            </div>
           </div>
         </div>
 
@@ -223,14 +226,22 @@
                 </div>
               </div>
 
-
-              <div class="mb-3">
                 <label for="description" class="form-label">Description</label>
-                <textarea id="description" class="form-control" formControlName="description" rows="3"></textarea>
+                <div class="form-control p-0">
+                  <quill-editor
+                    formControlName="description"
+                    [style.height.px]="150"
+                    style="width: 100%;"
+                    [modules]="quillModules"
+                    format="html"
+                    placeholder="Tell us something about yourself...">
+                  </quill-editor>
+                </div>
                 <div *ngIf="submitted && accountForm.get('description')?.invalid" class="text-danger">
                   <div *ngIf="accountForm.get('description')?.errors?.['maxlength']">Description must be at most 4095 characters.</div>
                 </div>
-              </div>
+
+
 
               <div class="mb-3">
                 <label class="form-label">Password</label>

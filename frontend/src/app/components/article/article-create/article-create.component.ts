@@ -8,11 +8,12 @@ import {ToastrService} from "ngx-toastr";
 import {UserService} from "../../../services/user.service";
 import {StripeAccountSetupComponent} from "../../stripe/stripe-account-setup/stripe-account-setup.component";
 import {PaymentService} from "../../../services/payment.service";
+import {QuillEditorComponent} from "ngx-quill";
 
 @Component({
   selector: 'app-article-create',
   standalone: true,
-  imports: [ReactiveFormsModule, CommonModule, StripeAccountSetupComponent],
+  imports: [ReactiveFormsModule, CommonModule, StripeAccountSetupComponent, QuillEditorComponent],
   templateUrl: './article-create.component.html',
   styleUrls: ['./article-create.component.scss']
 })
@@ -80,4 +81,8 @@ export class ArticleCreateComponent implements OnInit{
       }
     )
   }
+
+  quillModules = {
+    toolbar: [['bold', 'italic', 'underline'], [{ list: 'ordered' }, { list: 'bullet' }]]
+  };
 }

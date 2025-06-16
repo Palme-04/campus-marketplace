@@ -13,9 +13,17 @@
     </div>
 
     <div class="mb-3">
-      <label for="description" class="form-label">Description</label>
-      <textarea id="description" class="form-control" formControlName="description"></textarea>
+      <label class="form-label">Description</label>
+      <quill-editor
+        class="w-100 border rounded"
+        formControlName="description"
+        [style.height.px]="150"
+        [modules]="quillModules"
+        format="html"
+        placeholder="Update article description...">
+      </quill-editor>
     </div>
+
 
     <div class="mb-3">
       <label for="price" class="form-label">Price (€)</label>

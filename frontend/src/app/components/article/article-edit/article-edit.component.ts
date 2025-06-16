@@ -6,11 +6,12 @@ import { ArticleService, ArticleDetailDto } from '../../../services/article.serv
 import { ArticleStatus } from '../../../dtos/status';
 import { environment } from '../../../../environments/environment';
 import {AuthService} from "../../../services/auth.service";
+import {QuillEditorComponent} from "ngx-quill";
 
 @Component({
   selector: 'app-article-edit',
   standalone: true,
-  imports: [ReactiveFormsModule, NgIf, NgForOf],
+  imports: [ReactiveFormsModule, NgIf, NgForOf, QuillEditorComponent],
   templateUrl: './article-edit.component.html',
   styleUrls: ['./article-edit.component.scss']
 })
@@ -98,4 +99,8 @@ export class ArticleEditComponent implements OnInit {
       });
     }
   }
+
+  quillModules = {
+    toolbar: [['bold', 'italic', 'underline'], [{ list: 'ordered' }, { list: 'bullet' }]]
+  };
 }
