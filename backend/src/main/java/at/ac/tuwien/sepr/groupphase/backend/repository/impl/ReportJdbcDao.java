@@ -6,6 +6,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportListEntryDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportSingleUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportStatus;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportUpdateDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.ChatMessage;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ReportDao;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
@@ -88,8 +89,8 @@ public class ReportJdbcDao implements ReportDao {
     @Override
     public int create(ReportCreateDto reportToCreate) {
         String sql = """
-        INSERT INTO report (reported_id, reporter_id, report_message, status, created_at, violation_1, violation_2, violation_3, violation_4)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO report (reported_id, reporter_id, report_message, status, created_at, violation_1, violation_2, violation_3, violation_4, chat_id)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """;
 
         KeyHolder keyHolder = new GeneratedKeyHolder();
@@ -105,6 +106,7 @@ public class ReportJdbcDao implements ReportDao {
             ps.setBoolean(7, reportToCreate.violation2());
             ps.setBoolean(8, reportToCreate.violation3());
             ps.setBoolean(9, reportToCreate.violation4());
+            ps.setObject(10, reportToCreate.chatId(), java.sql.Types.BIGINT);
             return ps;
         }, keyHolder);
 
@@ -115,7 +117,8 @@ public class ReportJdbcDao implements ReportDao {
     public List<ReportDetailDto> getReportsByReportedId(int reportedId) {
         String sql = """
         SELECT id, reporter_id, report_message, status, created_at,
-               violation_1, violation_2, violation_3, violation_4
+               violation_1, violation_2, violation_3, violation_4,
+               chat_id
           FROM report
          WHERE reported_id = ?
          ORDER BY created_at DESC
@@ -140,8 +143,39 @@ public class ReportJdbcDao implements ReportDao {
                 rs.getString("report_message"),
                 ReportStatus.valueOf(rs.getString("status")),
                 rs.getTimestamp("created_at").toLocalDateTime(),
-                violations
+                violations,
+                rs.getLong("chat_id")
             );
+        });
+    }
+
+    @Override
+    public List<ChatMessage> findLastMessagesByReportId(int reportId, int limit) {
+        String sql = """
+        SELECT m.sender_id, m.content, m.timestamp, m.type, m.offer_amount, m.stripe_url,
+               c.user1_id, c.user2_id, c.article_id
+        FROM report r
+        JOIN chat c ON (c.user1_id = r.reported_id OR c.user2_id = r.reported_id)
+        JOIN message m ON m.chat_id = c.id
+        WHERE r.id = ?
+        ORDER BY m.timestamp DESC
+        LIMIT ?
+        """;
+
+        return jdbc.query(sql, new Object[]{reportId, limit}, (rs, rowNum) -> {
+            ChatMessage m = new ChatMessage();
+            m.setSenderId(rs.getLong("sender_id"));
+            Long user1 = rs.getLong("user1_id");
+            Long user2 = rs.getLong("user2_id");
+            Long sender = rs.getLong("sender_id");
+            m.setRecipientId(sender.equals(user1) ? user2 : user1);
+            m.setArticleId(rs.getLong("article_id"));
+            m.setContent(rs.getString("content"));
+            m.setTimestamp(rs.getTimestamp("timestamp").toLocalDateTime());
+            m.setType(rs.getString("type"));
+            m.setOfferAmount(rs.getObject("offer_amount") != null ? rs.getDouble("offer_amount") : null);
+            m.setStripeUrl(rs.getString("stripe_url"));
+            return m;
         });
     }
 

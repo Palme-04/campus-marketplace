@@ -3,6 +3,7 @@ import {ReportStatus} from "../dtos/report-status";
 import {environment} from "../../environments/environment";
 import {HttpClient} from "@angular/common/http";
 import {Observable} from "rxjs";
+import {ChatMessage} from "./chat.service";
 
 export interface ReportListEntry {
   reportedId:    number;
@@ -25,6 +26,7 @@ export interface ReportCreateDto {
   violation2:    boolean;
   violation3:    boolean;
   violation4:    boolean;
+  chatId?: number;
 }
 
 export interface ReportDetail {
@@ -34,6 +36,7 @@ export interface ReportDetail {
   status:        ReportStatus;
   createdAt:     string;
   violations:    number[];
+  chatId?:       number;
 }
 
 @Injectable({
@@ -64,5 +67,11 @@ export class ReportService {
   createReport(dto: ReportCreateDto): Observable<Map<string, number>> {
     return this.http.post<Map<string, number>>(this.baseUrl, dto);
   }
+
+  getChatMessagesForReport(reportId: number): Observable<ChatMessage[]> {
+    return this.http.get<ChatMessage[]>(`${this.baseUrl}/${reportId}/chat-messages`);
+  }
+
+
 
 }

@@ -1,27 +1,32 @@
 <div class="chat-container d-flex flex-grow-1">
-<!-- Chat List Sidebar -->
-    <!-- Chat List Sidebar -->
-    <div class="chat-list border-end bg-white shadow-sm" style="width: 300px; overflow-y: auto;">
-        <div class="chat-list-header p-3 border-bottom">
-            <h5 class="m-0">Chats</h5>
-        </div>
-
-        <div class="chat-list-body p-2">
-            <div *ngFor="let chat of chats"
-                 class="chat-preview p-2 mb-2 rounded"
-                 [class.active]="chat === selectedChat"
-                 (click)="openChat(chat)"
-                 style="cursor: pointer;">
-                <strong>{{ chat.conversationPartnerUsername }}</strong>
-                <div class="text-muted small">über {{ chat.articleTitle }}</div>
-            </div>
-        </div>
+  <!-- Chat List Sidebar -->
+  <div class="chat-list border-end bg-white shadow-sm" style="width: 300px; overflow-y: auto;">
+    <div class="chat-list-header p-3 border-bottom">
+      <h5 class="m-0">Chats</h5>
     </div>
 
+    <div class="chat-list-body p-2">
+      <div *ngFor="let chat of chats"
+           class="chat-preview p-2 mb-2 rounded border"
+           [class.active]="chat === selectedChat"
+           style="cursor: pointer; position: relative;">
+        <div (click)="openChat(chat)">
+          <strong>{{ chat.conversationPartnerUsername }}</strong>
+          <div class="text-muted small">über {{ chat.articleTitle }}</div>
+        </div>
 
-    <!-- Chat Window -->
+        <!-- Report Button -->
+        <button class="btn btn-sm btn-outline-danger position-absolute top-0 end-0 m-1"
+                (click)="openReportModal(chat.conversationPartnerId); $event.stopPropagation()"
+                title="Report Chat">
+          <i class="bi bi-flag-fill"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chat Window -->
   <div class="chat-window flex-grow-1 p-3 d-flex flex-column">
-    <!-- Trick: this forces Angular to destroy and recreate the component -->
     <ng-container *ngIf="selectedChatKey as key">
       <app-chat-window
         *ngIf="selectedChat"
@@ -30,5 +35,40 @@
         [attr.data-key]="key">
       </app-chat-window>
     </ng-container>
+  </div>
+
+  <!-- Report Modal -->
+  <div *ngIf="modalOpen" class="modal-backdrop">
+    <div class="modal-box">
+      <h4>Report User</h4>
+      <p>Select reason(s) for reporting this user:</p>
+
+      <div *ngFor="let reason of reportViolations; let i = index" class="form-check">
+        <input type="checkbox"
+               class="form-check-input"
+               [id]="'violation-' + i"
+               [checked]="selectedViolations[i]"
+               (change)="onViolationToggle(i, $event)">
+        <label class="form-check-label" [for]="'violation-' + i">{{ reason }}</label>
+      </div>
+
+      <div class="mt-3">
+        <label for="reportMessage">Optional message:</label>
+        <textarea
+          id="reportMessage"
+          class="form-control"
+          [(ngModel)]="reportMessage"
+          rows="3"
+          placeholder="Describe the issue (optional)">
+        </textarea>
+      </div>
+
+      <div class="d-flex justify-content-end gap-2 mt-3">
+        <button class="btn btn-secondary btn-sm" (click)="closeReportModal()">Cancel</button>
+        <button class="btn btn-danger btn-sm"
+                [disabled]="!selectedViolations.includes(true)"
+                (click)="submitReport()">Submit</button>
+      </div>
+    </div>
   </div>
 </div>

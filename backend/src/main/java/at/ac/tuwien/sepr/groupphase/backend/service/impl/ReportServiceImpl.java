@@ -6,6 +6,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportListEntryDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportSingleUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportStatus;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportUpdateDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.ChatMessage;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ReportDao;
 import at.ac.tuwien.sepr.groupphase.backend.service.ReportService;
 import at.ac.tuwien.sepr.groupphase.backend.service.ReportValidator;
@@ -52,7 +53,8 @@ public class ReportServiceImpl implements ReportService {
             dto.violation1(),
             dto.violation2(),
             dto.violation3(),
-            dto.violation4()
+            dto.violation4(),
+            dto.chatId()
         );
 
         return dao.create(toCreate);
@@ -62,4 +64,10 @@ public class ReportServiceImpl implements ReportService {
     public List<ReportDetailDto> getReportsForUser(int reportedId) {
         return dao.getReportsByReportedId(reportedId);
     }
+
+    @Override
+    public List<ChatMessage> getLastMessagesForReport(int reportId) {
+        return dao.findLastMessagesByReportId(reportId, 10);
+    }
+
 }
