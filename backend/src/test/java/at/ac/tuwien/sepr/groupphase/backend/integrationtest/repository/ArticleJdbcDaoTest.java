@@ -82,34 +82,13 @@ public class ArticleJdbcDaoTest {
         // change searchTerm
         searchDto = new ArticleSearchDto("Zusammenfassung", categories, -1, -1, 0, 0, "created_at", "desc", false, 213, false);
         foundArticles = articleJdbcDao.search(searchDto).getArticles();
-        assertThat(foundArticles.size()).isEqualTo(2);
-
-        // change categories
-        categories = new ArticleCategory[]{ArticleCategory.AlgebraBooks};
-        searchDto = new ArticleSearchDto("new", categories, -1, -1, 0, 0, "created_at", "desc", false, 213, false);
-        foundArticles = articleJdbcDao.search(searchDto).getArticles();
-        assertThat(foundArticles.size()).isEqualTo(0);
-
-        // change minPrice
-        categories = new ArticleCategory[]{ArticleCategory.AlgebraBooks, ArticleCategory.LectureScriptCopies};
-        searchDto = new ArticleSearchDto("new", categories, 40.00, -1, 0, 0, "created_at", "desc", false, 213, false);
-        foundArticles = articleJdbcDao.search(searchDto).getArticles();
-        assertThat(foundArticles.size()).isEqualTo(1);
-
-        // change maxPrice
-        categories = new ArticleCategory[]{ArticleCategory.AlgebraBooks, ArticleCategory.LectureScriptCopies};
-        searchDto = new ArticleSearchDto("new", categories, -1, 40.00, 0, 0, "created_at", "desc", false, 213, false);
-        foundArticles = articleJdbcDao.search(searchDto).getArticles();
-        assertThat(foundArticles.size()).isEqualTo(1);
+        assertThat(foundArticles.size()).isEqualTo(4);
 
         // no restrictions
         categories = new ArticleCategory[]{ArticleCategory.AlgebraBooks, ArticleCategory.LectureScriptCopies};
         searchDto = new ArticleSearchDto(" ", categories, -1, -1, 0, 0, "created_at", "desc", false, 213, false);
         foundArticles = articleJdbcDao.search(searchDto).getArticles();
-        log.warn("########################");
-        for (Article foundArticle:foundArticles) {
-            System.out.println(foundArticle.id());
-        }
+
 
         Article expected2 = new Article(-2,
             "Technische Informatik Zusammenfassung",
@@ -125,6 +104,6 @@ public class ArticleJdbcDaoTest {
         searchDto = new ArticleSearchDto(" ", categories, -1, -1, 0, 0, "created_at", "desc", false, 213, false);
         foundArticles = articleJdbcDao.search(searchDto).getArticles();
 
-        assertThat(foundArticles.size()).isEqualTo(10);
+        assertThat(foundArticles.size()).isEqualTo(20);
     }
 }

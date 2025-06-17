@@ -14,6 +14,7 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestExecutionListeners;
 import org.springframework.test.context.jdbc.Sql;
@@ -98,6 +99,7 @@ public class ArticleEndpointTest {
     }
 
     @Test
+    @WithMockUser(roles = "USER")
     void search_shouldReturnExpectedResults() throws Exception {
         mockMvc.perform(get("/api/articles/search")
                 .param("searchTerm", "lamp")
@@ -105,10 +107,16 @@ public class ArticleEndpointTest {
                 .param("maxPrice", "1000")
                 .param("categories", "LectureScriptCopies")
                 .param("categories", "AlgebraBooks")
+                .param("page", "0")
+                .param("pageSize", "1")
+                .param("doNotShowSold", "false")
+                .param("filterBySeller", "false")
                 .accept(MediaType.APPLICATION_JSON))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.length()").value(1))
-            .andExpect(jsonPath("$[0].title").value("Desk Lamp"));
+            .andExpect(jsonPath("$.articles.length()").value(1))
+            .andExpect(jsonPath("$.articles[0].title").value("Desk Lamp"))
+            .andExpect(jsonPath("$.totalCount").value(1));
+
     }
 
     @Test

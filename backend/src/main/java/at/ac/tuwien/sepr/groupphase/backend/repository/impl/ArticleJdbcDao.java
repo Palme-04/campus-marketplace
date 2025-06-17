@@ -80,12 +80,14 @@ public class ArticleJdbcDao implements ArticleDao {
         // tokenize searchTerm (nach Leerzeichen)
         if (searchParams.searchTerm() != null && !searchParams.searchTerm().isBlank()) {
             String[] tokens = searchParams.searchTerm().trim().split("\\s+");
-            for (String token : tokens) {
-                sqlFinal.append(" AND (LOWER(title) LIKE :title OR LOWER(description) LIKE :description)");
+            for (int i = 0; i < tokens.length; i++) {
+                String token = tokens[i].toLowerCase();
+                sqlFinal.append(" AND (LOWER(title) LIKE :title" + i + " OR LOWER(description) LIKE :description" + i + ""
+                    + " OR SOUNDEX(title) = SOUNDEX(:title" + i + ") OR SOUNDEX(description) = SOUNDEX(:description" + i + "))");
 
                 String likePattern = "%" + token.toLowerCase() + "%";
-                args.put("title", likePattern);
-                args.put("description", likePattern);
+                args.put("title" + i, likePattern);
+                args.put("description" + i, likePattern);
             }
         }
 
