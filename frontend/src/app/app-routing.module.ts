@@ -38,8 +38,8 @@ const routes: Routes = [
   {path: 'account/:id', component: AccountComponent},
   {path: 'account', canActivate: mapToCanActivate([AuthGuard]),component: AccountComponent},
   {path: 'payments/refreshStripeAccountOnboardingLink', canActivate: [AuthGuard],component: RefreshAccountOnboardingLinkComponent},
-  {path: 'articles/purchaseHistory', canActivate: [AuthGuard],component: PurchaseHistoryComponent},
-  //{path: 'articles/salesHistory', canActivate: [AuthGuard],component: RefreshAccountOnboardingLinkComponent},
+  {path: 'purchaseHistory', canActivate: [AuthGuard],component: PurchaseHistoryComponent},
+  //{path: 'salesHistory', canActivate: [AuthGuard],component: RefreshAccountOnboardingLinkComponent},
 
   {path: 'my-products', canActivate: [AuthGuard], component: MyProductsComponent},
 

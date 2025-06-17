@@ -30,9 +30,11 @@ export class PurchaseHistoryComponent implements OnInit{
     private authService: AuthService) {}
 
   ngOnInit(): void {
+    console.log("init for purchase");
     this.articleService.getAllPurchasedArticlesFromCurrentUser().subscribe({
       next: data => this.articles = data,
       error: err => console.error('Failed to load articles', err)
     });
+    console.log("done with init for purchase" + this.articles);
   }
 }
