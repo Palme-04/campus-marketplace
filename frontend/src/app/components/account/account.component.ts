@@ -24,6 +24,7 @@ import {HttpClient, HttpClientModule} from "@angular/common/http"
 import { MatDialog } from '@angular/material/dialog';
 import {ConfirmDeleteDialogComponent} from "./account-delete/account-confirm-delete-dialog.component";
 import {ChangePasswordDialogComponent} from "./change-password/change-password-dialog.component";
+import {QuillEditorComponent} from "ngx-quill";
 
 
 
@@ -44,7 +45,8 @@ import {ChangePasswordDialogComponent} from "./change-password/change-password-d
     MatFormFieldModule,
     MatInputModule,
     MatAutocompleteModule,
-    HttpClientModule
+    HttpClientModule,
+    QuillEditorComponent
   ],
   standalone: true,
   styleUrls: ['./account.component.scss']
@@ -544,6 +546,9 @@ export class AccountComponent implements OnInit {
     });
   }
 
+  quillModules = {
+    toolbar: [['bold', 'italic', 'underline'], [{ list: 'ordered' }, { list: 'bullet' }]]
+  };
 
   protected readonly parseInt = parseInt;
 }

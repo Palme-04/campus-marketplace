@@ -53,9 +53,9 @@ public class ArticleValidator {
         if (title.length() > MAX_TITLE_LENGTH) {
             throw new ValidationException("Title must not exceed " + MAX_TITLE_LENGTH + " characters");
         }
-        if (containsIllegalCharacters(title)) {
-            throw new ValidationException("Title contains illegal characters");
-        }
+//        if (containsIllegalCharacters(title)) {
+//            throw new ValidationException("Title contains illegal characters");
+//        }
     }
 
     private void validateDescription(String description) {
@@ -65,9 +65,9 @@ public class ArticleValidator {
         if (description.length() > MAX_DESCRIPTION_LENGTH) {
             throw new ValidationException("Description must not exceed " + MAX_DESCRIPTION_LENGTH + " characters");
         }
-        if (containsIllegalCharacters(description)) {
-            throw new ValidationException("Description contains illegal characters");
-        }
+//        if (containsIllegalCharacters(description)) {
+//            throw new ValidationException("Description contains illegal characters");
+//        }
     }
 
     private static final double MAX_PRICE = 9999.99;
