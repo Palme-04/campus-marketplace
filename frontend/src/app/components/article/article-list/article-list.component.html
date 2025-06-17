@@ -4,7 +4,7 @@
 
     <div class="row">
       <div class="col-md-4 col-lg-3 border-end" style="padding-right: 1.5rem;">
-        <form (ngSubmit)="onFilterSubmit(searchTerm, minPrice, maxPrice, selectedCategories)">
+        <form (ngSubmit)="onFilterSubmit(searchTerm, minPrice, maxPrice, selectedCategories,doNotShowSold)">
           <div class="mb-3">
             <label class="form-label">Search Term</label>
             <input type="text" class="form-control" name="searchTerm" [(ngModel)]="searchTerm">
@@ -19,6 +19,14 @@
             <label class="form-label">Max Price (€)</label>
             <input type="number" class="form-control" name="maxPrice" [(ngModel)]="maxPrice">
           </div>
+
+          <div class="mb-3">
+            <label class="flex items-center gap-2 ">
+              <input type="checkbox" class="form-check-input" id="hideSold" name="doNotShowSold" [(ngModel)]="doNotShowSold" style="margin-right: 0.5rem;">
+              <span>Don't show sold articles</span>
+            </label>
+          </div>
+
 
           <div class="mb-3">
             <label class="form-label">Categories</label>
@@ -40,6 +48,31 @@
       </div>
 
       <div class="col-md-8 col-lg-9 ps-4">
+        <!-- Sort and Items per Page - Top Right -->
+        <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-bottom: 1rem;">
+          <!-- Sort Dropdown -->
+          <label for="sortSelect">Sort by:</label>
+          <select id="sortSelect" class="card mb-1" name="sort" [(ngModel)]="sortByAndOrder"
+                  (change)="reloadArticlesForSorting(sortByAndOrder)">
+            <option value="created_at_desc">Date created (newest first)</option>
+            <option value="created_at_asc">Date created (oldest first)</option>
+            <option value="price_desc">Price (high to low)</option>
+            <option value="price_asc">Price (low to high)</option>
+          </select>
+
+          <!-- Items per page Dropdown -->
+          <label for="limitSelect">Items per page:</label>
+          <select id="limitSelect" class="card mb-1" name="limit" [(ngModel)]="pageSize"
+                  (change)="reloadArticlesForPageSize(pageSize)">
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="20">20</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+          </select>
+        </div>
+
+        <!-- Hier würde deine Artikel-Übersicht sein -->
         <div *ngFor="let article of articles" class="card mb-1" [ngClass]="{'opacity-50': article.status === 'SOLD'}">
           <div class="d-flex flex-column position-absolute end-0 mt-5 me-3">
             <button *ngIf="currentUserId !== article.sellerId"
@@ -81,7 +114,33 @@
             </div>
           </div>
         </div>
-      </div>
+
+        <!-- Pagination Info Disclaimer -->
+        <div class="text-center mb-2 text-muted">
+          Showing page {{ totalNumberOfPages != 0 ? page + 1 : 0}} of {{ totalNumberOfPages }} — {{ totalNumberOfArticles }} articles found
+        </div>
+        <!-- Pagination Container (bottom center) -->
+        <nav id="pagination" class="pagination" aria-label="Pagination" style="display: flex; justify-content: center; margin-top: 2rem; gap: 0.5rem;">
+          <!-- First page button -->
+          <button id="pagination-first" class="card mb-1" aria-label="First page" (click)="reloadArticlesForPage(0)">&laquo;</button>
+
+          <!-- Previous page button -->
+          <button *ngIf="totalNumberOfArticles != 0 && page != 0" id="pagination-prev" class="card mb-1" aria-label="Previous page" (click)="reloadArticlesForPage(page - 1)">&lsaquo;</button>
+
+          <!-- Page number buttons will be injected dynamically here -->
+          <div id="pagination-pages" style="display: flex; gap: 0.5rem;">
+            <!-- Example static fallback -->
+            <span *ngIf="page >= 2" class="pagination-ellipsis">...</span>
+            <button *ngFor="let i of paginationArray" class="card mb-1" [ngClass]="{'pagination-active': page === i - 1}" (click)="reloadArticlesForPage(i - 1)">{{i}} </button>
+            <span *ngIf="this.page <= this.totalNumberOfPages - 3" class="pagination-ellipsis">...</span>
+          </div>
+
+          <!-- Next page button -->
+          <button *ngIf="totalNumberOfArticles != 0 && page != totalNumberOfPages - 1" class="card mb-1" id="pagination-next" aria-label="Next page" (click)="reloadArticlesForPage(page + 1)">&rsaquo;</button>
+
+          <!-- Last page button -->
+          <button id="pagination-last" class="card mb-1" aria-label="Last page" (click)="reloadArticlesForPage(totalNumberOfPages - 1)">&raquo;</button>
+        </nav>
     </div>
   </div>
 </div>

@@ -117,13 +117,13 @@ public class ArticleJdbcDao implements ArticleDao {
 
         // filter sold articles
         if (searchParams.doNotShowSold()) {
-            sqlFinal.append(" AND status != status");
+            sqlFinal.append(" AND status != :status");
             args.put("status", "SOLD");
         }
 
         // filter by seller
         if (searchParams.filterBySeller()) {
-            sqlFinal.append(" AND seller_id = sellerId");
+            sqlFinal.append(" AND seller_id = :sellerId");
             args.put("sellerId", searchParams.sellerId());
         }
 

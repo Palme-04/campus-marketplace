@@ -29,14 +29,16 @@ export class ArticleListComponent implements OnInit {
   selectedCategories: string[] = [];
   sortBy: string = "created_at";
   sortOrder: string = "desc";
+  sortByAndOrder: string = "created_at_desc";
   doNotShowSold: boolean = false;
 
   allCategories: string[] = ['AlgebraBooks', 'LectureScriptCopies'];
 
   //pagination
   page: number = 0;
-  pageSize: number = 20;
+  pageSize: number = 5;
   totalNumberOfArticles: number;
+  totalNumberOfPages: number;
 
 
 
@@ -45,6 +47,68 @@ export class ArticleListComponent implements OnInit {
     private articleService: ArticleService,
     private wishlistService: WishlistService,
     private authService: AuthService) {}
+
+  reloadArticlesForSorting(sortByAndOrder:string){
+    this.sortByAndOrder = sortByAndOrder;
+    this.page = 0;
+    switch(sortByAndOrder){
+      case 'created_at_desc':
+        this.sortBy = "created_at";
+        this.sortOrder = "desc";
+        break;
+      case 'created_at_asc':
+        this.sortBy = "created_at";
+        this.sortOrder = "asc";
+        break;
+      case 'price_desc':
+        this.sortBy = "price";
+        this.sortOrder = "desc";
+        break;
+      case 'price_asc':
+        this.sortBy = "price";
+        this.sortOrder = "asc";
+        break;
+    }
+    this.reloadArticles();
+  }
+
+  reloadArticlesForPageSize(pageSize:number){
+    this.pageSize = pageSize;
+    this.page = 0;
+    this.reloadArticles();
+    this.reloadArticles();
+  }
+
+  paginationArray: number[];
+  numberToShow: number = 3; //CHANGE THIS IF PAGINATION LINK NUMBERS SHOULD BE MORE
+  constructPaginationNumbers() {
+    this.totalNumberOfPages = Math.ceil(this.totalNumberOfArticles / this.pageSize);
+    console.log(this.totalNumberOfPages)
+    const totalPages = Math.ceil(this.totalNumberOfArticles / this.pageSize);
+    const currentPage = this.page; // assuming this.page is 0-indexed
+
+    let start = Math.max(currentPage - Math.floor(this.numberToShow / 2), 0);
+    let end = start + this.numberToShow;
+
+    if (end > totalPages) {
+      end = totalPages;
+      start = Math.max(end - this.numberToShow, 0);
+    }
+
+    this.paginationArray = Array.from({ length: end - start }, (_, i) => i + start + 1);
+  }
+
+  reloadArticlesForPage(page:number){
+    if(this.page != page){
+      this.page = page;
+      this.reloadArticles();
+    }
+  }
+
+  reloadArticles(){
+    this.onFilterSubmit(this.searchTerm, this.minPrice, this.maxPrice, this.selectedCategories, this.doNotShowSold)
+  }
+
 
   toggleWishlist(article: Article) {
     const isInWishlist = this.wishlistArticleIds.has(article.id);
@@ -67,10 +131,26 @@ export class ArticleListComponent implements OnInit {
   }
 
   ngOnInit(): void {
-     this.currentUserId = this.authService.getCurrentUserId()
+    this.currentUserId = this.authService.getCurrentUserId()
 
-    this.articleService.getAllArticles().subscribe({
-      next: data => this.articles = data,
+    this.articleService.search(
+      this.searchTerm,
+      this.minPrice,
+      this.maxPrice,
+      this.selectedCategories,
+      this.page,
+      this.pageSize,
+      this.sortBy,
+      this.sortOrder,
+      this.doNotShowSold,
+      -1234234,
+      false
+    ).subscribe({
+      next: data => {
+        this.articles = data.articles;
+        this.totalNumberOfArticles = data.totalCount;
+        this.constructPaginationNumbers()
+      },
       error: err => console.error('Failed to load articles', err)
     });
     this.wishlistService.getArticlesInWishlist().subscribe({
@@ -93,10 +173,16 @@ export class ArticleListComponent implements OnInit {
       this.sortOrder,
       doNotShowSold,
       1,
-      false).subscribe({
+      false
+    ).subscribe({
       next: data => {
+        this.minPrice = minPrice;
+        this.maxPrice = maxPrice;
+        this.selectedCategories = categories;
+        this.doNotShowSold = doNotShowSold;
         this.articles = data.articles;
         this.totalNumberOfArticles = data.totalCount;
+        this.constructPaginationNumbers()
         },
       error: err => console.error('Failed to load articles', err)
     });

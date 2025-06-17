@@ -130,26 +130,41 @@ export class ArticleService {
       if(url[url.length - 1] !== '?') url += '&'
       url += `categories=${categories[i]}`;
     }
-    if(page){
+    if(page >= 0){
+      if(url[url.length - 1] !== '?') url += '&'
       url += `page=${page}`;
     }
     if(pageSize) {
+      if(url[url.length - 1] !== '?') url += '&'
       url += `pageSize=${pageSize}`;
     }
     if(sortBy) {
+      if(url[url.length - 1] !== '?') url += '&'
       url += `sortBy=${sortBy}`;
     }
     if(sortOrder) {
-      url += `orderBy=${sortOrder}`;
+      if(url[url.length - 1] !== '?') url += '&'
+      url += `sortOrder=${sortOrder}`;
     }
     if(doNotShowSold) {
+      if(url[url.length - 1] !== '?') url += '&'
       url += `doNotShowSold=${doNotShowSold}`;
     }
+    else{
+      if(url[url.length - 1] !== '?') url += '&'
+      url += `doNotShowSold=false`;
+    }
     if(sellerId) {
+      if(url[url.length - 1] !== '?') url += '&'
       url += `sellerId=${sellerId}`;
     }
     if(filterBySeller) {
+      if(url[url.length - 1] !== '?') url += '&'
       url += `filterBySeller=${filterBySeller}`;
+    }
+    else{
+      if(url[url.length - 1] !== '?') url += '&'
+      url += `filterBySeller=false`;
     }
     return this.http.get<ArticleSearchResult>(url);
   }
