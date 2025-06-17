@@ -47,10 +47,10 @@ article:
     path: ./uploads
 
 stripe:
-  secret-key: ${STRIPE_SECRET_KEY}
-  public-key: ${STRIPE_PUBLISHABLE_KEY}
+  secret-key: ${STRIPE_SECRET_KEY:sk_test123456789}
+  public-key: ${STRIPE_PUBLISHABLE_KEY:sp_test541233477}
   webhook:
-    secret: whsec_86e13b161a695cc7d223be38da91429ba7aa11103debe4e3800e98a18c278797
+    secret: ${STRIPE_WEBHOOK_SECRET:whsec_86e13b161a695cc7d223be38da91429ba7aa11103debe4e3800e98a18c278797}
 
 security:
   auth:
