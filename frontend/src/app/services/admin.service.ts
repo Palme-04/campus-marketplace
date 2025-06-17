@@ -15,4 +15,16 @@ export class AdminService {
   getAllUsers(): Observable<User[]> {
     return this.http.get<User[]>(this.baseUrl);
   }
+
+  changeUserStatus(id: string, status: string): Observable<void> {
+    return this.http.patch<void>(`${this.baseUrl}/${id}/status`, { status });
+  }
+
+  getUserById(id: string): Observable<User> {
+    return this.http.get<User>(`${this.baseUrl}/${id}`);
+  }
+
+  deleteUserById(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/${id}`);
+  }
 }

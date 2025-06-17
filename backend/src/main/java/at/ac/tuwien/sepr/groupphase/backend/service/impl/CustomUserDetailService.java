@@ -4,6 +4,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserCreateDt
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserStatus;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.UserAlreadyTakenException;
@@ -13,10 +14,12 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.AccountJdbcDao;
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtTokenizer;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserImageService;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
+import com.stripe.exception.StripeException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.userdetails.User;
@@ -42,6 +45,7 @@ public class CustomUserDetailService implements UserService {
     private final ImageValidator imageValidator;
     private final UserImageService imageService;
     private final UserValidator userValidator;
+    private final StripeService stripeService;
 
     @Autowired
     public CustomUserDetailService(AccountJdbcDao accountJdbcDao,
@@ -49,13 +53,15 @@ public class CustomUserDetailService implements UserService {
                                    JwtTokenizer jwtTokenizer,
                                    ImageValidator imageValidator,
                                    UserImageService imageService,
-                                   UserValidator userValidator) {
+                                   UserValidator userValidator,
+                                   StripeService stripeService) {
         this.accountJdbcDao = accountJdbcDao;
         this.passwordEncoder = passwordEncoder;
         this.jwtTokenizer = jwtTokenizer;
         this.imageValidator = imageValidator;
         this.imageService = imageService;
         this.userValidator = userValidator;
+        this.stripeService = stripeService;
     }
 
     @Override
@@ -64,6 +70,8 @@ public class CustomUserDetailService implements UserService {
         try {
             ApplicationUser applicationUser = findApplicationUserByEmail(email);
 
+            UserStatus status = applicationUser.getStatus();
+
             List<GrantedAuthority> grantedAuthorities;
             if (Objects.equals(applicationUser.getRole(), "ROLE_ADMIN")) {
                 grantedAuthorities = AuthorityUtils.createAuthorityList("ROLE_ADMIN", "ROLE_USER");
@@ -71,7 +79,7 @@ public class CustomUserDetailService implements UserService {
                 grantedAuthorities = AuthorityUtils.createAuthorityList("ROLE_USER");
             }
 
-            return new User(applicationUser.getEmail(), applicationUser.getPassword(), grantedAuthorities);
+            return new User(applicationUser.getEmail(), applicationUser.getPassword(), status == UserStatus.ACTIVE, true, true, true, grantedAuthorities);
         } catch (NotFoundException e) {
             throw new UsernameNotFoundException(e.getMessage(), e);
         }
@@ -137,42 +145,51 @@ public class CustomUserDetailService implements UserService {
     }
 
     private boolean emailAlreadyTaken(String email) {
-        LOGGER.debug("check if email is allready taken");
+        LOGGER.debug("check if email is already taken");
         return accountJdbcDao.findByEmail(email) != null;
     }
 
     private boolean usernameAlreadyTaken(String username) {
-        LOGGER.debug("check if username is allready taken");
+        LOGGER.debug("check if username is already taken");
         return accountJdbcDao.findByUsername(username) != null;
     }
 
     @Override
     public String login(UserLoginDto userLoginDto) {
-        UserDetails userDetails = loadUserByUsername(userLoginDto.getEmail());
+        try {
+            UserDetails userDetails = loadUserByUsername(userLoginDto.getEmail());
 
-        ApplicationUserDetailDto userData = accountJdbcDao.getByEmail(userLoginDto.getEmail());
+            if (userDetails != null) {
+                if (!passwordEncoder.matches(userLoginDto.getPassword(), userDetails.getPassword())) {
+                    throw new BadCredentialsException("Invalid username or password.");
+                }
 
-        if (userDetails != null
-            && userDetails.isAccountNonExpired()
-            && userDetails.isAccountNonLocked()
-            && userDetails.isCredentialsNonExpired()
-            && passwordEncoder.matches(userLoginDto.getPassword(), userDetails.getPassword())
-        ) {
-            LOGGER.warn("Here");
+                if (!userDetails.isAccountNonExpired()
+                    || !userDetails.isAccountNonLocked()
+                    || !userDetails.isCredentialsNonExpired()) {
+                    throw new BadCredentialsException("Invalid username or password.");
+                }
 
-            ApplicationUser applicationUser = findApplicationUserByEmail(userLoginDto.getEmail());
+                if (!userDetails.isEnabled()) {
+                    throw new DisabledException("Account is disabled.");
+                }
 
-            List<String> roles = userDetails.getAuthorities()
-                .stream()
-                .map(GrantedAuthority::getAuthority)
-                .toList();
-            //return jwtTokenizer.getAuthToken(userDetails.getUsername(), roles, applicationUser.getId());
-            return jwtTokenizer.getAuthToken(userDetails.getUsername(), roles, userData.id());
+                LOGGER.warn("Here");
+
+                ApplicationUserDetailDto userData = accountJdbcDao.getByEmail(userLoginDto.getEmail());
+
+                List<String> roles = userDetails.getAuthorities()
+                    .stream()
+                    .map(GrantedAuthority::getAuthority)
+                    .toList();
+                return jwtTokenizer.getAuthToken(userDetails.getUsername(), roles, userData.id());
+            }
+        } catch (UsernameNotFoundException | NotFoundException e) {
+            throw new BadCredentialsException("Invalid username or password.");
         }
-        throw new BadCredentialsException("Username or password is incorrect or account is locked");
+        throw new BadCredentialsException("Invalid username or password.");
     }
 
-    // TODO: should this return dto or entity? consistent for the service layer
     public ApplicationUserDetailDto register(ApplicationUserCreateDto userCreateDto) {
         if (usernameAlreadyTaken(userCreateDto.username())) {
             throw new UserAlreadyTakenException("Username already in use");
@@ -201,16 +218,65 @@ public class CustomUserDetailService implements UserService {
     }
 
     @Override
-    public void deleteApplicationUserById(int id) {
-        LOGGER.debug("Delete user with ID: {}", id);
+    public Boolean deleteApplicationUserById(int id, String password) {
+        LOGGER.debug("Attempting to delete user with ID: {}", id);
 
-        ApplicationUserDetailDto exists = accountJdbcDao.getById(id);
-        if (exists == null) {
+        ApplicationUserDetailDto user = accountJdbcDao.getById(id);
+        if (user == null) {
             throw new NotFoundException(String.format("Could not find the user with ID %s", id));
         }
 
+        // Lade UserDetails, um an das verschlüsselte Passwort zu kommen
+        UserDetails userDetails = loadUserByUsername(user.email());
+
+        if (!passwordEncoder.matches(password, userDetails.getPassword())) {
+            LOGGER.warn("Incorrect password for user ID: {}", id);
+            return false;
+        }
+
+        accountJdbcDao.deleteById(id);
+        LOGGER.info("User with ID {} successfully deleted", id);
+        return true;
+    }
+
+    @Override
+    public Boolean changePassword(int id, String oldPassword, String newPassword) {
+        LOGGER.debug("Attempting to change password for user ID: {}", id);
+
+        ApplicationUserDetailDto user = accountJdbcDao.getById(id);
+        if (user == null) {
+            throw new NotFoundException(String.format("Could not find the user with ID %s", id));
+        }
+
+        UserDetails userDetails = loadUserByUsername(user.email());
+
+        if (!passwordEncoder.matches(oldPassword, userDetails.getPassword())) {
+            LOGGER.warn("Incorrect current password for user ID: {}", id);
+            return false;
+        }
+
+        if (newPassword.length() < 8) {
+            LOGGER.warn("New password too short for user ID: {} (length: {})", id, newPassword.length());
+            throw new ValidationException("New password must be at least 8 characters.");
+        }
+
+        String encodedNewPassword = passwordEncoder.encode(newPassword);
+        accountJdbcDao.resetPassword(id, encodedNewPassword);
+
+        LOGGER.info("Password successfully changed for user ID {}", id);
+        return true;
+    }
+
+    @Override
+    public void changeUserStatus(int userId, UserStatus status) {
+        accountJdbcDao.updateStatus(userId, status);
+    }
+
+    @Override
+    public void adminDeleteUserbyId(int id) {
         accountJdbcDao.deleteById(id);
     }
+
 
 
 

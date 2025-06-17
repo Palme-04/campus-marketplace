@@ -18,7 +18,7 @@ public record ApplicationUserCreateDto(
 
     String role,
 
-    String status
+    UserStatus status
 ) {}
 
 

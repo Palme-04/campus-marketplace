@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { UserService, User } from 'src/app/services/user.service';
-import {FormsModule} from "@angular/forms";
+import {FormControl, FormsModule} from "@angular/forms";
 import {NgClass, NgForOf, NgIf} from "@angular/common";
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -15,6 +15,20 @@ import {parseInt} from "lodash";
 import {UserDetail} from "../../dtos/user-detail";
 import {ReportCreateDto, ReportService, ReportUpdateDto} from "../../services/report.service";
 
+import { startWith } from 'rxjs';
+import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
+import {HttpClient, HttpClientModule} from "@angular/common/http"
+import { MatDialog } from '@angular/material/dialog';
+import {ConfirmDeleteDialogComponent} from "./account-delete/account-confirm-delete-dialog.component";
+import {ChangePasswordDialogComponent} from "./change-password/change-password-dialog.component";
+
+
+
+
+
 
 
 @Component({
@@ -26,7 +40,11 @@ import {ReportCreateDto, ReportService, ReportUpdateDto} from "../../services/re
     NgIf,
     NgForOf,
     NgClass,
-    RouterLink
+    RouterLink,
+    MatFormFieldModule,
+    MatInputModule,
+    MatAutocompleteModule,
+    HttpClientModule
   ],
   standalone: true,
   styleUrls: ['./account.component.scss']
@@ -55,6 +73,11 @@ export class AccountComponent implements OnInit {
   reportViolations = ['Violation1', 'Violation2', 'Violation3', 'Violation4'];
   selectedViolations: boolean[] = new Array(4).fill(false);
   reportMessage: string = '';
+  allZipEntries: { PLZ: string, Ort: string }[] = [];
+  filteredZipcodes: { PLZ: string, Ort: string }[] = [];
+  filteredCities: { PLZ: string, Ort: string }[] = [];
+
+
 
   constructor(private userService: UserService,
               private formBuilder: UntypedFormBuilder,
@@ -65,6 +88,8 @@ export class AccountComponent implements OnInit {
               private toastr: ToastrService,
               private blocklistService: BlocklistService,
               private reportService: ReportService,
+              private http: HttpClient,
+              private dialog: MatDialog,
   ) {}
 
   ngOnInit(): void {
@@ -98,6 +123,8 @@ export class AccountComponent implements OnInit {
         }
       })
     }
+
+
 
 
 
@@ -160,6 +187,32 @@ export class AccountComponent implements OnInit {
           error: err => console.error('Failed to load articles', err)
         });
 
+        this.http.get<{ PLZ: string, Ort: string }[]>('assets/media/data/plz_austria.json').subscribe({
+          next: (data) => {
+            this.allZipEntries = data;
+
+            this.accountForm.get('zipCode')!.valueChanges.pipe(startWith('')).subscribe(zip => {
+              const search = zip?.toString().toLowerCase();
+              this.filteredZipcodes = this.allZipEntries.filter(entry =>
+                entry.PLZ.startsWith(search) || entry.Ort.toLowerCase().includes(search)
+              );
+            });
+
+            this.accountForm.get('city')!.valueChanges.pipe(startWith('')).subscribe(city => {
+              const search = city?.toString().toLowerCase();
+              this.filteredCities = this.allZipEntries.filter(entry =>
+                entry.Ort.toLowerCase().includes(search)
+              );
+            });
+          },
+          error: (err) => {
+            console.error(' Failed to load plz_austria.json:', err);
+          }
+        });
+
+
+
+
 
         // this.wishlistService.getArticlesInWishlist().subscribe({
         //   next: articles => {
@@ -176,7 +229,36 @@ export class AccountComponent implements OnInit {
 
 
 
+
+
+
   }
+
+  onZipSelected(event: MatAutocompleteSelectedEvent) {
+    const selectedZip = event.option.value;
+    const entry = this.allZipEntries.find(e => e.PLZ === selectedZip);
+    if (entry) {
+      this.accountForm.patchValue({ city: entry.Ort });
+    }
+  }
+
+  onCitySelected(event: MatAutocompleteSelectedEvent) {
+    const selectedCity = event.option.value;
+    const entry = this.allZipEntries.find(e => e.Ort === selectedCity);
+    if (entry) {
+      this.accountForm.patchValue({ zipCode: entry.PLZ });
+    }
+  }
+
+  get zipControl(): FormControl {
+    return this.accountForm.get('zipCode') as FormControl;
+  }
+
+  get cityControl(): FormControl {
+    return this.accountForm.get('city') as FormControl;
+  }
+
+
 
   editMode = false;
 
@@ -340,20 +422,32 @@ export class AccountComponent implements OnInit {
   }
 
   deleteAccount(): void {
-    if (confirm("Are you sure you want to delete your account? This action cannot be undone.")) {
-      this.userService.deleteCurrentUser().subscribe({
+    const dialogRef = this.dialog.open(ConfirmDeleteDialogComponent, {
+      width: '400px'
+    });
+
+    dialogRef.afterClosed().subscribe(password => {
+      if (!password) return;
+
+      this.userService.deleteCurrentUser(password).subscribe({
         next: () => {
           this.toastr.success("Your account has been successfully deleted.");
           this.authService.logoutUser();
-
         },
         error: err => {
           console.error("Error deleting account:", err);
-          this.toastr.error("Failed to delete your account.");
+
+          if (err.status === 401 && err.error === 'Invalid password.') {
+            this.toastr.error("Authentication failed. Please check your password.");
+          } else {
+            this.toastr.error("Failed to delete your account. Please check your password.");
+          }
         }
+
       });
-    }
+    });
   }
+
 
 
 
@@ -431,6 +525,23 @@ export class AccountComponent implements OnInit {
     });
 
     this.closeReportModal();
+  }
+
+  openChangePasswordDialog(): void {
+    const dialogRef = this.dialog.open(ChangePasswordDialogComponent, {
+      width: '400px'
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (!result) return;
+
+      const { oldPassword, newPassword } = result;
+
+      this.userService.changePassword(oldPassword, newPassword).subscribe({
+        next: () =>  this.toastr.success('Password changed successfully.'),
+        error: () =>  this.toastr.error('Password change failed: current password invalid!')
+      });
+    });
   }
 
 

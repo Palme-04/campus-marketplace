@@ -6,7 +6,7 @@ public record ApplicationUserDetailDto(
         String username,
         String email,
         String role,
-        String status,
+        UserStatus status,
         String imagePath,
         String zipCode,
         String city,

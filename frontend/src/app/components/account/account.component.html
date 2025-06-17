@@ -41,15 +41,21 @@
           </div>
         </div>
 
-        <div class="text-center mt-3">
-          <button  *ngIf="isOwnProfile" (click)="toggleEditMode()" class="btn btn-primary">Edit Account</button>
+        <div class="d-flex justify-content-start align-items-center gap-2 mt-3">
+          <button *ngIf="isOwnProfile"
+                  type="button"
+                  class="btn btn-outline-danger btn-sm"
+                  (click)="deleteAccount()">
+            Delete my Account
+          </button>
+
+          <button *ngIf="isOwnProfile"
+                  (click)="toggleEditMode()"
+                  class="btn btn-primary btn-sm">
+            Edit Account
+          </button>
         </div>
-        <button *ngIf="isOwnProfile"  type="button"
-                class="btn btn-outline-danger btn-sm  mt-3"
-                (click)="deleteAccount()"
-        >
-          Delete my Account
-        </button>
+
 
         <!-- Report User Button -->
         <button *ngIf="!isOwnProfile" type="button"
@@ -159,23 +165,64 @@
                 </div>
               </div>
 
+              <!-- ZIP and City -->
               <div class="row mb-3">
                 <div class="col">
-                  <label for="zip" class="form-label">ZIP</label>
-                  <input id="zip" class="form-control" formControlName="zipCode">
-                  <div *ngIf="submitted && accountForm.get('zipCode')?.invalid" class="text-danger">
-                    <div *ngIf="accountForm.get('zipCode')?.errors?.['invalidZipCode']">ZIP code must be exactly 4 digits.</div>
+                  <div class="mb-3">
+                    <label for="zip" class="form-label">ZIP</label>
+                    <input
+                      type="text"
+                      id="zip"
+                      class="form-control"
+                      matInput
+                      [formControl]="zipControl"
+                      [matAutocomplete]="autoZip"
+                    />
+                    <mat-autocomplete #autoZip="matAutocomplete" (optionSelected)="onZipSelected($event)">
+                      <mat-option *ngFor="let option of filteredZipcodes" [value]="option.PLZ">
+                        {{ option.PLZ }} {{ option.Ort }}
+                      </mat-option>
+                    </mat-autocomplete>
+                    <div style="min-height: 24px;" class="text-danger">
+                      <div *ngIf="submitted && zipControl.invalid">
+                        <div *ngIf="zipControl.errors?.['invalidZipCode']">
+                          ZIP code must be exactly 4 digits.
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
+
                 <div class="col">
-                  <label for="city" class="form-label">City</label>
-                  <input id="city" class="form-control" formControlName="city">
-                  <div *ngIf="submitted && accountForm.get('city')?.invalid" class="text-danger">
-                    <div *ngIf="accountForm.get('city')?.errors?.['minlength']">City must be at least 2 characters.</div>
-                    <div *ngIf="accountForm.get('city')?.errors?.['maxlength']">City must be at most 255 characters.</div>
+                  <div class="mb-3">
+                    <label for="city" class="form-label">City</label>
+                    <input
+                      type="text"
+                      id="city"
+                      class="form-control"
+                      matInput
+                      [formControl]="cityControl"
+                      [matAutocomplete]="autoCity"
+                    />
+                    <mat-autocomplete #autoCity="matAutocomplete" (optionSelected)="onCitySelected($event)">
+                      <mat-option *ngFor="let option of filteredCities" [value]="option.Ort">
+                        {{ option.Ort }} ({{ option.PLZ }})
+                      </mat-option>
+                    </mat-autocomplete>
+                    <div style="min-height: 24px;" class="text-danger">
+                      <div *ngIf="submitted && cityControl.invalid">
+                        <div *ngIf="cityControl.errors?.['minlength']">
+                          City must be at least 2 characters.
+                        </div>
+                        <div *ngIf="cityControl.errors?.['maxlength']">
+                          City must be at most 255 characters.
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
+
 
               <div class="mb-3">
                 <label for="description" class="form-label">Description</label>
@@ -184,6 +231,15 @@
                   <div *ngIf="accountForm.get('description')?.errors?.['maxlength']">Description must be at most 4095 characters.</div>
                 </div>
               </div>
+
+              <div class="mb-3">
+                <label class="form-label">Password</label>
+                <div class="input-group">
+                  <input type="password" class="form-control" [value]="'••••••••'" disabled>
+                  <button class="btn btn-secondary" type="button" (click)="openChangePasswordDialog()">Change</button>
+                </div>
+              </div>
+
             </div>
           </div>
           <div class="text-center mt-3">
@@ -192,14 +248,17 @@
           </div>
         </form>
       </ng-template>
+
+
+
     </div>
   </div>
 
-  <div class="container px-0">
-    <h2 *ngIf="isOwnProfile">My Products:</h2>
-    <h2 *ngIf="!isOwnProfile">Products:</h2>
+  <div *ngIf="!isOwnProfile" class="container px-0">
 
-    <div *ngFor="let article of articles" class="card mb-1">
+    <h2 >Products:</h2>
+
+    <div *ngFor="let article of articles" class="card mb-1" [ngClass]="{'opacity-50': article.status === 'SOLD'}">
       <div class="d-flex flex-column position-absolute end-0 mt-5 me-3">
         <button
           *ngIf="!isOwnProfile"
@@ -224,7 +283,15 @@
             <div class="card-body">
               <h5 class="card-title">{{ article.title }}</h5>
               <p class="card-text">{{ article.description }}</p>
-              <span class="badge bg-primary">{{ article.price }} €</span>
+              <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-primary">{{ article.price }} €</span>
+                <span class="badge" [ngClass]="{
+                                  'bg-success': article.status === 'AVAILABLE',
+                                  'bg-danger': article.status === 'SOLD',
+                                  'bg-warning': article.status === 'RESERVED'
+                                 }">{{ article.status }}
+                </span>
+              </div>
             </div>
           </a>
         </div>
@@ -235,18 +302,29 @@
     <div *ngIf="isOwnProfile && blockedUsers && blockedUsers.length > 0" class="container px-0">
       <h2 class="mb-3">Blocked Users:</h2>
 
-      <div *ngFor="let blockedUser of blockedUsers" class="card mb-2 p-3 d-flex flex-row align-items-center justify-content-between">
-        <div class="d-flex align-items-center gap-3">
-          <!-- Optional profile image (use fallback if none exists) -->
-          <div>
-            <small class="text-muted">{{ blockedUser.username }}</small><br>
-            <small class="text-muted">{{ blockedUser.email }}</small>
+      <div *ngFor="let blockedUser of blockedUsers" class="card mb-2 position-relative">
+
+        <a [routerLink]="['/account', blockedUser.id]" class="text-decoration-none text-body d-block">
+          <div class="card-body d-flex justify-content-between align-items-center">
+            <div>
+              <h6 class="mb-0">{{ blockedUser.username }}</h6>
+              <small class="text-muted">{{ blockedUser.email }}</small>
+            </div>
+            <div style="width: 80px;"><!-- spacing placeholder to align with button --></div>
           </div>
-        </div>
-        <button type="button" class="btn btn-outline-danger btn-sm" (click)="unblockUser(blockedUser.id)">
+        </a>
+
+        <!-- Non-clickable button overlay -->
+        <button
+          type="button"
+          class="btn btn-outline-danger btn-sm position-absolute top-50 end-0 translate-middle-y me-3"
+          (click)="unblockUser(blockedUser.id); $event.stopPropagation();">
           Unblock
         </button>
       </div>
+
+
+
     </div>
 </div>
 </div>

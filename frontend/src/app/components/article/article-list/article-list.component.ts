@@ -22,12 +22,23 @@ export class ArticleListComponent implements OnInit {
   backendUrl = environment.backendUrl;
   currentUserId: string;
 
+  //search
   searchTerm: string = '';
   minPrice: number | null = null;
   maxPrice: number | null = null;
   selectedCategories: string[] = [];
+  sortBy: string = "created_at";
+  sortOrder: string = "desc";
+  doNotShowSold: boolean = false;
 
   allCategories: string[] = ['AlgebraBooks', 'LectureScriptCopies'];
+
+  //pagination
+  page: number = 0;
+  pageSize: number = 20;
+  totalNumberOfArticles: number;
+
+
 
 
   constructor(
@@ -71,9 +82,22 @@ export class ArticleListComponent implements OnInit {
     });
   }
 
-  onFilterSubmit(searchTerm: string, minPrice: number, maxPrice:number, categories: string[]) {
-    this.articleService.search(searchTerm,minPrice,maxPrice,categories).subscribe({
-      next: data => this.articles = data,
+  onFilterSubmit(searchTerm: string, minPrice: number, maxPrice:number, categories: string[], doNotShowSold: boolean): void {
+    this.articleService.search(searchTerm,
+      minPrice,
+      maxPrice,
+      categories,
+      this.page,
+      this.pageSize,
+      this.sortBy,
+      this.sortOrder,
+      doNotShowSold,
+      1,
+      false).subscribe({
+      next: data => {
+        this.articles = data.articles;
+        this.totalNumberOfArticles = data.totalCount;
+        },
       error: err => console.error('Failed to load articles', err)
     });
     this.wishlistService.getArticlesInWishlist().subscribe({

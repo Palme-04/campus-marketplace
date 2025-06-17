@@ -4,7 +4,9 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserCreateDt
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserStatus;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -86,7 +88,29 @@ public interface UserService extends UserDetailsService {
      * @param id the ID of the user to delete
      * @throws at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException if no user with the given ID exists
      */
-    void deleteApplicationUserById(int id);
+    Boolean deleteApplicationUserById(int id, String password);
+
+    /**
+     * Changes the password of a user with the given ID after verifying the current password.
+     *
+     * <p>
+     * This method first validates that the new password meets the minimum length requirement
+     * (at least 8 characters). Then it checks whether the provided current password matches
+     * the user's stored password.
+     *
+     * @param userId the ID of the user whose password should be changed
+     * @param oldPassword the user's current password (plain text)
+     * @param newPassword the new password to set (plain text)
+     * @return {@code true} if the password was successfully changed;
+     *         {@code false} if the current password is incorrect
+     * @throws NotFoundException if no user with the given ID exists
+     * @throws ValidationException if the new password is shorter than 8 characters
+     */
+    Boolean changePassword(int userId, String oldPassword, String newPassword);
+
+    void changeUserStatus(int userId, UserStatus status);
+
+    void adminDeleteUserbyId(int id);
 
 
 }

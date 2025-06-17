@@ -1,8 +1,9 @@
 // user.service.ts
 import {HttpClient} from "@angular/common/http";
 import {Injectable} from "@angular/core";
-import {Observable} from "rxjs";
+import {catchError, map, Observable, of} from "rxjs";
 import {environment} from "../../environments/environment";
+import {UserStatus} from "../dtos/user-status";
 
 export interface User {
   id: string,
@@ -15,6 +16,7 @@ export interface User {
   email: string;
   description: string;
   profileImageUrl: string;
+  status: UserStatus;
 }
 
 @Injectable({
@@ -36,7 +38,14 @@ export class UserService {
     return this.http.put<User>(`${this.baseUrl}`, formData);
   }
 
-  deleteCurrentUser(): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}`);
+  deleteCurrentUser(password: string): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/delete`, { password });
   }
+
+
+
+  changePassword(oldPassword : string , newPassword : string): Observable<void>{
+    return this.http.post<void>(`${this.baseUrl}/change-password`, { oldPassword, newPassword });
+  }
+
 }

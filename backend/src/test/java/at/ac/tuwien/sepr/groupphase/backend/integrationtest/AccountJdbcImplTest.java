@@ -15,6 +15,7 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
+import static at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserStatus.ACTIVE;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @ActiveProfiles({"test", "datagen"})
@@ -41,7 +42,7 @@ class AccountJdbcImplTest {
     @Test
     void create_shouldInsertUserAndReturnId() {
         ApplicationUserCreateDto newUser = new ApplicationUserCreateDto(
-            "newuser", "new@email.com", "newpw", "USER", "ACTIVE"
+            "newuser", "new@email.com", "newpw", "USER", ACTIVE
         );
 
         int id = accountJdbcDao.create(newUser);
@@ -50,7 +51,7 @@ class AccountJdbcImplTest {
         assertThat(created.username()).isEqualTo("newuser");
         assertThat(created.email()).isEqualTo("new@email.com");
         assertThat(created.role()).isEqualTo("USER");
-        assertThat(created.status()).isEqualTo("ACTIVE");
+        assertThat(created.status().name()).isEqualTo("ACTIVE");
     }
 
 

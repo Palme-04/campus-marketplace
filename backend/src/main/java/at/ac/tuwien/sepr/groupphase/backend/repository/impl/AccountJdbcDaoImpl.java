@@ -3,20 +3,18 @@ package at.ac.tuwien.sepr.groupphase.backend.repository.impl;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ApplicationUserUpdateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserStatus;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.AccountJdbcDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.dao.DataAccessException;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
 import java.lang.invoke.MethodHandles;
-import java.util.List;
-
 import java.util.List;
 
 @Repository
@@ -36,7 +34,7 @@ public class AccountJdbcDaoImpl implements AccountJdbcDao {
         user.setEmail(rs.getString("email"));
         user.setPassword(rs.getString("password"));
         user.setRole(rs.getString("role"));
-        user.setStatus(rs.getString("status"));
+        user.setStatus(UserStatus.valueOf(rs.getString("status")));
         user.setImagePath(rs.getString("image_path"));
         user.setImageMediaType(rs.getString("image_media_type"));
         user.setZipCode(rs.getString("zip_code"));
@@ -53,7 +51,7 @@ public class AccountJdbcDaoImpl implements AccountJdbcDao {
             rs.getString("username"),
             rs.getString("email"),
             rs.getString("role"),
-            rs.getString("status"),
+            UserStatus.valueOf(rs.getString("status")),
             rs.getString("image_path"),
             rs.getString("zip_code"),
             rs.getString("city"),
@@ -67,6 +65,16 @@ public class AccountJdbcDaoImpl implements AccountJdbcDao {
         try {
             String sql = "SELECT * FROM app_user WHERE email = ?";
             return jdbcTemplate.queryForObject(sql, USER_ROW_MAPPER, email);
+        } catch (EmptyResultDataAccessException e) {
+            return null;
+        }
+    }
+
+    @Override
+    public ApplicationUser findById(int id) {
+        try {
+            String sql = "SELECT * FROM app_user WHERE id = ?";
+            return jdbcTemplate.queryForObject(sql, USER_ROW_MAPPER, id);
         } catch (EmptyResultDataAccessException e) {
             return null;
         }
@@ -118,7 +126,7 @@ public class AccountJdbcDaoImpl implements AccountJdbcDao {
             INSERT INTO app_user (username, email, password, role, status)
             VALUES (?, ?, ?, ?, ?)
             """;
-        jdbcTemplate.update(sql, user.username(), user.email(), user.password(), user.role(), user.status());
+        jdbcTemplate.update(sql, user.username(), user.email(), user.password(), user.role(), user.status().name());
 
         // Return generated ID
         return jdbcTemplate.queryForObject("SELECT id FROM app_user WHERE email = ?", Integer.class, user.email());
@@ -170,10 +178,10 @@ public class AccountJdbcDaoImpl implements AccountJdbcDao {
     @Override
     public void removeImagePath(int userId) throws NotFoundException {
 
-        int updated = jdbcTemplate.update("UPDATE horse SET image_path = NULL, image_media_type = NULL WHERE id = ?", userId);
+        int updated = jdbcTemplate.update("UPDATE app_user SET image_path = NULL, image_media_type = NULL WHERE id = ?", userId);
 
         if (updated == 0) {
-            throw new NotFoundException("No horse with ID " + userId + " found to remove image path.");
+            throw new NotFoundException("No user with ID " + userId + " found to remove image path.");
         }
     }
 
@@ -206,6 +214,77 @@ public class AccountJdbcDaoImpl implements AccountJdbcDao {
 
         //  Delete user
         jdbcTemplate.update("DELETE FROM app_user WHERE id = ?", id);
+    }
+
+    @Override
+    public void updateStripeCustomerIdByUserId(int id, String stripeCustomerId) {
+        String sql = """
+                UPDATE app_user SET
+                    stripe_customer_id = ?
+                WHERE id = ?
+            """;
+
+        int rowsAffected = jdbcTemplate.update(sql,
+            stripeCustomerId,
+            id
+        );
+        LOGGER.info("Updated stripeCustomerId in {} rows", rowsAffected);
+        if (rowsAffected == 0) {
+            throw new NotFoundException("No rows modified for method updateStripeCustomerIdByUserId for id: " + id);
+        }
+    }
+
+    @Override
+    public String getStripeCustomerIdByUserId(int id) {
+        String sql = """
+          SELECT stripe_customer_id
+            FROM app_user
+             WHERE id = ?
+            """;
+        List<String> result = jdbcTemplate.query(sql, (rs, rowNum) -> rs.getString("stripe_customer_id"), id);
+        return result.isEmpty() ? null : result.getFirst();
+    }
+
+    @Override
+    public void updateStripeAccountIdByUserId(int id, String stripeAccountId) {
+        String sql = """
+                UPDATE app_user SET
+                    stripe_account_id = ?
+                WHERE id = ?
+            """;
+
+        int rowsAffected = jdbcTemplate.update(sql,
+            stripeAccountId,
+            id
+        );
+        LOGGER.info("Updated stripeAccountId in {} rows", rowsAffected);
+        if (rowsAffected == 0) {
+            throw new NotFoundException("No rows modified for method updateStripeAccountIdByUserId for id: " + id);
+        }
+    }
+
+    @Override
+    public String getStripeAccountIdByUserId(int id) {
+        String sql = """
+          SELECT stripe_account_id
+            FROM app_user
+             WHERE id = ?
+            """;
+        List<String> result = jdbcTemplate.query(sql, (rs, rowNum) -> rs.getString("stripe_account_id"), id);
+        return result.isEmpty() ? null : result.getFirst();
+    }
+
+
+    @Override
+    public int resetPassword(int userId, String newPassword) {
+        String sql = "UPDATE app_user SET password = ? WHERE id = ?";
+        return jdbcTemplate.update(sql, newPassword, userId);
+    }
+
+    @Override
+    public void updateStatus(int userId, UserStatus status) {
+        String sql = "UPDATE app_user SET status = ? WHERE id = ?";
+        jdbcTemplate.update(sql, status.name(), userId);
     }
 
     @Override

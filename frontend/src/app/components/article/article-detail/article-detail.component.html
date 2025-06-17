@@ -49,7 +49,12 @@
             <p class="text-muted">{{ article.description }}</p>
 
             <div class="mb-3">
-              <span class="badge bg-secondary">{{ article.status }}</span>
+              <span class="badge" [ngClass]="{
+                                  'bg-success': article.status === 'AVAILABLE',
+                                  'bg-danger': article.status === 'SOLD',
+                                  'bg-warning': article.status === 'RESERVED'
+                                 }">{{ article.status }}
+              </span>
               <h4 class="text-success mt-2">{{ article.price | currency: 'EUR' }}</h4>
             </div>
 
@@ -73,9 +78,14 @@
                 <i class="bi" [ngClass]="isInWishlist ? 'bi-star-fill text-warning' : 'bi-star'"></i>
                 {{ isInWishlist ? 'Remove from Wishlist' : 'Add to Wishlist' }}
               </button>
-              <button *ngIf="!canEdit" class="btn btn-primary">Contact Seller</button>
+              <button *ngIf="!canEdit" class="btn btn-primary" [routerLink]="['/chats', article.seller.id, article.id]">
+                Contact Seller
+              </button>
               <button *ngIf="canEdit" class="btn btn-outline-primary" [routerLink]="['/articles', article.id, 'edit']">
                 <i class="bi bi-pencil"></i> Edit Article
+              </button>
+              <button *ngIf="stripeAccountSetupComplete" class="btn btn-outline-secondary" (click)="buyProduct()">
+                <i class="bi fa-money-bill-transfer"></i> Buy Article
               </button>
             </div>
           </div>

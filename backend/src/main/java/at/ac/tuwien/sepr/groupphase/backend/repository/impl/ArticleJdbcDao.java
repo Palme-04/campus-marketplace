@@ -227,6 +227,12 @@ public class ArticleJdbcDao implements ArticleDao {
 
     @Override
     public List<Article> getAll() {
+        String sql = "SELECT a.* FROM article a JOIN app_user u ON a.seller_id = u.id WHERE u.status = 'ACTIVE'";
+        return jdbcTemplate.query(sql, this::mapRow);
+    }
+
+    @Override
+    public List<Article> getAllold() {
         String sql = "SELECT * FROM article";
         return jdbcTemplate.query(sql, this::mapRow);
     }
@@ -236,6 +242,24 @@ public class ArticleJdbcDao implements ArticleDao {
         String sql = "SELECT * FROM article WHERE seller_id = ?";
 
         return jdbcTemplate.query(sql, this::mapRow, userId);
+    }
+
+    @Override
+    public void updateStatusById(int id, ArticleStatus status) {
+        String sql = """
+            UPDATE article
+            SET status = ?
+            WHERE id = ?
+            """;
+
+        int affected = jdbcTemplate.update(sql,
+            status.name(),
+            id
+        );
+
+        if (affected < 1) {
+            throw new NotFoundException("Failed to update article with id: " + id);
+        }
     }
 
     private Article mapRow(ResultSet rs, int rowNum) throws SQLException {

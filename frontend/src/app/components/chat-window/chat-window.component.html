@@ -1,0 +1,75 @@
+<div class="chat-window border-start d-flex flex-column" style="height: 750px;">
+  <div #messagesContainer class="chat-messages flex-grow-1 overflow-auto p-3">
+    <div *ngFor="let msg of messages" class="mb-3 d-flex"
+         [ngClass]="{'justify-content-end': msg.senderId === currentUserId, 'justify-content-start': msg.senderId !== currentUserId}">
+      <div *ngIf="msg.senderId !== currentUserId" class="avatar me-2">
+        {{ getInitials('User ' + msg.senderId) }}
+      </div>
+
+      <div class="message-bubble"
+           [ngClass]="{ 'own-message': msg.senderId === currentUserId, 'received-message': msg.senderId !== currentUserId }">
+
+        <!-- TEXT -->
+        <ng-container *ngIf="msg.type === 'TEXT' || !msg.type">
+          <div [innerHTML]="msg.content"></div>
+        </ng-container>
+
+        <!-- OFFER -->
+        <!-- OFFER Message (rendered for recipient only) -->
+        <ng-container *ngIf="msg.type === 'OFFER'">
+          <div class="text-muted small">
+            {{ msg.content }}
+          </div>
+
+          <div *ngIf="msg.senderId !== currentUserId" class="mt-2 d-flex gap-2">
+            <button class="btn btn-sm btn-outline-success" (click)="acceptOffer(msg)">Accept</button>
+            <button class="btn btn-sm btn-outline-danger" (click)="declineOffer(msg)">Decline</button>
+          </div>
+        </ng-container>
+
+        <!-- OFFER_ACCEPTED -->
+        <ng-container *ngIf="msg.type === 'OFFER_ACCEPTED'">
+          <div class="text-success"><i class="bi bi-check-circle-fill me-1"></i>{{ msg.content }}</div>
+        </ng-container>
+
+        <!-- OFFER_DECLINED -->
+        <ng-container *ngIf="msg.type === 'OFFER_DECLINED'">
+          <div class="text-danger"><i class="bi bi-x-circle-fill me-1"></i>{{ msg.content }}</div>
+        </ng-container>
+
+        <!-- PAYMENT_LINK -->
+        <ng-container *ngIf="msg.type === 'PAYMENT_LINK'">
+          <button class="btn btn-sm btn-primary" (click)="redirectToStripe(msg.stripeUrl!)">
+            💸 Complete Payment
+          </button>
+        </ng-container>
+
+
+        <div class="timestamp text-muted text-end mt-1 small">
+          {{ msg.timestamp | date:'shortTime' }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Input area -->
+  <div class="chat-input border-top bg-white p-3">
+    <form (ngSubmit)="send()" class="d-flex flex-column gap-2">
+      <quill-editor [(ngModel)]="messageText"
+                    name="chat"
+                    [modules]="quillModules"
+                    [readOnly]="!connected"
+                    placeholder="Nachricht schreiben..."
+                    format="html"
+                    [style.height.px]="120"
+                    (keydown)="onEditorKeydown($event)">
+      </quill-editor>
+
+      <!-- Offer row -->
+      <div class="d-flex align-items-center gap-2">
+        <input type="number" min="0" [(ngModel)]="offerAmount" name="offerAmount" class="form-control form-control-sm" placeholder="Offer (€)">
+        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="sendOffer(offerAmount)">Send Offer</button>
+      </div>
+    </form>
+  </div>
+</div>

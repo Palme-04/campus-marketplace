@@ -1,0 +1,48 @@
+package at.ac.tuwien.sepr.groupphase.backend.endpoint;
+
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PasswordResetDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PasswordResetRequestDto;
+import at.ac.tuwien.sepr.groupphase.backend.service.PasswordResetService;
+import jakarta.annotation.security.PermitAll;
+import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.mail.MailException;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/v1/authentication")
+public class PasswordResetEndpoint {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(PasswordResetEndpoint.class);
+    private final PasswordResetService passwordResetService;
+
+    @Autowired
+    public PasswordResetEndpoint(PasswordResetService passwordResetService) {
+        this.passwordResetService = passwordResetService;
+    }
+
+    @PostMapping("/password-reset-request")
+    @PermitAll
+    public ResponseEntity<Void> requestPasswordReset(@Valid @RequestBody PasswordResetRequestDto dto) {
+        try {
+            LOGGER.info("user: {} sent password reset request", dto.email());
+            passwordResetService.generateAndSendToken(dto.email());
+        } catch (MailException e) {
+            LOGGER.error("Could not send reset E-Mail: {}", e.getMessage());
+        }
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/password-reset")
+    @PermitAll
+    public ResponseEntity<Void> resetPassword(@Valid @RequestBody PasswordResetDto dto) {
+        passwordResetService.resetPassword(dto.token(), dto.newPassword());
+        return ResponseEntity.ok().build();
+    }
+}

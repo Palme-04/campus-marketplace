@@ -1,12 +1,14 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserStatus;
+
 public class ApplicationUser {
     private int id;
     private String username;
     private String email;
     private String password;
     private String role;
-    private String status;
+    private UserStatus status;
     private String imagePath;
     private String imageMediaType;
     private String zipCode;
@@ -15,7 +17,8 @@ public class ApplicationUser {
     private String lastname;
     private String description;
 
-    public ApplicationUser(int id, String username, String email, String password, String role, String status, String imagePath, String imageMediaType, String zipCode, String city, String description, String firstname, String lastname) {
+    public ApplicationUser(int id, String username, String email, String password, String role, UserStatus status,
+                           String imagePath, String imageMediaType, String zipCode, String city, String description, String firstname, String lastname) {
         this.id = id;
         this.username = username;
         this.email = email;
@@ -74,11 +77,11 @@ public class ApplicationUser {
         this.role = role;
     }
 
-    public String getStatus() {
+    public UserStatus getStatus() {
         return status;
     }
 
-    public void setStatus(String status) {
+    public void setStatus(UserStatus status) {
         this.status = status;
     }
 

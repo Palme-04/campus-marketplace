@@ -1,0 +1,34 @@
+<div class="chat-container d-flex flex-grow-1">
+<!-- Chat List Sidebar -->
+    <!-- Chat List Sidebar -->
+    <div class="chat-list border-end bg-white shadow-sm" style="width: 300px; overflow-y: auto;">
+        <div class="chat-list-header p-3 border-bottom">
+            <h5 class="m-0">Chats</h5>
+        </div>
+
+        <div class="chat-list-body p-2">
+            <div *ngFor="let chat of chats"
+                 class="chat-preview p-2 mb-2 rounded"
+                 [class.active]="chat === selectedChat"
+                 (click)="openChat(chat)"
+                 style="cursor: pointer;">
+                <strong>{{ chat.conversationPartnerUsername }}</strong>
+                <div class="text-muted small">über {{ chat.articleTitle }}</div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Chat Window -->
+  <div class="chat-window flex-grow-1 p-3 d-flex flex-column">
+    <!-- Trick: this forces Angular to destroy and recreate the component -->
+    <ng-container *ngIf="selectedChatKey as key">
+      <app-chat-window
+        *ngIf="selectedChat"
+        [recipientId]="selectedChat.conversationPartnerId"
+        [articleId]="selectedChat.articleId"
+        [attr.data-key]="key">
+      </app-chat-window>
+    </ng-container>
+  </div>
+</div>

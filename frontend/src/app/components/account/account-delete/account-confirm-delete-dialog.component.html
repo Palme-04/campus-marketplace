@@ -1,0 +1,30 @@
+<div class="pt-3">
+  <div class="bg-light px-4 py-5 border border-light-subtle rounded">
+    <h3 class="mb-4 text-danger">Confirm Account Deletion</h3>
+
+    <form (ngSubmit)="confirmDelete()">
+
+      <div class="form-group">
+        <label for="inputPassword" class="mb-2">Please enter your password</label>
+        <input type="password"
+               id="inputPassword"
+               class="form-control"
+               [(ngModel)]="password"
+               name="password"
+               placeholder="Password"
+               maxlength="50"
+               required>
+        <small class="form-text text-warning"
+               [style.visibility]="(submitted && error) ? 'visible' : 'hidden'">
+          {{ error || 'placeholder' }}
+        </small>
+      </div>
+
+      <div class="d-flex justify-content-center gap-2 mt-4">
+        <button type="button" class="btn btn-secondary" (click)="cancel()">Cancel</button>
+        <button type="submit" class="btn btn-danger">Delete Account</button>
+      </div>
+
+    </form>
+  </div>
+</div>

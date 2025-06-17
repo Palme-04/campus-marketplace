@@ -1,0 +1,37 @@
+<!-- Country Selection for Stripe Setup -->
+<div class="border rounded p-4 mb-4 shadow-sm bg-light">
+  <!-- Header -->
+  <h3 class="card-title text-lg-start mb-2">Set Up Secure Payment Processing</h3>
+
+  <!-- Subtext -->
+  <p class="text-start text-muted mb-4" style="font-size: 0.9rem;">
+    Register a Stripe account so that other users can securely purchase your products through our platform.
+  </p>
+
+  <!-- Country Dropdown -->
+
+  <div class="dropdown mb-3 text-start">
+    <label for="countryDropdown" class="form-label text-start d-block">
+      Select the country you're selling from:
+    </label>
+
+    <button class="btn btn-primary dropdown-toggle" type="button" id="countryDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+      {{ selectedCountryName || 'Select your country' }}
+    </button>
+    <ul class="dropdown-menu" aria-labelledby="countryDropdown">
+      <li *ngFor="let country of countries">
+        <a class="dropdown-item" (click)="selectCountry(country)">{{ country.name }}</a>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Submit Button -->
+  <div class="text-start">
+    <label for="initStripeAccount" class="form-label text-start d-block">
+      Complete the registration
+    </label>
+    <button class="btn btn-success" id="initStripeAccount" [disabled]="!selectedCountryCode" (click)="submitCountry()">
+      Redirect to Secure Payment Service
+    </button>
+  </div>
+</div>

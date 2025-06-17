@@ -22,6 +22,11 @@ export interface Article {
   imageFilenames?: string[];
 }
 
+export interface ArticleSearchResult {
+  articles: Article[];
+  totalCount: number;
+}
+
 export interface ArticleDetailDto {
   id: number;
   title: string;
@@ -97,7 +102,18 @@ export class ArticleService {
   }
 
 
-  search(searchTerm: string, minPrice: number, maxPrice:number, categories: string[]): Observable<Article[]> {
+  search(searchTerm: string,
+         minPrice: number,
+         maxPrice:number,
+         categories: string[],
+         page: number,
+         pageSize: number,
+         sortBy: string,
+         sortOrder: string,
+         doNotShowSold: boolean,
+         sellerId: number,
+         filterBySeller:boolean
+  ): Observable<ArticleSearchResult> {
     let url = `${baseUri}/search?`;
     if(searchTerm) {
       url += `searchTerm=${searchTerm}`;
@@ -114,7 +130,28 @@ export class ArticleService {
       if(url[url.length - 1] !== '?') url += '&'
       url += `categories=${categories[i]}`;
     }
-    return this.http.get<Article[]>(url);
+    if(page){
+      url += `page=${page}`;
+    }
+    if(pageSize) {
+      url += `pageSize=${pageSize}`;
+    }
+    if(sortBy) {
+      url += `sortBy=${sortBy}`;
+    }
+    if(sortOrder) {
+      url += `orderBy=${sortOrder}`;
+    }
+    if(doNotShowSold) {
+      url += `doNotShowSold=${doNotShowSold}`;
+    }
+    if(sellerId) {
+      url += `sellerId=${sellerId}`;
+    }
+    if(filterBySeller) {
+      url += `filterBySeller=${filterBySeller}`;
+    }
+    return this.http.get<ArticleSearchResult>(url);
   }
 
   deleteArticle(id: number): Observable<void> {

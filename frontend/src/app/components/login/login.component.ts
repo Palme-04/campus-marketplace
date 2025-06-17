@@ -55,7 +55,14 @@ export class LoginComponent implements OnInit {
       error: error => {
         console.log('Could not log in due to:');
         console.log(error);
-        this.toastr.error('Invalid username or password.', 'Login failed');
+
+        const message = error?.error ?? 'Invalid username or password.';
+        const status = error?.status;
+        if (status === 403) {
+          this.toastr.warning(message, 'Account Problem');
+        } else {
+          this.toastr.error(message, 'Login failed');
+        }
       }
     });
   }
