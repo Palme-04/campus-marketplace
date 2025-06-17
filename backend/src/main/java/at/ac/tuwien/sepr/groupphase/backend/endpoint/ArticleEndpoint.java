@@ -122,6 +122,13 @@ public class ArticleEndpoint {
         return service.getAllArticlesWithImages(userId);
     }
 
+    @GetMapping("/user/me/purchases")
+    @PreAuthorize("hasRole('USER') or hasRole('ADMIN')")
+    public List<ArticleListDto> getPurchasedArticlesOfUser() {
+        ApplicationUser user = (ApplicationUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        return service.getAllPurchasedArticlesWithImages(user.getId());
+    }
+
 
 }
 

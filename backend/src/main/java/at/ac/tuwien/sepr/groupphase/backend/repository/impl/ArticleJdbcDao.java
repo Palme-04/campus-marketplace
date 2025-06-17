@@ -1,7 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleCategory;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleStatus;
@@ -205,5 +204,16 @@ public class ArticleJdbcDao implements ArticleDao {
             ArticleCategory.valueOf(rs.getString("category")),
             rs.getInt("seller_id")
         );
+    }
+
+    @Override
+    public List<Article> getAllPurchasedByUser(int buyerId) {
+        String sql = """
+            SELECT a.id, a.title, a.description, p.amount AS price, p.paid_at as created_at, a.status, a.category, a.seller_id
+            FROM article a
+            JOIN payment p ON a.id = p.article_id
+            WHERE p.buyer_id = ?
+            """;
+        return jdbcTemplate.query(sql, this::mapRow, buyerId);
     }
 }
