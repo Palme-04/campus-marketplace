@@ -10,6 +10,7 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.PaymentJdbcDao;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
+import org.springframework.stereotype.Repository;
 
 import java.sql.PreparedStatement;
 import java.sql.Statement;
@@ -17,6 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+@Repository
 public class PaymentJdbcDaoImpl implements PaymentJdbcDao {
     private final JdbcTemplate jdbc;
 
@@ -32,18 +34,18 @@ public class PaymentJdbcDaoImpl implements PaymentJdbcDao {
         VALUES (?, ?, ?, ?, ?, ?)
             """;
 
-);
+
 
         KeyHolder keyHolder = new GeneratedKeyHolder();
 
         jdbc.update(con -> {
             PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
-            ps.setInt(1, dto.buyer_id());
-            ps.setInt(2, dto.article_id());
+            ps.setInt(1, dto.buyerId());
+            ps.setInt(2, dto.articleId());
             ps.setDouble(3, dto.amount());
             ps.setString(4, dto.method());
             ps.setString(5, dto.status());
-            ps.setObject(6, dto.paid_at());
+            ps.setObject(6, dto.paidAt());
             return ps;
         }, keyHolder);
 

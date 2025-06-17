@@ -1,11 +1,14 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.exception.CustomStripeException;
 import at.ac.tuwien.sepr.groupphase.backend.service.ArticleService;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.StripeService;
 import com.stripe.exception.SignatureVerificationException;
+import com.stripe.exception.StripeException;
 import com.stripe.model.Event;
 import com.stripe.model.EventDataObjectDeserializer;
+import com.stripe.model.PaymentIntent;
 import com.stripe.model.checkout.Session;
 import com.stripe.net.Webhook;
 
@@ -68,27 +71,37 @@ public class StripeWebhookController {
 
         // Handle the event
         if ("checkout.session.completed".equals(event.getType())) {
-            LOGGER.warn("Stripe event: checkout.session.completed");
+            LOGGER.info("Stripe event: checkout.session.completed");
 
             EventDataObjectDeserializer dataObjectDeserializer = event.getDataObjectDeserializer();
             if (dataObjectDeserializer.getObject().isPresent()) {
                 Session session = (Session) dataObjectDeserializer.getObject().get();
-                int articleId = Integer.getInteger(session.getMetadata().get("articleId"));
-                int buyerId = Integer.getInteger(session.getMetadata().get("userId"));
 
-                Long amount = session.getAmountTotal(); // typically in cents
-                String status = session.getPaymentStatus(); // e.g. "paid"
-                LocalDateTime paidAt = LocalDateTime.now();
-                String method = "card";
+                String paymentIntentId = session.getPaymentIntent();
+                try {
+                    PaymentIntent paymentIntent = PaymentIntent.retrieve(paymentIntentId);
 
-                PaymentCreateDto dto = new PaymentCreateDto(buyerId, articleId, amount, method, status, paidAt);
-                stripeService.setArticleSoldByArticleIdForUser(dto);
+                    int articleId = Integer.parseInt(paymentIntent.getMetadata().get("articleId"));
+                    int buyerId = Integer.parseInt(paymentIntent.getMetadata().get("userId"));
+
+                    Long cents = session.getAmountTotal();
+                    double amount = cents / 100.0;
+                    String status = session.getPaymentStatus();
+                    LocalDateTime paidAt = LocalDateTime.now();
+                    String method = "card";
+
+                    PaymentCreateDto dto = new PaymentCreateDto(buyerId, articleId, amount, method, status, paidAt);
+                    stripeService.setArticleSoldByArticleIdForUser(dto);
+
+                } catch (StripeException e) {
+                    throw new CustomStripeException(e);
+                }
             } else {
                 LOGGER.warn("Failed to deserialize Stripe session object.");
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid session data");
             }
         } else {
-            LOGGER.warn("Received unhandled Stripe event type: {}", event.getType());
+            LOGGER.info("Received unhandled Stripe event type: {}", event.getType());
         }
 
         return ResponseEntity.ok("received");

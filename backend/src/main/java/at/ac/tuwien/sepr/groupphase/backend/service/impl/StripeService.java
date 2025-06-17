@@ -148,8 +148,8 @@ public class StripeService {
             throw new ArticleUnavailibleException(message);
         }
         // reserve article for the current user
-        // TODO: implement logic so the reserved status is mapped to user ids
-        articleJdbcDao.updateStatusById(article.id(), ArticleStatus.RESERVED);
+        // implement logic so the reserved status is mapped to user ids
+        // articleJdbcDao.updateStatusById(article.id(), ArticleStatus.RESERVED);
 
         String buyerStripeCustomerId = accountJdbcDao.getStripeCustomerIdByUserId(buyerId);
         String sellerStripeAccountId = accountJdbcDao.getStripeAccountIdByUserId(paymentRequest.sellerId());
@@ -186,6 +186,8 @@ public class StripeService {
                             .setDestination(sellerStripeAccountId) // Connect account ID
                             .build()
                     )
+                    .putMetadata("articleId", String.valueOf(paymentRequest.productId()))
+                    .putMetadata("userId", String.valueOf(buyerId))
                     .build()
             )
             .build();
@@ -219,7 +221,7 @@ public class StripeService {
     }
 
     public void setArticleSoldByArticleIdForUser(PaymentCreateDto dto) {
-        this.articleJdbcDao.updateStatusById(dto.article_id(), ArticleStatus.SOLD);
+        this.articleJdbcDao.updateStatusById(dto.articleId(), ArticleStatus.SOLD);
         int id = this.paymentJdbcDao.create(dto);
     }
 }

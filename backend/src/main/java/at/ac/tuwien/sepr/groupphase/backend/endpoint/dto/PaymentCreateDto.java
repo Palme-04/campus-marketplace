@@ -3,11 +3,11 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 import java.time.LocalDateTime;
 
 public record PaymentCreateDto(
-    int buyer_id,
-    int article_id,
+    int buyerId,
+    int articleId,
     double amount,
     String method,
     String status,
-    LocalDateTime paid_at
+    LocalDateTime paidAt
 ) {
 }
