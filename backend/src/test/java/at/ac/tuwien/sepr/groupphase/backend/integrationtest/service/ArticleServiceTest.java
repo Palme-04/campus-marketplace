@@ -175,7 +175,8 @@ public class ArticleServiceTest {
 
         Exception exception = null;
         try {
-            List<ArticleListDto> articles = articleService.searchArticles(searchDto, true);
+            ArticleSearchResultListDto result = articleService.searchArticles(searchDto, true);
+            List<ArticleListDto> articles = result.getArticles();
             assertThat(articles).contains(expectedArticle);
         } catch (Exception e) {
             exception = e;
@@ -192,8 +193,9 @@ public class ArticleServiceTest {
 
         exception = null;
         try {
-            List<ArticleListDto> articles = articleService.searchArticles(searchDto, true);
-            assertThat(articles).hasSize(10);
+            ArticleSearchResultListDto result = articleService.searchArticles(searchDto, true);
+            List<ArticleListDto> articles = result.getArticles();
+            assertThat(articles).hasSize(20);
         } catch (Exception e) {
             exception = e;
         }

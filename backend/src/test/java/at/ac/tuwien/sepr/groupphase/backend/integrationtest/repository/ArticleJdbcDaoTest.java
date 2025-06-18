@@ -64,7 +64,7 @@ public class ArticleJdbcDaoTest {
     void search_shouldReturnCorrectListOfArticles () {
         ArticleCategory[] categories = new ArticleCategory[]{ArticleCategory.LectureScriptCopies};
         ArticleSearchDto searchDto = new ArticleSearchDto("Mitschrift", categories, -1, -1, 0, 0, "created_at", "desc", false, 213, false);
-        List<Article> foundArticles = articleJdbcDao.search(searchDto).getArticles();
+        List<Article> foundArticles = articleJdbcDao.search(searchDto, false).getArticles();
         assertThat(foundArticles.size()).isEqualTo(2);
 
         Article expected1 = new Article(-1,
@@ -81,13 +81,13 @@ public class ArticleJdbcDaoTest {
 
         // change searchTerm
         searchDto = new ArticleSearchDto("Zusammenfassung", categories, -1, -1, 0, 0, "created_at", "desc", false, 213, false);
-        foundArticles = articleJdbcDao.search(searchDto).getArticles();
+        foundArticles = articleJdbcDao.search(searchDto, false).getArticles();
         assertThat(foundArticles.size()).isEqualTo(4);
 
         // no restrictions
         categories = new ArticleCategory[]{ArticleCategory.AlgebraBooks, ArticleCategory.LectureScriptCopies};
         searchDto = new ArticleSearchDto(" ", categories, -1, -1, 0, 0, "created_at", "desc", false, 213, false);
-        foundArticles = articleJdbcDao.search(searchDto).getArticles();
+        foundArticles = articleJdbcDao.search(searchDto, false).getArticles();
 
         Article expected2 = new Article(-2,
             "Technische Informatik Zusammenfassung",
@@ -101,7 +101,7 @@ public class ArticleJdbcDaoTest {
         assertThat(foundArticles).contains(expected2);
 
         searchDto = new ArticleSearchDto(" ", categories, -1, -1, 0, 0, "created_at", "desc", false, 213, false);
-        foundArticles = articleJdbcDao.search(searchDto).getArticles();
+        foundArticles = articleJdbcDao.search(searchDto, false).getArticles();
 
         assertThat(foundArticles.size()).isEqualTo(20);
     }

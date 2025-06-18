@@ -34,7 +34,7 @@ public class ReportJdbcDaoTest {
         -2,
         "String reportMessage",
         ReportStatus.PENDING,
-        LocalDateTime.now(),
+        LocalDateTime.now(), (long) -1,
         true,
         false,
         true,

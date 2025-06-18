@@ -4,8 +4,8 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 import java.util.List;
 
 public class ArticleSearchResultListDto {
-    private List<ArticleListDto> articles;
-    private int totalCount;
+    List<ArticleListDto> articles;
+    int totalCount;
 
     public ArticleSearchResultListDto(List<ArticleListDto> articles, int totalCount) {
         this.articles = articles;

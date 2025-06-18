@@ -104,7 +104,7 @@ public class ReportEndpointUnitTest {
     @Test
     void getReportsForUser_shouldReturnList() {
         var details = List.of(
-            new ReportDetailDto(1, 99, "test", ReportStatus.PENDING, LocalDateTime.now(), List.of("Inappropriate Content", "Fraudulent Activity"), null)
+            new ReportDetailDto(1, 99, "test", ReportStatus.PENDING, LocalDateTime.now(), (long) -1, List.of("Inappropriate Content", "Fraudulent Activity"), null)
         );
         when(reportService.getReportsForUser(99)).thenReturn(details);
 
@@ -119,7 +119,7 @@ public class ReportEndpointUnitTest {
     void createReport_shouldInjectUserIdAndReturnCreatedId() {
         mockAuthenticatedUser(88);
         var input = new ReportCreateDto(
-            10, 0, "test report", null, null,
+            10, 0, "test report", null, null, (long) -1,
             true, false, true, false, null
         );
 
@@ -132,7 +132,7 @@ public class ReportEndpointUnitTest {
         when(userService.findApplicationUserById(input.reportedId())).thenReturn(activeUserDto);
 
         var expected = new ReportCreateDto(
-            10, 88, "test report", null, null,
+            10, 88, "test report", null, null, (long) -1,
             true, false, true, false, null
         );
 

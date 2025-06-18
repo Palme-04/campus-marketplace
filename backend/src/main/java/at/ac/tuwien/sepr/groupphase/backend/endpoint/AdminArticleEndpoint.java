@@ -1,6 +1,9 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.*;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleCategory;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleListDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleSearchDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleSearchResultListDto;
 import at.ac.tuwien.sepr.groupphase.backend.service.ArticleService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

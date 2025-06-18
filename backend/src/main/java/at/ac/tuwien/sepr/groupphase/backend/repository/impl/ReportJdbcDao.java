@@ -186,7 +186,7 @@ public class ReportJdbcDao implements ReportDao {
         WHERE r.id = ?
         ORDER BY m.timestamp DESC
         LIMIT ?
-        """;
+             """;
 
         return jdbc.query(sql, new Object[]{reportId, limit}, (rs, rowNum) -> {
             ChatMessage m = new ChatMessage();
