@@ -8,7 +8,7 @@ import {ToastrService} from "ngx-toastr";
 import {Article, ArticleService} from "../../services/article.service";
 import {WishlistService} from "../../services/wishlist.service";
 import {environment} from "../../../environments/environment";
-import {ActivatedRoute, RouterLink} from "@angular/router";
+import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {AuthService} from "../../services/auth.service";
 import {BlocklistService} from "../../services/blocklist.service";
 import {parseInt} from "lodash";
@@ -72,7 +72,7 @@ export class AccountComponent implements OnInit {
   blockedUsers: UserDetail[];
   modalOpen = false;
   reportedUserId!: number;
-  reportViolations = ['Violation1', 'Violation2', 'Violation3', 'Violation4'];
+  reportViolations = ['Inappropriate Content', 'Fraudulent Activity', 'Harassment / Spam', 'Prohibited Items'];
   selectedViolations: boolean[] = new Array(4).fill(false);
   reportMessage: string = '';
   allZipEntries: { PLZ: string, Ort: string }[] = [];
@@ -92,6 +92,7 @@ export class AccountComponent implements OnInit {
               private reportService: ReportService,
               private http: HttpClient,
               private dialog: MatDialog,
+              private router: Router
   ) {}
 
   ngOnInit(): void {
@@ -226,6 +227,12 @@ export class AccountComponent implements OnInit {
       error: (err) => {
         console.error('Failed to load user:', err);
         this.isLoading = false;
+        if (err.status === 403 || err.status === 404) {
+          this.toastr.warning("This profile is not available.");
+          this.router.navigate(['/articles']);
+        } else {
+          this.toastr.error("Unexpected error loading user.");
+        }
       }
     });
 
@@ -441,6 +448,9 @@ export class AccountComponent implements OnInit {
 
           if (err.status === 401 && err.error === 'Invalid password.') {
             this.toastr.error("Authentication failed. Please check your password.");
+          } else if (err.status === 400) {
+            const errorMessage = err.error?.errors?.[0] ?? 'Error deleting account';
+            this.toastr.error(errorMessage, 'Error');
           } else {
             this.toastr.error("Failed to delete your account. Please check your password.");
           }
@@ -510,10 +520,10 @@ export class AccountComponent implements OnInit {
     const dto: ReportCreateDto = {
       reportedId:    this.reportedUserId,
       reportMessage: this.reportMessage,
-      violation1:   this.selectedViolations[0],
-      violation2:   this.selectedViolations[1],
-      violation3:   this.selectedViolations[2],
-      violation4:   this.selectedViolations[3],
+      violationInappropriateContent:   this.selectedViolations[0],
+      violationFraudulentActivity:   this.selectedViolations[1],
+      violationHarassmentSpam:   this.selectedViolations[2],
+      violationProhibitedItems:   this.selectedViolations[3],
     };
 
     this.reportService.createReport(dto).subscribe({

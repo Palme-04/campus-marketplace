@@ -87,11 +87,12 @@ CREATE TABLE IF NOT EXISTS report (
                                       report_message CLOB,
                                       status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
                                       created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                                      violation_1 BOOLEAN NOT NULL,
-                                      violation_2 BOOLEAN NOT NULL,
-                                      violation_3 BOOLEAN NOT NULL,
-                                      violation_4 BOOLEAN NOT NULL,
-                                      chat_id INT
+                                      chat_id INT,
+                                      violationInappropriateContent BOOLEAN NOT NULL,
+                                      violationFraudulentActivity BOOLEAN NOT NULL,
+                                      violationHarassmentSpam BOOLEAN NOT NULL,
+                                      violationProhibitedItems BOOLEAN NOT NULL,
+                                      article_id BIGINT NULL
 );
 
 CREATE TABLE IF NOT EXISTS blocklist_map (
@@ -150,6 +151,8 @@ ALTER TABLE report
     ADD FOREIGN KEY (reported_id) REFERENCES app_user(id);
 ALTER TABLE report
     ADD FOREIGN KEY (reporter_id) REFERENCES app_user(id);
+ALTER TABLE report
+    ADD FOREIGN KEY (article_id) REFERENCES article(id);
 
 ALTER TABLE blocklist_map
     ADD FOREIGN KEY (user_id) REFERENCES app_user(id);

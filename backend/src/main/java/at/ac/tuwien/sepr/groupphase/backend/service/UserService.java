@@ -112,5 +112,7 @@ public interface UserService extends UserDetailsService {
 
     void adminDeleteUserbyId(int id);
 
+    void changeUserRole(int id, String newRole);
+
 
 }

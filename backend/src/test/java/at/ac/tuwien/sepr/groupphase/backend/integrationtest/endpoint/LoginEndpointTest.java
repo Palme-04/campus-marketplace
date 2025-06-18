@@ -84,7 +84,7 @@ class LoginEndpointTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(mapper.writeValueAsString(dto)))
             .andExpect(status().isBadRequest())
-            .andExpect(content().string(containsString("Password must be at least 8 characters long")));
+            .andExpect(content().string(containsString("Password must be at least 8 characters long and not longer than 50")));
     }
 
     @Test

@@ -62,7 +62,8 @@ export class AdminUserListComponent implements OnInit {
           },
           error: err => {
             console.error(`Failed to change account status for user ${userId}`, err);
-            this.toastr.error('Error changing User Account Status.', 'Error');
+            const errorMessage = err.error?.errors?.[0] ?? 'Error changing User Account Status.';
+            this.toastr.error(errorMessage, 'Error');
           }
         });
       }

@@ -7,9 +7,12 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleSearchResultListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleUpdateRestDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserStatus;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Article;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ArticleUnavailibleException;
 import at.ac.tuwien.sepr.groupphase.backend.service.ArticleService;
+import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -27,6 +30,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 import java.util.List;
@@ -37,11 +41,13 @@ import java.util.Map;
 public class ArticleEndpoint {
 
     private final ArticleService service;
+    private final UserService userService;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(ArticleEndpoint.class);
 
-    public ArticleEndpoint(ArticleService service) {
+    public ArticleEndpoint(ArticleService service, UserService userService) {
         this.service = service;
+        this.userService = userService;
     }
 
     /*@PostMapping
@@ -58,7 +64,7 @@ public class ArticleEndpoint {
 
     @GetMapping
     public List<ArticleListDto> getAllArticles() {
-        return service.getAllArticlesWithImages();
+        return service.getAllArticlesWithImages(false);
     }
 
 
@@ -78,6 +84,9 @@ public class ArticleEndpoint {
     @GetMapping("/{id}")
     public ResponseEntity<ArticleDetailDto> getArticleById(@PathVariable("id") int id) {
         ArticleDetailDto dto = service.getArticleById(id);
+        if (dto.seller().status() != UserStatus.ACTIVE && !isAdmin()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You are not allowed to perform this action.");
+        }
         return ResponseEntity.ok(dto);
     }
 
@@ -109,7 +118,7 @@ public class ArticleEndpoint {
             filterBySeller
         );
 
-        return service.searchArticles(searchDto);
+        return service.searchArticles(searchDto, false);
     }
 
     @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -134,6 +143,9 @@ public class ArticleEndpoint {
 
     @GetMapping("/user/{id}")
     public List<ArticleListDto> getAllArticlesOfUser(@PathVariable("id") int userId) {
+        if (userService.findApplicationUserById(userId).status() != UserStatus.ACTIVE && !isAdmin()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You are not allowed to perform this action.");
+        }
         return service.getAllArticlesWithImages(userId);
     }
 
@@ -142,6 +154,11 @@ public class ArticleEndpoint {
     public List<ArticleListDto> getPurchasedArticlesOfUser() {
         ApplicationUser user = (ApplicationUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         return service.getAllPurchasedArticlesWithImages(user.getId());
+    }
+
+    private boolean isAdmin() {
+        return SecurityContextHolder.getContext().getAuthentication().getAuthorities().stream()
+            .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
     }
 
 

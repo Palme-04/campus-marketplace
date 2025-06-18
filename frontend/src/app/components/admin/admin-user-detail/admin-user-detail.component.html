@@ -34,11 +34,26 @@
     {{ user.status }}
   </span>
             </p>
+            <p class="mb-1">
+              <strong>User Role: </strong>
+              <span class="badge"
+                    [ngClass]="{
+          'bg-success': user.role === 'ROLE_USER',
+          'bg-primary': user.role === 'ROLE_ADMIN'
+        }">
+    {{ user.role }}
+  </span>
+            </p>
           </div>
         </div>
 
         <!-- === Admin Features === -->
         <div class="mt-4 d-flex justify-content-end gap-2">
+          <button class="btn btn-outline-primary"
+                  [disabled]="user?.id === currentUserId"
+                  (click)="changeUserRole()">
+            Change Role
+          </button>
           <button *ngIf="user.status === UserStatus.ACTIVE"
                   class="btn btn-outline-danger"
                   (click)="changeUserStatus(user.id, UserStatus.DISABLED)">
@@ -69,6 +84,9 @@
                     <ng-template #noVio>None</ng-template>
                   </p>
                   <p><strong>Number of Reports:</strong> {{ report.reportCount }}</p>
+                  <p *ngIf="report.reportedArticleIds?.length">
+                    <strong>Reported Article IDs:</strong> {{ report.reportedArticleIds.join(', ') }}
+                  </p>
                   <p>
                     <strong>Status: </strong>
                     <span [ngClass]="{
@@ -91,11 +109,14 @@
                 <div *ngFor="let d of details; let i = index" class="mb-3">
                   <p class="mb-1"><small>
                     <h6 class="text-muted">Report #{{ details.length - i }}</h6>
-                    <strong>Report ID:</strong> {{ d.id }} |
                     <strong>Reporter:</strong> {{ userNames[d.reporterId] }} |
-                    <strong>Reporting Time:</strong> {{ d.createdAt }}
+                    <strong>Reporting Time:</strong> {{ d.createdAt | date:'medium' }}
                   </small></p>
                   <p class="mb-1"><strong>Report Message:</strong> {{ d.reportMessage }}</p>
+                  <p *ngIf="d.articleId">
+                    <strong>Article: </strong>
+                    <a [routerLink]="['/admin/articles', d.articleId]">#{{ d.articleId }}</a>
+                  </p>
                   <p class="mb-1">
                     <strong>Violation(s): </strong>
                     <span *ngIf="d.violations.length; else noneTpl">{{ d.violations.join(', ') }}</span>

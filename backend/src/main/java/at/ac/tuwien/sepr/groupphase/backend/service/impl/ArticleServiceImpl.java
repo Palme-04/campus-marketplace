@@ -68,7 +68,7 @@ public class ArticleServiceImpl implements ArticleService {
 
     @Override
     public List<Article> getAllArticles() {
-        return articleDao.getAll();
+        return articleDao.getAll(true);
     }
 
     @Override
@@ -94,8 +94,9 @@ public class ArticleServiceImpl implements ArticleService {
     }
 
     @Override
-    public List<ArticleListDto> getAllArticlesWithImages() {
-        List<Article> articles = articleDao.getAll();
+    public List<ArticleListDto> getAllArticlesWithImages(boolean includeInactiveUsers) {
+
+        List<Article> articles = articleDao.getAll(includeInactiveUsers);
 
         return articles.stream().map(article -> new ArticleListDto(
             article.id(),
@@ -168,9 +169,9 @@ public class ArticleServiceImpl implements ArticleService {
     }
 
     @Override
-    public ArticleSearchResultListDto searchArticles(ArticleSearchDto searchParams) {
+    public ArticleSearchResultListDto searchArticles(ArticleSearchDto searchParams, boolean includeInactiveUsers) {
         articleValidator.validateSearch(searchParams);
-        ArticleSearchResultDto articles = articleDao.search(searchParams);
+        ArticleSearchResultDto articles = articleDao.search(searchParams, includeInactiveUsers);
 
         List<ArticleListDto> articleList = articles.getArticles().stream().map(article -> new ArticleListDto(
             article.id(),

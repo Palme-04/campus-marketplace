@@ -1,7 +1,7 @@
 import { Component, Inject } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import {FormsModule} from "@angular/forms";
-import {NgIf} from "@angular/common";
+import {NgForOf, NgIf} from "@angular/common";
 
 @Component({
   selector: 'app-confirm-action-dialog',
@@ -9,21 +9,33 @@ import {NgIf} from "@angular/common";
   standalone: true,
   imports: [
     FormsModule,
-    NgIf
+    NgIf,
+    NgForOf
   ],
 })
 export class ConfirmActionDialogComponent {
   confirmChecked = false;
+  selectedOption: string | undefined;
+
   constructor(
     public dialogRef: MatDialogRef<ConfirmActionDialogComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: { title: string, message: string, requireCheckbox?: boolean }
-  ) {}
+    @Inject(MAT_DIALOG_DATA) public data: {
+      title: string,
+      message: string,
+      requireCheckbox?: boolean,
+      options?: { label: string, value: string }[],
+      selectedOption?: string
+    }) {}
 
   confirm(): void {
     if (this.data.requireCheckbox && !this.confirmChecked) {
       return;
     }
-    this.dialogRef.close(true);
+    if (this.data.options) {
+      this.dialogRef.close(this.selectedOption);
+    } else {
+      this.dialogRef.close(true);
+    }
   }
 
   cancel(): void {

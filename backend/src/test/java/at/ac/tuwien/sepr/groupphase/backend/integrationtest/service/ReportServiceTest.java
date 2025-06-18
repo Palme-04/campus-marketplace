@@ -36,7 +36,8 @@ public class ReportServiceTest {
             true,
             false,
             true,
-            true
+            true,
+            null
         );
         service.createReport(reportCreateDto);
 
@@ -46,7 +47,7 @@ public class ReportServiceTest {
         assertThat(reports.getFirst().reporterId()).isEqualTo(-2);
         assertThat(reports.getFirst().reportMessage()).isEqualTo("String reportMessage");
         assertThat(reports.getFirst().status()).isEqualTo(ReportStatus.PENDING);
-        assertThat(reports.getFirst().violations()).containsExactlyInAnyOrder(1, 3, 4);
+        assertThat(reports.getFirst().violations()).containsExactlyInAnyOrder("Inappropriate Content", "Harassment / Spam", "Prohibited Items");
 
         ReportCreateDto invalid = new ReportCreateDto(
             -1,
@@ -57,7 +58,8 @@ public class ReportServiceTest {
             true,
             false,
             true,
-            true
+            true,
+            null
         );
         Exception exception = null;
         try{

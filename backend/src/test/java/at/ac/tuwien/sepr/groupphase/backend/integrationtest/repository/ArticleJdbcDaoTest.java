@@ -89,7 +89,6 @@ public class ArticleJdbcDaoTest {
         searchDto = new ArticleSearchDto(" ", categories, -1, -1, 0, 0, "created_at", "desc", false, 213, false);
         foundArticles = articleJdbcDao.search(searchDto).getArticles();
 
-
         Article expected2 = new Article(-2,
             "Technische Informatik Zusammenfassung",
             "Zusammenfassungen und Mindmaps zum gesamten Stoff.",

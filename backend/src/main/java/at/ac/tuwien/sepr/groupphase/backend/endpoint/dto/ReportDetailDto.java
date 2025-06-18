@@ -6,7 +6,8 @@ public record ReportDetailDto(
     String reportMessage,
     ReportStatus status,
     java.time.LocalDateTime createdAt,
-    java.util.List<Integer> violations,
-    Long chatId
+    Long chatId,
+    java.util.List<String> violations,
+    Integer articleId
 ) {
 }

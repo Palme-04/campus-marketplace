@@ -2,6 +2,15 @@
   <h3 class="mb-3 text-danger">{{ data.title }}</h3>
   <p>{{ data.message }}</p>
 
+  <div *ngIf="data.options" class="mt-3">
+    <label for="dropdown" class="form-label">Select an option:</label>
+    <select id="dropdown" class="form-select" [(ngModel)]="selectedOption">
+      <option *ngFor="let opt of data.options" [value]="opt.value">
+        {{ opt.label }}
+      </option>
+    </select>
+  </div>
+
   <div *ngIf="data.requireCheckbox" class="form-check mt-3">
     <input
       type="checkbox"

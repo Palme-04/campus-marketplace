@@ -3,7 +3,9 @@ package at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.ReportEndpoint;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.*;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.service.ArticleService;
 import at.ac.tuwien.sepr.groupphase.backend.service.ReportService;
+import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -22,12 +24,16 @@ import static org.mockito.Mockito.*;
 public class ReportEndpointUnitTest {
 
     private ReportService reportService;
+    private UserService userService;
     private ReportEndpoint endpoint;
+    private ArticleService articleService;
 
     @BeforeEach
     void setUp() {
         reportService = mock(ReportService.class);
-        endpoint = new ReportEndpoint(reportService);
+        userService = mock(UserService.class);
+        articleService = mock(ArticleService.class);
+        endpoint = new ReportEndpoint(reportService, userService, articleService);
     }
 
     @AfterEach
@@ -39,6 +45,8 @@ public class ReportEndpointUnitTest {
     private void mockAuthenticatedUser(int id) {
         ApplicationUser user = new ApplicationUser();
         user.setId(id);
+        user.setStatus(UserStatus.ACTIVE);
+        user.setRole("ROLE_USER");
 
         Authentication auth = mock(Authentication.class);
         when(auth.getPrincipal()).thenReturn(user);
@@ -51,7 +59,7 @@ public class ReportEndpointUnitTest {
     @Test
     void getAllReports_shouldReturnList() {
         var reports = List.of(
-            new ReportListEntryDto(1, 2L, ReportStatus.PENDING, List.of(1, 3))
+            new ReportListEntryDto(1, 2L, ReportStatus.PENDING, List.of("Inappropriate Content", "Harassment / Spam"), List.of(1,2))
         );
         when(reportService.getAllReports()).thenReturn(reports);
 
@@ -96,7 +104,7 @@ public class ReportEndpointUnitTest {
     @Test
     void getReportsForUser_shouldReturnList() {
         var details = List.of(
-            new ReportDetailDto(1, 99, "test", ReportStatus.PENDING, LocalDateTime.now(), List.of(1, 2))
+            new ReportDetailDto(1, 99, "test", ReportStatus.PENDING, LocalDateTime.now(), List.of("Inappropriate Content", "Fraudulent Activity"), null)
         );
         when(reportService.getReportsForUser(99)).thenReturn(details);
 
@@ -104,7 +112,7 @@ public class ReportEndpointUnitTest {
 
         assertThat(result).hasSize(1);
         assertThat(result.getFirst().reportMessage()).isEqualTo("test");
-        assertThat(result.getFirst().violations()).contains(1, 2);
+        assertThat(result.getFirst().violations()).contains("Inappropriate Content", "Fraudulent Activity");
     }
 
     @Test
@@ -112,11 +120,20 @@ public class ReportEndpointUnitTest {
         mockAuthenticatedUser(88);
         var input = new ReportCreateDto(
             10, 0, "test report", null, null,
-            true, false, true, false
+            true, false, true, false, null
         );
+
+        var activeUserDto = new ApplicationUserDetailDto(
+            input.reportedId(),
+            "foobar", "foo@bar.com", "ROLE_USER", UserStatus.ACTIVE, null,
+            "1010", "Vienna", "Max", "Muster", "description"
+        );
+
+        when(userService.findApplicationUserById(input.reportedId())).thenReturn(activeUserDto);
+
         var expected = new ReportCreateDto(
             10, 88, "test report", null, null,
-            true, false, true, false
+            true, false, true, false, null
         );
 
         when(reportService.createReport(expected)).thenReturn(1234);

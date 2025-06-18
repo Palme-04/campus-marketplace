@@ -88,7 +88,7 @@ public class ArticleServiceTest {
 
         Exception exception = null;
         try{
-            articleService.searchArticles(searchDto);
+            articleService.searchArticles(searchDto, true);
         } catch (Exception e){
             exception = e;
         }
@@ -106,7 +106,7 @@ public class ArticleServiceTest {
 
         exception = null;
         try{
-            articleService.searchArticles(searchDto);
+            articleService.searchArticles(searchDto, true);
         } catch (Exception e){
             exception = e;
         }
@@ -124,7 +124,7 @@ public class ArticleServiceTest {
 
         exception = null;
         try{
-            articleService.searchArticles(searchDto);
+            articleService.searchArticles(searchDto, true);
         } catch (Exception e){
             exception = e;
         }
@@ -142,7 +142,7 @@ public class ArticleServiceTest {
 
         exception = null;
         try{
-            articleService.searchArticles(searchDto);
+            articleService.searchArticles(searchDto, true);
         } catch (Exception e){
             exception = e;
         }
@@ -175,7 +175,7 @@ public class ArticleServiceTest {
 
         Exception exception = null;
         try {
-            List<ArticleListDto> articles = articleService.searchArticles(searchDto).getArticles();
+            List<ArticleListDto> articles = articleService.searchArticles(searchDto, true);
             assertThat(articles).contains(expectedArticle);
         } catch (Exception e) {
             exception = e;
@@ -192,8 +192,8 @@ public class ArticleServiceTest {
 
         exception = null;
         try {
-            List<ArticleListDto> articles = articleService.searchArticles(searchDto).getArticles();
-            assertThat(articles).hasSize(20);
+            List<ArticleListDto> articles = articleService.searchArticles(searchDto, true);
+            assertThat(articles).hasSize(10);
         } catch (Exception e) {
             exception = e;
         }
@@ -240,7 +240,7 @@ public class ArticleServiceTest {
 
     @Test
     void getAllArticlesWithImages_returnsExpectedArticles() {
-        var articles = articleService.getAllArticlesWithImages();
+        var articles = articleService.getAllArticlesWithImages(true);
         assertThat(articles).isNotEmpty();
     }
 

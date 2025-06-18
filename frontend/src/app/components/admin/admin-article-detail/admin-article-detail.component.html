@@ -68,18 +68,22 @@
                 </div>
                 <button class="btn btn-outline-dark btn-sm" [routerLink]="['/admin/users', article.seller.id]">User Profile</button>
               </div>
+
+              <p class="mb-1">
+                <strong>Account Status: </strong>
+                <span class="badge"
+                      [ngClass]="{
+          'bg-success': article.seller.status === UserStatus.ACTIVE,
+          'bg-danger': article.seller.status === UserStatus.DISABLED,
+          'bg-warning': article.seller.status === UserStatus.SUSPENDED
+        }">
+    {{ article.seller.status }}
+  </span>
+              </p>
             </div>
 
             <!-- Buttons -->
             <div class="d-grid gap-2">
-              <button *ngIf="!isOwnArticle"  (click)="toggleWishlist()" class="btn btn-outline-secondary">
-                <i class="bi" [ngClass]="isInWishlist ? 'bi-star-fill text-warning' : 'bi-star'"></i>
-                {{ isInWishlist ? 'Remove from Wishlist' : 'Add to Wishlist' }}
-              </button>
-              <button *ngIf="!canEdit" class="btn btn-primary" [disabled]="article.status === 'SOLD'">Contact Seller</button>
-              <button *ngIf="canEdit" class="btn btn-outline-primary" [routerLink]="['/articles', article.id, 'edit']">
-                <i class="bi bi-pencil"></i> Edit Article
-              </button>
               <button class="btn btn-danger" (click)="deleteArticle()">
                 <i class="bi bi-trash"></i> Delete Article
               </button>

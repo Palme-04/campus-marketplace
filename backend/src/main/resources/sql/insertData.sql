@@ -44,10 +44,10 @@ INSERT INTO article (id, title, description, price, created_at, status, category
                                                                                                  (-20, 'Diskrete Mathematik Karteikarten', 'Konzepte auf Karteikartenform.', 9.10, '2025-04-29 10:00:00', 'AVAILABLE', 'LectureScriptCopies', -8);
 
 -- Reports
-INSERT INTO report (reported_id, reporter_id, report_message, status, violation_1, violation_2, violation_3, violation_4) VALUES
-                                                                                                                              (-8, -4, 'Spam', 'PENDING', TRUE, FALSE, TRUE, FALSE),
-                                                                                                                              (-8, -5, 'Spam', 'PENDING', FALSE, FALSE, TRUE, FALSE),
-                                                                                                                              (-8, -6, 'Spam', 'PENDING', TRUE, TRUE, FALSE, FALSE),
-                                                                                                                              (-8, -7, 'Offensive', 'PENDING', FALSE, TRUE, FALSE, TRUE),
-                                                                                                                              (-4, -5, 'Harassment', 'PENDING', FALSE, FALSE, TRUE, TRUE),
-                                                                                                                              (-4, -6, 'Harassment', 'PENDING', TRUE, FALSE, TRUE, FALSE);
+INSERT INTO report (reported_id, reporter_id, report_message, status, violationInappropriateContent, violationFraudulentActivity, violationHarassmentSpam, violationProhibitedItems, article_id) VALUES
+                                                                                                                              (-8, -4, 'Spam', 'PENDING', TRUE, FALSE, TRUE, FALSE, null),
+                                                                                                                              (-8, -5, 'Spam', 'PENDING', FALSE, FALSE, TRUE, FALSE, null),
+                                                                                                                              (-8, -6, 'Spam', 'PENDING', TRUE, TRUE, FALSE, FALSE, null),
+                                                                                                                              (-8, -7, 'Offensive', 'PENDING', FALSE, TRUE, FALSE, TRUE, null),
+                                                                                                                              (-4, -5, 'Harassment', 'PENDING', FALSE, FALSE, TRUE, TRUE, null),
+                                                                                                                              (-4, -6, 'Harassment', 'PENDING', TRUE, FALSE, TRUE, FALSE, null);

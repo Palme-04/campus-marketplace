@@ -27,4 +27,8 @@ export class AdminService {
   deleteUserById(id: string): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
   }
+
+  changeUserRole(id: string, role: string): Observable<void> {
+    return this.http.patch<void>(`${this.baseUrl}/${id}/role`, { role });
+  }
 }

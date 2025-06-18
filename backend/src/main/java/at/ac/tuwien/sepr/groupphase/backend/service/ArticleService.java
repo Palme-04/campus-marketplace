@@ -20,7 +20,7 @@ public interface ArticleService {
 
     int createArticleWithImages(ArticleCreateDto dto, int userId, List<MultipartFile> images) throws IOException;
 
-    List<ArticleListDto> getAllArticlesWithImages();
+    List<ArticleListDto> getAllArticlesWithImages(boolean includeInactiveUsers);
 
     List<ArticleListDto> getAllArticlesWithImages(int userId);
 
@@ -28,7 +28,7 @@ public interface ArticleService {
 
     ArticleDetailDto getArticleById(int id);
 
-    ArticleSearchResultListDto searchArticles(ArticleSearchDto searchParams);
+    ArticleSearchResultListDto searchArticles(ArticleSearchDto searchParams, boolean includeInactiveUsers);
 
     void updateArticleWithImages(ArticleUpdateDto dto, int userId, List<MultipartFile> images, List<String> deleteImages) throws IOException;
 

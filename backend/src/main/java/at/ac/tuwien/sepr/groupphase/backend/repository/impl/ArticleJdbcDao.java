@@ -70,7 +70,7 @@ public class ArticleJdbcDao implements ArticleDao {
     }
 
     @Override
-    public ArticleSearchResultDto search(ArticleSearchDto searchParams) {
+    public ArticleSearchResultDto search(ArticleSearchDto searchParams, boolean includeInactiveUsers) {
         final StringBuilder sqlStart = new StringBuilder("SELECT * FROM article WHERE 1=1");
         final StringBuilder sqlCountStart = new StringBuilder("SELECT COUNT(*) FROM article WHERE 1=1");
         StringBuilder sqlFinal = new StringBuilder();
@@ -228,14 +228,10 @@ public class ArticleJdbcDao implements ArticleDao {
     }
 
     @Override
-    public List<Article> getAll() {
-        String sql = "SELECT a.* FROM article a JOIN app_user u ON a.seller_id = u.id WHERE u.status = 'ACTIVE'";
-        return jdbcTemplate.query(sql, this::mapRow);
-    }
-
-    @Override
-    public List<Article> getAllold() {
-        String sql = "SELECT * FROM article";
+    public List<Article> getAll(boolean includeInactiveUsers) {
+        String sql = includeInactiveUsers
+            ? "SELECT * FROM article"
+            : "SELECT a.* FROM article a JOIN app_user u ON a.seller_id = u.id WHERE u.status = 'ACTIVE'";
         return jdbcTemplate.query(sql, this::mapRow);
     }
 

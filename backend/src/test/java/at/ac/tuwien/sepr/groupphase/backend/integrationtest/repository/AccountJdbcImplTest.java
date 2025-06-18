@@ -171,7 +171,7 @@ class AccountJdbcImplTest {
 
         // report
         jdbcTemplate.update("""
-        INSERT INTO report (reported_id, reporter_id, report_message, status, violation_1, violation_2, violation_3, violation_4)
+        INSERT INTO report (reported_id, reporter_id, report_message, status, violationInappropriateContent, violationFraudulentActivity, violationHarassmentSpam, violationProhibitedItems)
         VALUES (?, ?, 'dummy report', 'PENDING', false, false, false, false)
     """, id, id);
 

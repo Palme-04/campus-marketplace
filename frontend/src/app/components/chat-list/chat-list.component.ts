@@ -132,10 +132,10 @@ export class ChatListComponent implements OnInit {
     const dto: ReportCreateDto = {
       reportedId: this.reportTargetUserId,
       reportMessage: this.reportMessage,
-      violation1: this.selectedViolations[0],
-      violation2: this.selectedViolations[1],
-      violation3: this.selectedViolations[2],
-      violation4: this.selectedViolations[3],
+      violationInappropriateContent: this.selectedViolations[0],
+      violationFraudulentActivity: this.selectedViolations[1],
+      violationHarassmentSpam: this.selectedViolations[2],
+      violationProhibitedItems: this.selectedViolations[3],
       chatId: this.selectedChat?.chatId ?? null
     };
 
