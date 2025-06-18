@@ -6,6 +6,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportSingleUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
+import at.ac.tuwien.sepr.groupphase.backend.entity.ChatMessage;
 import at.ac.tuwien.sepr.groupphase.backend.service.ReportService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -77,7 +78,8 @@ public class ReportEndpoint {
             dto.violation1(),
             dto.violation2(),
             dto.violation3(),
-            dto.violation4()
+            dto.violation4(),
+            dto.chatId()
         );
 
         int id = service.createReport(dto1);
@@ -91,4 +93,12 @@ public class ReportEndpoint {
     ) {
         return service.getReportsForUser(reportedId);
     }
+
+    @GetMapping("/{reportId}/chat-messages")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<List<ChatMessage>> getLastChatMessagesForReport(@PathVariable("reportId") int reportId) {
+        List<ChatMessage> messages = service.getLastMessagesForReport(reportId);
+        return ResponseEntity.ok(messages);
+    }
+
 }

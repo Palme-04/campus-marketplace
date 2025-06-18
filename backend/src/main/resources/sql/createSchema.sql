@@ -90,7 +90,8 @@ CREATE TABLE IF NOT EXISTS report (
                                       violation_1 BOOLEAN NOT NULL,
                                       violation_2 BOOLEAN NOT NULL,
                                       violation_3 BOOLEAN NOT NULL,
-                                      violation_4 BOOLEAN NOT NULL
+                                      violation_4 BOOLEAN NOT NULL,
+                                      chat_id INT
 );
 
 CREATE TABLE IF NOT EXISTS blocklist_map (
@@ -160,3 +161,5 @@ ALTER TABLE violations_map
 
 ALTER TABLE password_reset_token
     ADD FOREIGN KEY (user_id) REFERENCES app_user(id) ON DELETE CASCADE;
+
+ALTER TABLE report ADD FOREIGN KEY (chat_id) REFERENCES chat(id);

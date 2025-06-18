@@ -5,6 +5,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportListEntryDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportSingleUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportUpdateDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.ChatMessage;
 
 import java.util.List;
 
@@ -19,4 +20,7 @@ public interface ReportService {
     List<ReportDetailDto> getReportsForUser(int reportedId);
 
     void updateReportStatusById(ReportSingleUpdateDto dto);
+
+    List<ChatMessage> getLastMessagesForReport(int reportId);
+
 }

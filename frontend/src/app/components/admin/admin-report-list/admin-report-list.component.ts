@@ -1,9 +1,10 @@
 import {Component, OnInit} from '@angular/core';
 import {ReportDetail, ReportListEntry, ReportService, ReportUpdateDto} from "../../../services/report.service";
-import {NgClass, NgForOf, NgIf} from "@angular/common";
+import {DatePipe, NgClass, NgForOf, NgIf} from "@angular/common";
 import {RouterLink} from "@angular/router";
 import {ReportStatus} from "../../../dtos/report-status";
 import {AdminService} from "../../../services/admin.service";
+import {ChatMessage} from "../../../services/chat.service";
 
 @Component({
   selector: 'app-admin-report-list',
@@ -11,9 +12,11 @@ import {AdminService} from "../../../services/admin.service";
     NgClass,
     RouterLink,
     NgForOf,
-    NgIf
+    NgIf,
+    DatePipe
   ],
   templateUrl: './admin-report-list.component.html',
+  standalone: true,
   styleUrl: './admin-report-list.component.scss'
 })
 export class AdminReportListComponent implements OnInit {
@@ -22,6 +25,7 @@ export class AdminReportListComponent implements OnInit {
   expanded: Record<number, boolean> = {};
   details:  Record<number, ReportDetail[]> = {};
   userNames: Record<number, string> = {};
+  chatMessages: Record<number, ChatMessage[]> = {};
 
   constructor(
       private svc: ReportService,
@@ -31,6 +35,18 @@ export class AdminReportListComponent implements OnInit {
   ngOnInit(): void {
     this.load();
   }
+
+  loadChatMessages(reportId: number) {
+    this.svc.getChatMessagesForReport(reportId).subscribe({
+      next: (messages) => {
+        this.chatMessages[reportId] = messages;
+      },
+      error: err => {
+        console.error('Failed to load chat messages', err);
+      }
+    });
+  }
+
 
   load() {
     this.adminService.getAllUsers().subscribe({

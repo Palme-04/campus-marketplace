@@ -60,7 +60,22 @@
                         Mark this report as solved
                     </button>
                     <hr/>
+                <div *ngIf="chatMessages[d.id]?.length > 0" class="chat-preview border-start ps-3 mt-2">
+                  <h6>Last 10 Messages in Chat</h6>
+                  <div *ngFor="let msg of chatMessages[d.id]">
+                    <p class="mb-1">
+                      <strong>{{ userNames[msg.senderId] || ('User ' + msg.senderId) }}:</strong>
+                      <span [innerHTML]="msg.content"></span>
+                    </p>
+                    <small class="text-muted">{{ msg.timestamp | date:'short' }}</small>
+                  </div>
                 </div>
+                <button
+                  *ngIf="!chatMessages[d.id] && d.chatId"
+                  (click)="loadChatMessages(d.id)">
+                  Load Last 10 Chat Messages
+                </button>
+              </div>
             </div>
         </div>
     </div>

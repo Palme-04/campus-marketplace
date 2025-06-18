@@ -11,6 +11,7 @@ public record ReportCreateDto(
     boolean violation1,
     boolean violation2,
     boolean violation3,
-    boolean violation4
+    boolean violation4,
+    Long chatId
 ) {
 }
