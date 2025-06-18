@@ -23,6 +23,7 @@ import {ChatListComponent} from "./components/chat-list/chat-list.component";
 import {MyProductsComponent} from "./components/my-products/my-products.component";
 import {AdminUserDetailComponent} from "./components/admin/admin-user-detail/admin-user-detail.component";
 import {AdminArticleDetailComponent} from "./components/admin/admin-article-detail/admin-article-detail.component";
+import {PurchaseHistoryComponent} from "./components/purchase-history/purchase-history.component";
 
 const routes: Routes = [
   {path: '', component: LandingComponent},
@@ -37,6 +38,8 @@ const routes: Routes = [
   {path: 'account/:id', component: AccountComponent},
   {path: 'account', canActivate: mapToCanActivate([AuthGuard]),component: AccountComponent},
   {path: 'payments/refreshStripeAccountOnboardingLink', canActivate: [AuthGuard],component: RefreshAccountOnboardingLinkComponent},
+  {path: 'purchaseHistory', canActivate: [AuthGuard],component: PurchaseHistoryComponent},
+  //{path: 'salesHistory', canActivate: [AuthGuard],component: RefreshAccountOnboardingLinkComponent},
 
   {path: 'my-products', canActivate: [AuthGuard], component: MyProductsComponent},
 

@@ -96,6 +96,10 @@ export class ArticleDetailComponent implements OnInit {
     }
   }
 
+  canBuy(): boolean {
+    return this.article.seller.id != this.currentUserId && this.stripeAccountSetupComplete
+  }
+
   buyProduct() {
     // const successUrl = `${window.location.origin}#/articles`
     // const failureUrl = window.location.href;

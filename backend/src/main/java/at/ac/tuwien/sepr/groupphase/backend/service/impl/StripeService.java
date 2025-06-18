@@ -4,6 +4,7 @@ import at.ac.tuwien.sepr.groupphase.backend.config.StripeConfig;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleStatus;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleUpdateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentRequestDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StripeAccountCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StripeLinkResponseDto;
@@ -11,6 +12,7 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Article;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ArticleUnavailibleException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.CustomStripeException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.AccountJdbcDao;
+import at.ac.tuwien.sepr.groupphase.backend.repository.PaymentJdbcDao;
 import at.ac.tuwien.sepr.groupphase.backend.repository.impl.ArticleJdbcDao;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
 import com.stripe.Stripe;
@@ -42,10 +44,12 @@ public class StripeService {
     private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private AccountJdbcDao accountJdbcDao;
     private ArticleJdbcDao articleJdbcDao;
+    private PaymentJdbcDao paymentJdbcDao;
 
-    public StripeService(AccountJdbcDao accountJdbcDao, ArticleJdbcDao articleJdbcDao) {
+    public StripeService(AccountJdbcDao accountJdbcDao, ArticleJdbcDao articleJdbcDao, PaymentJdbcDao paymentJdbcDao) {
         this.accountJdbcDao = accountJdbcDao;
         this.articleJdbcDao = articleJdbcDao;
+        this.paymentJdbcDao = paymentJdbcDao;
     }
 
     public PaymentIntent createPaymentIntent(Map<String, Object> params) {
@@ -144,6 +148,9 @@ public class StripeService {
             }
             throw new ArticleUnavailibleException(message);
         }
+        // reserve article for the current user
+        // implement logic so the reserved status is mapped to user ids
+        // articleJdbcDao.updateStatusById(article.id(), ArticleStatus.RESERVED);
 
         articleJdbcDao.updateStatusById(article.id(), ArticleStatus.RESERVED);
 
@@ -179,6 +186,8 @@ public class StripeService {
                             .setDestination(sellerStripeAccountId)
                             .build()
                     )
+                    .putMetadata("articleId", String.valueOf(paymentRequest.productId()))
+                    .putMetadata("userId", String.valueOf(buyerId))
                     .build()
             )
             .build();
@@ -209,5 +218,10 @@ public class StripeService {
         } else {
             return false;
         }
+    }
+
+    public void setArticleSoldByArticleIdForUser(PaymentCreateDto dto) {
+        this.articleJdbcDao.updateStatusById(dto.articleId(), ArticleStatus.SOLD);
+        int id = this.paymentJdbcDao.create(dto);
     }
 }

@@ -178,4 +178,10 @@ export class ArticleService {
     return this.http.get<Article[]>(`${baseUri}/user/${id}`);
   }
 
+  getAllPurchasedArticlesFromCurrentUser(): Observable<Article[]> {
+    return this.http.get<Article[]>(`${baseUri}/user/me/purchases`);
+  }
+
+
+
 }

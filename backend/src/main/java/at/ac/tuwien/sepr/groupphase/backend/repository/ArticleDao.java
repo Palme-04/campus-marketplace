@@ -32,4 +32,6 @@ public interface ArticleDao {
     List<Article> getAllFromUser(int userId);
 
     void updateStatusById(int id, ArticleStatus status);
+
+    List<Article> getAllPurchasedByUser(int buyerId);
 }

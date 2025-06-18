@@ -24,6 +24,8 @@ public interface ArticleService {
 
     List<ArticleListDto> getAllArticlesWithImages(int userId);
 
+    List<ArticleListDto> getAllPurchasedArticlesWithImages(int userId);
+
     ArticleDetailDto getArticleById(int id);
 
     ArticleSearchResultListDto searchArticles(ArticleSearchDto searchParams);

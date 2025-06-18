@@ -66,10 +66,11 @@
       </quill-editor>
 
       <!-- Offer row -->
-      <div class="d-flex align-items-center gap-2">
+      <div class="d-flex align-items-center gap-2 mt-5">
         <input type="number" min="0" [(ngModel)]="offerAmount" name="offerAmount" class="form-control form-control-sm" placeholder="Offer (€)">
         <button type="button" class="btn btn-outline-secondary btn-sm" (click)="sendOffer(offerAmount)">Send Offer</button>
       </div>
+
     </form>
   </div>
 </div>

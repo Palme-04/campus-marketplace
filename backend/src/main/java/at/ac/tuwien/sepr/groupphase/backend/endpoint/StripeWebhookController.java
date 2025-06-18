@@ -1,12 +1,18 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PaymentCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.exception.CustomStripeException;
+import at.ac.tuwien.sepr.groupphase.backend.service.ArticleService;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.StripeService;
 import com.stripe.exception.SignatureVerificationException;
+import com.stripe.exception.StripeException;
 import com.stripe.model.Event;
 import com.stripe.model.EventDataObjectDeserializer;
+import com.stripe.model.PaymentIntent;
 import com.stripe.model.checkout.Session;
 import com.stripe.net.Webhook;
 
+import jakarta.annotation.security.PermitAll;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,6 +25,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZonedDateTime;
 import java.util.Scanner;
 
 @RestController
@@ -28,14 +37,17 @@ public class StripeWebhookController {
     private static final Logger LOGGER = LoggerFactory.getLogger(StripeWebhookController.class);
 
     private final StripeService stripeService;
+    private final ArticleService articleService;
 
-    public StripeWebhookController(StripeService stripeService) {
+    public StripeWebhookController(StripeService stripeService, ArticleService articleService) {
         this.stripeService = stripeService;
+        this.articleService = articleService;
     }
 
     @Value("${stripe.webhook.secret}")
     private String stripeWebhookSecret;
 
+    @PermitAll
     @PostMapping("/webhook")
     public ResponseEntity<String> handleStripeWebhook(HttpServletRequest request) {
         String payload;
@@ -64,8 +76,26 @@ public class StripeWebhookController {
             EventDataObjectDeserializer dataObjectDeserializer = event.getDataObjectDeserializer();
             if (dataObjectDeserializer.getObject().isPresent()) {
                 Session session = (Session) dataObjectDeserializer.getObject().get();
-                int articleId = Integer.getInteger(session.getMetadata().get("articleId"));
-                // TODO: add service method to set the product to sold.
+
+                String paymentIntentId = session.getPaymentIntent();
+                try {
+                    PaymentIntent paymentIntent = PaymentIntent.retrieve(paymentIntentId);
+
+                    int articleId = Integer.parseInt(paymentIntent.getMetadata().get("articleId"));
+                    int buyerId = Integer.parseInt(paymentIntent.getMetadata().get("userId"));
+
+                    Long cents = session.getAmountTotal();
+                    double amount = cents / 100.0;
+                    String status = session.getPaymentStatus();
+                    LocalDateTime paidAt = LocalDateTime.now();
+                    String method = "card";
+
+                    PaymentCreateDto dto = new PaymentCreateDto(buyerId, articleId, amount, method, status, paidAt);
+                    stripeService.setArticleSoldByArticleIdForUser(dto);
+
+                } catch (StripeException e) {
+                    throw new CustomStripeException(e);
+                }
             } else {
                 LOGGER.warn("Failed to deserialize Stripe session object.");
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid session data");
