@@ -149,8 +149,7 @@ export class ArticleService {
     if(doNotShowSold) {
       if(url[url.length - 1] !== '?') url += '&'
       url += `doNotShowSold=${doNotShowSold}`;
-    }
-    else{
+    } else{
       if(url[url.length - 1] !== '?') url += '&'
       url += `doNotShowSold=false`;
     }
@@ -161,8 +160,7 @@ export class ArticleService {
     if(filterBySeller) {
       if(url[url.length - 1] !== '?') url += '&'
       url += `filterBySeller=${filterBySeller}`;
-    }
-    else{
+    } else{
       if(url[url.length - 1] !== '?') url += '&'
       url += `filterBySeller=false`;
     }
