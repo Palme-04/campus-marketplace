@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping(value = "/api/v1/authentication/login")
+@RequestMapping(value = "/api/v1/authentication")
 public class LoginEndpoint {
 
     private final UserService userService;
@@ -20,7 +20,7 @@ public class LoginEndpoint {
     }
 
     @PermitAll
-    @PostMapping
+    @PostMapping("/login")
     public String login(@Valid @RequestBody UserLoginDto userLoginDto) {
         return userService.login(userLoginDto);
     }
