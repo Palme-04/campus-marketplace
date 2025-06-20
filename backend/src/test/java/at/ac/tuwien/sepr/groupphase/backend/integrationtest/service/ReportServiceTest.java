@@ -33,7 +33,7 @@ public class ReportServiceTest {
             "String reportMessage",
             null,
             null,
-            (long) -1,
+            null,
             true,
             false,
             true,
