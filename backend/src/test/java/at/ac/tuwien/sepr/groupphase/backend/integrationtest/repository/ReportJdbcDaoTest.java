@@ -4,9 +4,11 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportStatus;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ReportDao;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,7 +28,14 @@ public class ReportJdbcDaoTest {
     @Autowired
     private ReportDao dao;
 
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
+    @BeforeEach
+    void setupChat() {
+        jdbcTemplate.update("INSERT INTO chat (id, user1_id, user2_id, article_id) VALUES (?, ?, ?, ?)",
+            -1, -1, -2, -1);
+    }
     @Test
     void create_shouldCreateReport() {
         ReportCreateDto reportCreateDto = new ReportCreateDto(
