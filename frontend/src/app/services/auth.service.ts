@@ -1,6 +1,6 @@
 import {Injectable} from '@angular/core';
 import {AuthRequest} from '../dtos/auth-request';
-import {Observable} from 'rxjs';
+import {BehaviorSubject, Observable} from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import {tap} from 'rxjs/operators';
 import {jwtDecode} from 'jwt-decode';
@@ -19,6 +19,9 @@ export class AuthService {
   private loginUri: string = this.authBaseUri + '/login';
   private registerUri: string = this.authBaseUri + '/register';
   private userId: string;
+  private _authStatus = new BehaviorSubject<boolean>(this.isLoggedIn());
+  authStatus$ = this._authStatus.asObservable();
+
   constructor(
     private httpClient: HttpClient,
     private globals: Globals,
@@ -43,7 +46,10 @@ export class AuthService {
   loginUser(authRequest: AuthRequest): Observable<string> {
     return this.httpClient.post(this.loginUri, authRequest, {responseType: 'text'})
       .pipe(
-        tap((authResponse: string) => this.setToken(authResponse))
+        tap((authResponse: string) => {
+          this.setToken(authResponse);
+          this._authStatus.next(true);
+        })
       );
   }
 
@@ -58,6 +64,7 @@ export class AuthService {
   logoutUser() {
     console.log('Logout');
     localStorage.removeItem('authToken');
+    this._authStatus.next(false);
     this.toastr.info('You have been logged out.', 'Goodbye 👋');
     this.router.navigate(['/']);
   }

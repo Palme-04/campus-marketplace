@@ -49,8 +49,12 @@ export class LoginComponent implements OnInit {
     this.authService.loginUser(authRequest).subscribe({
       next: () => {
         console.log('Successfully logged in user: ' + authRequest.email);
+        if (this.authService.isAdmin()) {
+          this.router.navigate(['/admin/reports']);
+        } else {
+          this.router.navigate(['/']);
+        }
         this.toastr.success('You have been successfully logged in!', 'Welcome 🎉');
-        this.router.navigate(['/']);
       },
       error: error => {
         console.log('Could not log in due to:');
