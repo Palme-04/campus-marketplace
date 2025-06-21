@@ -131,6 +131,11 @@ public class ArticleJdbcDao implements ArticleDao {
             args.put("sellerId", searchParams.sellerId());
         }
 
+        // Filter inactive users
+        if (!includeInactiveUsers) {
+            sqlFinal.append(" AND seller_id IN (SELECT id FROM app_user WHERE status = 'ACTIVE')");
+        }
+
         // get total number of articles for pagination
         StringBuilder sqlCount = sqlCountStart.append(sqlFinal);
         int totalNumberOfArticles = jdbcClient

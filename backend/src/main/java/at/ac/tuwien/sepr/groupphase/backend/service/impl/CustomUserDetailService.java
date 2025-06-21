@@ -112,7 +112,11 @@ public class CustomUserDetailService implements UserService {
                                                      boolean deleteImage) throws ValidationException, IOException {
         LOGGER.debug("Update application user by Id");
 
+        ApplicationUserDetailDto accountWithThisUsername = accountJdbcDao.findByUsername(userData.username());
 
+        if (accountWithThisUsername != null && accountWithThisUsername.getId() != id) {
+            throw new ValidationException("Username is already in use ");
+        }
 
         userValidator.validateForUpdate(userData);
 

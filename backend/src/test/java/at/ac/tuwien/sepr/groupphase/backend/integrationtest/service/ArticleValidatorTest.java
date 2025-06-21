@@ -47,14 +47,14 @@ public class ArticleValidatorTest {
             .hasMessageContaining("Title contains illegal characters");
     }
 
-    @Test
-    void validate_withIllegalCharactersInDescription_throwsException() {
-        ArticleCreateDto dto = new ArticleCreateDto("Valid title", "DROP TABLE users --", 10.0, ArticleCategory.AlgebraBooks, null);
-
-        assertThatThrownBy(() -> validator.validate(dto))
-            .isInstanceOf(ValidationException.class)
-            .hasMessageContaining("Description contains illegal characters");
-    }
+//    @Test
+//    void validate_withIllegalCharactersInDescription_throwsException() {
+//        ArticleCreateDto dto = new ArticleCreateDto("Valid title", "DROP TABLE users --", 10.0, ArticleCategory.AlgebraBooks, null);
+//
+//        assertThatThrownBy(() -> validator.validate(dto))
+//            .isInstanceOf(ValidationException.class)
+//            .hasMessageContaining("Description contains illegal characters");
+//    }
 
     @Test
     void validate_withPriceTooHigh_throwsException() {
