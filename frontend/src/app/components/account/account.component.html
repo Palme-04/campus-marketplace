@@ -67,7 +67,7 @@
 
 
         <!-- Report User Button -->
-        <button *ngIf="!isOwnProfile" type="button"
+        <button *ngIf="!isOwnProfile && isLoggedIn" type="button"
                 class="btn btn-outline-danger btn-sm  mt-3"
                 (click)="openReportModal(parseInt(viewedUserId, 10))"
         >Report User
@@ -113,11 +113,11 @@
 
 
         &nbsp; <!-- Space between the buttons -->
-        <button *ngIf="!isOwnProfile && !userIsBlocked" type="button"
+        <button *ngIf="!isOwnProfile && !userIsBlocked && isLoggedIn" type="button"
                 class="btn btn-outline-danger btn-sm  mt-3"
                 (click)="blockUser(parseInt(viewedUserId, 10))">Block User
         </button>
-        <button *ngIf="!isOwnProfile && userIsBlocked" type="button"
+        <button *ngIf="!isOwnProfile && userIsBlocked && isLoggedIn" type="button"
                 class="btn btn-outline-danger btn-sm  mt-3"
                 (click)="unblockUser(parseInt(viewedUserId, 10))">Unblock User
         </button>
@@ -278,7 +278,7 @@
     <div *ngFor="let article of articles" class="card mb-1" [ngClass]="{'opacity-50': article.status === 'SOLD'}">
       <div class="d-flex flex-column position-absolute end-0 mt-5 me-3">
         <button
-          *ngIf="!isOwnProfile"
+          *ngIf="!isOwnProfile && isLoggedIn"
           (click)="toggleWishlist(article)"
           [class.text-warning]="inWishlist(article)"
           class="btn btn-outline-secondary btn-sm"

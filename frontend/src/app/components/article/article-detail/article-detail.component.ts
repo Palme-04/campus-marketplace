@@ -27,6 +27,7 @@ export class ArticleDetailComponent implements OnInit {
   canEdit: boolean = false;
   isOwnArticle: boolean = false;
   stripeAccountSetupComplete: boolean = true;
+  isLoggedIn: boolean = false;
 
   modalOpen = false;
   reportViolations = ['Inappropriate Content', 'Fraudulent Activity', 'Harassment / Spam', 'Prohibited Items'];
@@ -47,6 +48,10 @@ export class ArticleDetailComponent implements OnInit {
   ngOnInit(): void {
     this.currentUserId = this.authService.getUserId();
 
+    if (this.currentUserId) {
+      this.isLoggedIn = true;
+    }
+
     const id = Number(this.route.snapshot.paramMap.get('id'));
 
     this.articleService.getArticleById(id).subscribe(dto => {
@@ -55,20 +60,24 @@ export class ArticleDetailComponent implements OnInit {
       this.canEdit = (this.currentUserId === dto.seller.id);
 
 
-      if ( this.authService.getCurrentUserEmail() == this.article.seller.email){
+      if (this.authService.getCurrentUserEmail() == this.article.seller.email) {
         this.isOwnArticle = true;
 
       }
 
-      this.wishlistService.getArticlesInWishlist().subscribe(wishlist => {
-        this.isInWishlist = wishlist.some(a => a.id === dto.id);
-      });
+      if (this.isLoggedIn) {
+        this.wishlistService.getArticlesInWishlist().subscribe(wishlist => {
+          this.isInWishlist = wishlist.some(a => a.id === dto.id);
+        });
+
 
       this.paymentService.isStripeAccountOnboardingCompleteForUserById(this.article.seller.id).subscribe(isComplete => {
           this.stripeAccountSetupComplete = isComplete;
         }
       )
+    }
     });
+
 
   }
 

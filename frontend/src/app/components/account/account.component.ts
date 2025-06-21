@@ -78,6 +78,7 @@ export class AccountComponent implements OnInit {
   allZipEntries: { PLZ: string, Ort: string }[] = [];
   filteredZipcodes: { PLZ: string, Ort: string }[] = [];
   filteredCities: { PLZ: string, Ort: string }[] = [];
+  isLoggedIn: boolean = true;
 
 
 
@@ -101,6 +102,11 @@ export class AccountComponent implements OnInit {
       this.isOwnProfile = false;
     }
 
+    if (!this.authService.isLoggedIn()){
+      this.isLoggedIn = false;
+      this.isOwnProfile = false;
+    }
+
 
     // if isOwnProfile show blocked users
     if (this.isOwnProfile){
@@ -117,7 +123,7 @@ export class AccountComponent implements OnInit {
 
 
     // check if user is blocked
-    if(!this.isOwnProfile){
+    if(!this.isOwnProfile && this.isLoggedIn){
       this.blocklistService.isUserBlocked(parseInt(this.viewedUserId)).subscribe(isBlocked => {
         if(isBlocked){
           this.userIsBlocked = true;
@@ -189,40 +195,31 @@ export class AccountComponent implements OnInit {
           next: data => this.articles = data,
           error: err => console.error('Failed to load articles', err)
         });
+        if (this.isOwnProfile && this.isLoggedIn) {
+          this.http.get<{ PLZ: string, Ort: string }[]>('assets/media/data/plz_austria.json').subscribe({
+            next: (data) => {
+              this.allZipEntries = data;
 
-        this.http.get<{ PLZ: string, Ort: string }[]>('assets/media/data/plz_austria.json').subscribe({
-          next: (data) => {
-            this.allZipEntries = data;
+              this.accountForm.get('zipCode')!.valueChanges.pipe(startWith('')).subscribe(zip => {
+                const search = zip?.toString().toLowerCase();
+                this.filteredZipcodes = this.allZipEntries.filter(entry =>
+                  entry.PLZ.startsWith(search) || entry.Ort.toLowerCase().includes(search)
+                );
+              });
 
-            this.accountForm.get('zipCode')!.valueChanges.pipe(startWith('')).subscribe(zip => {
-              const search = zip?.toString().toLowerCase();
-              this.filteredZipcodes = this.allZipEntries.filter(entry =>
-                entry.PLZ.startsWith(search) || entry.Ort.toLowerCase().includes(search)
-              );
-            });
+              this.accountForm.get('city')!.valueChanges.pipe(startWith('')).subscribe(city => {
+                const search = city?.toString().toLowerCase();
+                this.filteredCities = this.allZipEntries.filter(entry =>
+                  entry.Ort.toLowerCase().includes(search)
+                );
+              });
+            },
+            error: (err) => {
+              console.error(' Failed to load plz_austria.json:', err);
+            }
+          });
+        }
 
-            this.accountForm.get('city')!.valueChanges.pipe(startWith('')).subscribe(city => {
-              const search = city?.toString().toLowerCase();
-              this.filteredCities = this.allZipEntries.filter(entry =>
-                entry.Ort.toLowerCase().includes(search)
-              );
-            });
-          },
-          error: (err) => {
-            console.error(' Failed to load plz_austria.json:', err);
-          }
-        });
-
-
-
-
-
-        // this.wishlistService.getArticlesInWishlist().subscribe({
-        //   next: articles => {
-        //     this.wishlistArticleIds = new Set(articles.map(a => a.id));
-        //   },
-        //   error: err => console.error('Failed to load wishlist', err)
-        // });
       },
       error: (err) => {
         console.error('Failed to load user:', err);
@@ -370,14 +367,14 @@ export class AccountComponent implements OnInit {
         errors.forEach(e => this.toastr.error(e));
         this.error = true;
 
-
-        if (err.error && typeof err.error === 'string') {
-          this.errorMessage = err.error;
-        } else {
-          this.errorMessage = 'An unexpected error occurred while saving changes.';
-        }
-
-        this.toastr.error(this.errorMessage, 'Update failed');
+        //
+        // if (err.error && typeof err.error === 'string') {
+        //   this.errorMessage = err.error;
+        // } else {
+        //   this.errorMessage = 'An unexpected error occurred while saving changes.';
+        // }
+        //
+        // this.toastr.error(this.errorMessage, 'Update failed');
       }
     });
 

@@ -2,12 +2,11 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ArticleService, Article } from '../../../services/article.service';
 import { HttpClientModule } from '@angular/common/http';
-import {WishlistService} from "../../../services/wishlist.service";
+import { WishlistService } from "../../../services/wishlist.service";
 import { environment } from '../../../../environments/environment';
-import {RouterLink} from "@angular/router";
-import {FormsModule} from "@angular/forms";
-import {AuthService} from "../../../services/auth.service";
-
+import { RouterLink } from "@angular/router";
+import { FormsModule } from "@angular/forms";
+import { AuthService } from "../../../services/auth.service";
 
 @Component({
   selector: 'app-article-list',
@@ -21,8 +20,9 @@ export class ArticleListComponent implements OnInit {
   wishlistArticleIds: Set<number> = new Set();
   backendUrl = environment.backendUrl;
   currentUserId: string;
+  isLoggedIn: boolean;
 
-  //search
+  // Suchfilter
   searchTerm: string = '';
   minPrice: number | null = null;
   maxPrice: number | null = null;
@@ -34,83 +34,76 @@ export class ArticleListComponent implements OnInit {
 
   allCategories: string[] = ['AlgebraBooks', 'LectureScriptCopies'];
 
-  //pagination
+  // Pagination
   page: number = 0;
   pageSize: number = 5;
   totalNumberOfArticles: number;
   totalNumberOfPages: number;
-
-
-
+  paginationArray: number[];
+  numberToShow: number = 3;
 
   constructor(
     private articleService: ArticleService,
     private wishlistService: WishlistService,
-    private authService: AuthService) {}
+    private authService: AuthService
+  ) {}
 
-  reloadArticlesForSorting(sortByAndOrder:string){
-    this.sortByAndOrder = sortByAndOrder;
-    this.page = 0;
-    switch(sortByAndOrder){
-      case 'created_at_desc':
-        this.sortBy = "created_at";
-        this.sortOrder = "desc";
-        break;
-      case 'created_at_asc':
-        this.sortBy = "created_at";
-        this.sortOrder = "asc";
-        break;
-      case 'price_desc':
-        this.sortBy = "price";
-        this.sortOrder = "desc";
-        break;
-      case 'price_asc':
-        this.sortBy = "price";
-        this.sortOrder = "asc";
-        break;
-    }
+  ngOnInit(): void {
+    this.currentUserId = this.authService.getCurrentUserId();
+    this.isLoggedIn = !!this.currentUserId;
     this.reloadArticles();
-  }
 
-  reloadArticlesForPageSize(pageSize:number){
-    this.pageSize = pageSize;
-    this.page = 0;
-    this.reloadArticles();
-    this.reloadArticles();
-  }
-
-  paginationArray: number[];
-  numberToShow: number = 3; //CHANGE THIS IF PAGINATION LINK NUMBERS SHOULD BE MORE
-  constructPaginationNumbers() {
-    this.totalNumberOfPages = Math.ceil(this.totalNumberOfArticles / this.pageSize);
-    console.log(this.totalNumberOfPages)
-    const totalPages = Math.ceil(this.totalNumberOfArticles / this.pageSize);
-    const currentPage = this.page; // assuming this.page is 0-indexed
-
-    let start = Math.max(currentPage - Math.floor(this.numberToShow / 2), 0);
-    let end = start + this.numberToShow;
-
-    if (end > totalPages) {
-      end = totalPages;
-      start = Math.max(end - this.numberToShow, 0);
-    }
-
-    this.paginationArray = Array.from({ length: end - start }, (_, i) => i + start + 1);
-  }
-
-  reloadArticlesForPage(page:number){
-    if(this.page != page){
-      this.page = page;
-      this.reloadArticles();
+    if (this.isLoggedIn) {
+      this.wishlistService.getArticlesInWishlist().subscribe({
+        next: articles => {
+          this.wishlistArticleIds = new Set(articles.map(a => a.id));
+        },
+        error: err => console.error('Failed to load wishlist', err)
+      });
     }
   }
 
-  reloadArticles(){
-    this.onFilterSubmit(this.searchTerm, this.minPrice, this.maxPrice, this.selectedCategories, this.doNotShowSold)
+  reloadArticles(): void {
+    this.onFilterSubmit(this.searchTerm, this.minPrice, this.maxPrice, this.selectedCategories, this.doNotShowSold);
   }
 
+  onFilterSubmit(searchTerm: string, minPrice: number, maxPrice: number, categories: string[], doNotShowSold: boolean): void {
+    this.articleService.search(
+      searchTerm,
+      minPrice,
+      maxPrice,
+      categories,
+      this.page,
+      this.pageSize,
+      this.sortBy,
+      this.sortOrder,
+      doNotShowSold,
+      -1234234, // eventuell mit richtiger userId ersetzen
+      false
+    ).subscribe({
+      next: data => {
+        this.minPrice = minPrice;
+        this.maxPrice = maxPrice;
+        this.selectedCategories = categories;
+        this.doNotShowSold = doNotShowSold;
+        this.articles = data.articles;
+        this.totalNumberOfArticles = data.totalCount;
+        this.constructPaginationNumbers();
+      },
+      error: err => console.error('Failed to load articles', err)
+    });
 
-  toggleWishlist(article: Article) {
+    if (this.isLoggedIn) {
+      this.wishlistService.getArticlesInWishlist().subscribe({
+        next: articles => {
+          this.wishlistArticleIds = new Set(articles.map(a => a.id));
+        },
+        error: err => console.error('Failed to load wishlist', err)
+      });
+    }
+  }
+
+  toggleWishlist(article: Article): void {
     const isInWishlist = this.wishlistArticleIds.has(article.id);
 
     if (isInWishlist) {
@@ -130,71 +123,62 @@ export class ArticleListComponent implements OnInit {
     return this.wishlistArticleIds.has(article.id);
   }
 
-  ngOnInit(): void {
-    this.currentUserId = this.authService.getCurrentUserId()
+  reloadArticlesForSorting(sortByAndOrder: string): void {
+    this.sortByAndOrder = sortByAndOrder;
+    this.page = 0;
 
-    this.articleService.search(
-      this.searchTerm,
-      this.minPrice,
-      this.maxPrice,
-      this.selectedCategories,
-      this.page,
-      this.pageSize,
-      this.sortBy,
-      this.sortOrder,
-      this.doNotShowSold,
-      -1234234,
-      false
-    ).subscribe({
-      next: data => {
-        this.articles = data.articles;
-        this.totalNumberOfArticles = data.totalCount;
-        this.constructPaginationNumbers()
-      },
-      error: err => console.error('Failed to load articles', err)
-    });
-    this.wishlistService.getArticlesInWishlist().subscribe({
-      next: articles => {
-        this.wishlistArticleIds = new Set(articles.map(a => a.id));
+    switch (sortByAndOrder) {
+      case 'created_at_desc':
+        this.sortBy = "created_at";
+        this.sortOrder = "desc";
+        break;
+      case 'created_at_asc':
+        this.sortBy = "created_at";
+        this.sortOrder = "asc";
+        break;
+      case 'price_desc':
+        this.sortBy = "price";
+        this.sortOrder = "desc";
+        break;
+      case 'price_asc':
+        this.sortBy = "price";
+        this.sortOrder = "asc";
+        break;
+    }
 
-      },
-      error: err => console.error('Failed to load wishlist', err)
-    });
+    this.reloadArticles();
   }
 
-  onFilterSubmit(searchTerm: string, minPrice: number, maxPrice:number, categories: string[], doNotShowSold: boolean): void {
-    this.articleService.search(searchTerm,
-      minPrice,
-      maxPrice,
-      categories,
-      this.page,
-      this.pageSize,
-      this.sortBy,
-      this.sortOrder,
-      doNotShowSold,
-      1,
-      false
-    ).subscribe({
-      next: data => {
-        this.minPrice = minPrice;
-        this.maxPrice = maxPrice;
-        this.selectedCategories = categories;
-        this.doNotShowSold = doNotShowSold;
-        this.articles = data.articles;
-        this.totalNumberOfArticles = data.totalCount;
-        this.constructPaginationNumbers()
-        },
-      error: err => console.error('Failed to load articles', err)
-    });
-    this.wishlistService.getArticlesInWishlist().subscribe({
-      next: articles => {
-        this.wishlistArticleIds = new Set(articles.map(a => a.id));
-      },
-      error: err => console.error('Failed to load wishlist', err)
-    });
+  reloadArticlesForPageSize(pageSize: number): void {
+    this.pageSize = pageSize;
+    this.page = 0;
+    this.reloadArticles();
   }
 
-  onCategoryChange(category: string, event: Event) {
+  reloadArticlesForPage(page: number): void {
+    if (this.page !== page) {
+      this.page = page;
+      this.reloadArticles();
+    }
+  }
+
+  constructPaginationNumbers(): void {
+    this.totalNumberOfPages = Math.ceil(this.totalNumberOfArticles / this.pageSize);
+    const totalPages = this.totalNumberOfPages;
+    const currentPage = this.page;
+
+    let start = Math.max(currentPage - Math.floor(this.numberToShow / 2), 0);
+    let end = start + this.numberToShow;
+
+    if (end > totalPages) {
+      end = totalPages;
+      start = Math.max(end - this.numberToShow, 0);
+    }
+
+    this.paginationArray = Array.from({ length: end - start }, (_, i) => i + start + 1);
+  }
+
+  onCategoryChange(category: string, event: Event): void {
     const checked = (event.target as HTMLInputElement).checked;
     if (checked) {
       this.selectedCategories.push(category);
