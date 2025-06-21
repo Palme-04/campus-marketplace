@@ -22,7 +22,7 @@ public class UserLoginDto {
     }
 
     public void setEmail(String email) {
-        this.email = email;
+        this.email = email == null ? null : email.toLowerCase();
     }
 
     public String getPassword() {
@@ -71,7 +71,7 @@ public class UserLoginDto {
         }
 
         public UserLoginDtoBuilder withEmail(String email) {
-            this.email = email;
+            this.email = email == null ? null : email.toLowerCase();
             return this;
         }
 

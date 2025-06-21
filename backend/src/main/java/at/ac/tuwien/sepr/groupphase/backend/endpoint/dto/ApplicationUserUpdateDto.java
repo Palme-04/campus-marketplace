@@ -20,5 +20,9 @@ public record ApplicationUserUpdateDto(
     String firstName,
     String lastName
 ) {
-
+    public ApplicationUserUpdateDto {
+        if (email != null) {
+            email = email.toLowerCase();
+        }
+    }
 }

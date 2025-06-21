@@ -20,6 +20,12 @@ public record ApplicationUserCreateDto(
     String role,
 
     UserStatus status
-) {}
+) {
+    public ApplicationUserCreateDto {
+        if (email != null) {
+            email = email.toLowerCase();
+        }
+    }
+}
 
 

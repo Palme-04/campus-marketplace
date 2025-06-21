@@ -10,4 +10,9 @@ public record PasswordResetRequestDto(
     @Size(max = 99, message = "Email must not exceed 99 characters")
     String email
 ) {
+    public PasswordResetRequestDto {
+        if (email != null) {
+            email = email.toLowerCase();
+        }
+    }
 }
