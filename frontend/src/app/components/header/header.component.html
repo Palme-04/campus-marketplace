@@ -13,7 +13,7 @@
     </a>
 
     <!-- Navigation Links -->
-    <nav class="nav nav-header d-none d-lg-flex">
+    <nav class="nav nav-header d-flex flex-column flex-lg-row">
       <ng-container *ngIf="!isAdminView">
         <a class="nav-link" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
         <a class="nav-link" routerLink="/articles" routerLinkActive="active">Marketplace</a>
