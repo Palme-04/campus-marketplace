@@ -57,6 +57,12 @@
                   class="btn btn-primary btn-sm">
             Edit Account
           </button>
+
+          <button *ngIf="isOwnProfile"
+                  class="btn btn-secondary btn-sm ms-auto"
+                  [routerLink]="'/purchaseHistory'">
+            View Purchase History
+          </button>
         </div>
 
 
