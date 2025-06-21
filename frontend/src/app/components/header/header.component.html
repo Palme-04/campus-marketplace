@@ -51,9 +51,10 @@
               type="checkbox"
               id="adminSwitch"
               [(ngModel)]="isAdminView"
+              (change)="toggleAdminView(isAdminView)"
               style="transform: scale(0.8); margin-right: 6px;">
             <label class="form-check-label small" for="adminSwitch">
-              {{ isAdminView ? 'Admin View' : 'User View' }}
+              {{ isAdminView ? 'Switch to User View' : 'Switch to Admin View' }}
             </label>
           </div>
         </div>

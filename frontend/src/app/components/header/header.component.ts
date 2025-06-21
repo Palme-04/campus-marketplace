@@ -14,20 +14,32 @@ export class HeaderComponent implements OnInit {
   constructor(public authService: AuthService) { }
 
   ngOnInit() {
-    this.isAdminView = this.authService.isLoggedIn() && this.authService.isAdmin();
-
     this.authService.authStatus$.subscribe(isLoggedIn => {
       if (!isLoggedIn) {
         this.isAdminView = false;
+        localStorage.removeItem('adminView');
       } else if (this.authService.isAdmin()) {
-        this.isAdminView = true;
+        let storedView = localStorage.getItem('adminView');
+
+        if (storedView === null) {
+          localStorage.setItem('adminView', 'true');
+          storedView = 'true';
+        }
+
+        this.isAdminView = storedView === 'true';
       }
     });
   }
 
   logout() {
     this.authService.logoutUser();
+    localStorage.removeItem('adminView');
     this.isAdminView = false;
+  }
+
+  toggleAdminView(isAdmin: boolean) {
+    this.isAdminView = isAdmin;
+    localStorage.setItem('adminView', String(isAdmin));
   }
 
 }

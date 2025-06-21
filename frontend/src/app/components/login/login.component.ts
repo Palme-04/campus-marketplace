@@ -50,6 +50,7 @@ export class LoginComponent implements OnInit {
       next: () => {
         console.log('Successfully logged in user: ' + authRequest.email);
         if (this.authService.isAdmin()) {
+          localStorage.setItem('adminView', 'true');
           this.router.navigate(['/admin/reports']);
         } else {
           this.router.navigate(['/']);
