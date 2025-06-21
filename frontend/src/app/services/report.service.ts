@@ -40,6 +40,8 @@ export interface ReportDetail {
   chatId?:       number;
   violations:    string[];
   articleId?: number;
+
+  reportedId?: number; //temporary because variable not needed anymore when search is implemented
 }
 
 @Injectable({

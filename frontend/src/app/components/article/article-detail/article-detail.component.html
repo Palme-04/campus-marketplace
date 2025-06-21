@@ -89,6 +89,7 @@
                 <i class="bi bi-pencil"></i> Edit Article
               </button>
               <button *ngIf="canBuy()" class="btn btn-outline-secondary" (click)="buyProduct()">
+              </button>
                 <button *ngIf="!isOwnArticle" class="btn btn-outline-danger" (click)="openReportModal()">
                   <i class="bi bi-flag"></i> Report Article
                 </button>
@@ -133,7 +134,6 @@
                     </div>
                   </div>
                 </div>
-              </button>
             </div>
           </div>
         </div>

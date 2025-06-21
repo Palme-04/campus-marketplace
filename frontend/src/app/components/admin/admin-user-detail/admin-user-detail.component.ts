@@ -1,7 +1,7 @@
 import {Component, OnInit} from '@angular/core';
 import {User, UserService} from "../../../services/user.service";
 import {AdminService} from "../../../services/admin.service";
-import {ActivatedRoute, Router, RouterLink} from "@angular/router";
+import {ActivatedRoute, Router, RouterLink, RouterModule} from "@angular/router";
 import {DatePipe, NgClass, NgForOf, NgIf} from "@angular/common";
 import {environment} from "../../../../environments/environment";
 import {UserStatus} from "../../../dtos/user-status";
@@ -12,16 +12,19 @@ import {Article, ArticleService} from "../../../services/article.service";
 import {ReportDetail, ReportListEntry, ReportService, ReportUpdateDto} from "../../../services/report.service";
 import {ReportStatus} from "../../../dtos/report-status";
 import {FormsModule} from "@angular/forms";
+import {ChatMessage} from "../../../services/chat.service";
 
 @Component({
   selector: 'app-admin-user-detail',
+  standalone: true,
   imports: [
     NgIf,
     NgClass,
     NgForOf,
     RouterLink,
     DatePipe,
-    FormsModule
+    FormsModule,
+    RouterModule
   ],
   templateUrl: './admin-user-detail.component.html',
   styleUrl: './admin-user-detail.component.scss'
@@ -35,7 +38,9 @@ export class AdminUserDetailComponent implements OnInit {
   details: ReportDetail[] = [];
   expanded = false;
   userNames: Record<number, string> = {};
+  articleTitles: Record<number, string> = {};
   currentUserId: string = '';
+  chatMessages: Record<number, ChatMessage[]> = {};
 
   constructor(
     private adminService: AdminService,
@@ -66,7 +71,15 @@ export class AdminUserDetailComponent implements OnInit {
       error: err => console.error('Failed to load current user', err)
     });
 
-    const id = this.route.snapshot.paramMap.get('id')!;
+    this.route.paramMap.subscribe(params => {
+      const id = params.get('id');
+      if (id) {
+        this.loadUserData(id);
+      }
+    });
+  }
+
+  private loadUserData(id: string): void {
     this.adminService.getUserById(id).subscribe({
       next: u => this.user = u,
       error: err => {
@@ -76,9 +89,16 @@ export class AdminUserDetailComponent implements OnInit {
     });
 
     this.articleService.getAllArticlesFromUser(id).subscribe({
-      next: data => this.articles = data,
+      next: data => {
+        this.articles = data;
+        this.articleTitles = {};
+        for (const article of data) {
+          this.articleTitles[article.id] = article.title;
+        }
+      },
       error: err => console.error('Failed to load articles', err)
     });
+
     this.loadReportSummary(parseInt(id, 10));
   }
 
@@ -143,8 +163,32 @@ export class AdminUserDetailComponent implements OnInit {
   }
 
   private loadReportSummary(userId: number) {
-    this.reportService.getAllReports().subscribe(list => {
-      this.report = list.find(r => r.reportedId === userId);
+    this.reportService.getReportsForUser(userId).subscribe(details => {
+      this.details = details;
+      this.expanded = false;
+
+      const violations = new Set<string>();
+      const reportedArticleIds = new Set<number>();
+      let reportCount = 0;
+      let status: ReportStatus = ReportStatus.RESOLVED;
+
+      for (const d of details) {
+        d.violations.forEach(v => violations.add(v));
+        if (d.articleId) reportedArticleIds.add(d.articleId);
+        reportCount++;
+        if (d.status === ReportStatus.PENDING) {
+          status = ReportStatus.PENDING;
+        }
+      }
+
+      this.report = {
+        reportedId: userId,
+        reportMessage: '',
+        reportCount,
+        violations: Array.from(violations),
+        reportedArticleIds: Array.from(reportedArticleIds),
+        status
+      };
     });
   }
 
@@ -208,6 +252,17 @@ export class AdminUserDetailComponent implements OnInit {
           this.toastr.error(errorMsg);
         }
       });
+    });
+  }
+
+  loadChatMessages(reportId: number) {
+    this.reportService.getChatMessagesForReport(reportId).subscribe({
+      next: (messages) => {
+        this.chatMessages[reportId] = messages;
+      },
+      error: err => {
+        console.error('Failed to load chat messages', err);
+      }
     });
   }
 

@@ -10,7 +10,7 @@
               <img *ngIf="user.imagePath"
                    [src]="backendUrl + '/api/images/' + user.imagePath"
                    class="img-fluid"
-                   style="object-fit: contain; width: 100%; height: 100%;" />
+                   style="object-fit: contain; width: 100%; height: 100%;"/>
             </div>
           </div>
 
@@ -77,57 +77,113 @@
             <div class="card-body">
               <div class="d-flex justify-content-between align-items-center">
                 <div (click)="toggleDetails()" style="cursor: pointer; flex: 1;">
-                  <p><strong>Violations:</strong>
+                  <h5 class="d-flex align-items-center">
+                    <i
+                      class="bi me-2"
+                      [ngClass]="expanded ? 'bi-chevron-down' : 'bi-chevron-right'"
+                    ></i>
+                    Violation Summary
+                  </h5>
+                  <p class="mb-1"><strong>Violations:</strong>
                     <span *ngIf="report.violations?.length; else noVio">
               {{ report.violations.join(', ') }}
             </span>
                     <ng-template #noVio>None</ng-template>
                   </p>
-                  <p><strong>Number of Reports:</strong> {{ report.reportCount }}</p>
-                  <p *ngIf="report.reportedArticleIds?.length">
-                    <strong>Reported Article IDs:</strong> {{ report.reportedArticleIds.join(', ') }}
+                  <p class="mb-1"><strong>Number of Reports:</strong> {{ report.reportCount }}</p>
+                  <p *ngIf="report.reportedArticleIds?.length" class="mb-1">
+                    <strong>Reported Articles:</strong>
+                    <span *ngFor="let articleId of report.reportedArticleIds; let last = last">
+              <a [routerLink]="['/admin/articles', articleId]">
+                {{ articleTitles[articleId] }}
+              </a>{{ last ? '' : ',' }}
+            </span>
                   </p>
-                  <p>
+                  <p class="mb-0">
                     <strong>Status: </strong>
-                    <span [ngClass]="{
-              'badge bg-warning': report.status === ReportStatus.PENDING,
-              'badge bg-success': report.status === ReportStatus.RESOLVED
-            }">
-              {{ report.status }}
+                    <span class="badge px-3 py-2"
+                          [ngClass]="{
+                    'bg-warning': report.status === ReportStatus.PENDING,
+                    'bg-success': report.status === ReportStatus.RESOLVED
+                  }">
+              <i
+                class="bi"
+                [ngClass]="
+                  report.status === ReportStatus.PENDING
+                    ? 'bi-hourglass-split'
+                    : 'bi-check-circle-fill'
+                "
+              ></i>
+                      {{ report.status === ReportStatus.PENDING ? 'Pending Review' : 'Resolved Successfully' }}
             </span>
                   </p>
                 </div>
-                <button class="btn btn-sm btn-primary"
+
+                <button class="btn btn-primary"
                         [disabled]="report.status !== ReportStatus.PENDING"
                         (click)="resolve()">
-                  Mark as solved
+                  ✅ Mark all Reports as Solved
                 </button>
               </div>
 
-              <div *ngIf="expanded" class="mt-3 ps-3 border-start">
+              <div *ngIf="expanded" class="mt-4 ps-3 border-start">
                 <h5>Individual Reports</h5>
-                <div *ngFor="let d of details; let i = index" class="mb-3">
-                  <p class="mb-1"><small>
-                    <h6 class="text-muted">Report #{{ details.length - i }}</h6>
-                    <strong>Reporter:</strong> {{ userNames[d.reporterId] }} |
-                    <strong>Reporting Time:</strong> {{ d.createdAt | date:'medium' }}
-                  </small></p>
-                  <p class="mb-1"><strong>Report Message:</strong> {{ d.reportMessage }}</p>
-                  <p *ngIf="d.articleId">
+                <div *ngFor="let d of details; let i = index" class="mb-4 p-3 rounded"
+                     style="background-color: #f8f9fa;">
+
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="text-muted mb-0">Report #{{ details.length - i }}</h6>
+                    <span class="badge"
+                          [ngClass]="{
+            'bg-success': d.status === ReportStatus.RESOLVED,
+            'bg-warning': d.status === ReportStatus.PENDING
+          }">
+      {{ d.status === ReportStatus.RESOLVED ? 'Resolved' : 'Pending' }}
+    </span>
+                  </div>
+
+
+                  <p class="mb-1">
+                    <strong>Reporter:</strong>
+                    <a [routerLink]="['/admin/users', d.reporterId]" class="text-decoration-none">
+                      {{ userNames[d.reporterId] }}
+                    </a>
+                    |
+                    <strong>Reported:</strong> {{ d.createdAt | date:'medium' }}
+                  </p>
+                  <p class="mb-1"><strong>Message:</strong> {{ d.reportMessage }}</p>
+                  <p *ngIf="d.articleId" class="mb-1">
                     <strong>Article: </strong>
-                    <a [routerLink]="['/admin/articles', d.articleId]">#{{ d.articleId }}</a>
+                    <a [routerLink]="['/admin/articles', d.articleId]">{{ articleTitles[d.articleId] }}</a>
                   </p>
                   <p class="mb-1">
-                    <strong>Violation(s): </strong>
+                    <strong>Violations: </strong>
                     <span *ngIf="d.violations.length; else noneTpl">{{ d.violations.join(', ') }}</span>
                     <ng-template #noneTpl>None</ng-template>
                   </p>
-                  <button class="btn btn-sm btn-outline-success"
-                          (click)="resolveSingle(d)"
-                          [disabled]="d.status !== ReportStatus.PENDING">
-                    Mark this report as solved
+
+                  <div class="mt-2" *ngIf="d.status === ReportStatus.PENDING">
+                    <button class="btn btn-sm btn-success"
+                            (click)="resolveSingle(d)">
+                      ✅ Mark as Solved
+                    </button>
+                  </div>
+
+                  <div *ngIf="chatMessages[d.id]?.length > 0" class="chat-preview border-start ps-3 mt-3">
+                    <h6>Last 10 Messages in Chat</h6>
+                    <div *ngFor="let msg of chatMessages[d.id]">
+                      <p class="mb-1">
+                        <strong>{{ userNames[msg.senderId] || ('User ' + msg.senderId) }}:</strong>
+                        <span [innerHTML]="msg.content"></span>
+                      </p>
+                      <small class="text-muted">{{ msg.timestamp | date:'short' }}</small>
+                    </div>
+                  </div>
+                  <button *ngIf="!chatMessages[d.id] && d.chatId"
+                          (click)="loadChatMessages(d.id)"
+                          class="btn btn-outline-primary btn-sm mt-2">
+                    💬 Load Last 10 Chat Messages
                   </button>
-                  <hr />
                 </div>
               </div>
             </div>
@@ -137,7 +193,6 @@
           <p class="text-muted mt-4">There are no reports for this user.</p>
         </ng-container>
 
-        <!-- === Product List in admin view for the current user === -->
         <div *ngIf="articles?.length" class="mt-5 container px-0">
           <h2>Products of {{ user?.username }}:</h2>
           <div *ngFor="let article of articles" class="card mb-3" [ngClass]="{'opacity-50': article.status === 'SOLD'}">
@@ -153,23 +208,23 @@
               </div>
               <div class="col">
                 <a [routerLink]="['/admin/articles', article.id]" class="text-decoration-none text-body">
-                <div class="card-body">
-                  <h5 class="card-title">{{ article.title }}</h5>
-                  <p class="card-text">{{ article.description }}</p>
-                  <div class="d-flex align-items-center gap-2">
-                    <span class="badge bg-primary">{{ article.price }} €</span>
-                    <span
-                      class="badge"
-                      [ngClass]="{
+                  <div class="card-body">
+                    <h5 class="card-title">{{ article.title }}</h5>
+                    <p class="card-text">{{ article.description }}</p>
+                    <div class="d-flex align-items-center gap-2">
+                      <span class="badge bg-primary">{{ article.price }} €</span>
+                      <span
+                        class="badge"
+                        [ngClass]="{
                 'bg-success': article.status === 'AVAILABLE',
                 'bg-danger': article.status === 'SOLD',
                 'bg-warning': article.status === 'RESERVED'
               }"
-                    >
+                      >
               {{ article.status }}
             </span>
+                    </div>
                   </div>
-                </div>
                 </a>
               </div>
             </div>

@@ -5,6 +5,8 @@ import {RouterLink} from "@angular/router";
 import {ReportStatus} from "../../../dtos/report-status";
 import {AdminService} from "../../../services/admin.service";
 import {ChatMessage} from "../../../services/chat.service";
+import {forkJoin, map} from "rxjs";
+import {AdminArticleService} from "../../../services/admin-article.service";
 
 @Component({
   selector: 'app-admin-report-list',
@@ -21,15 +23,16 @@ import {ChatMessage} from "../../../services/chat.service";
 })
 export class AdminReportListComponent implements OnInit {
   reports: ReportListEntry[] = [];
-
-  expanded: Record<number, boolean> = {};
   details:  Record<number, ReportDetail[]> = {};
   userNames: Record<number, string> = {};
+  articleTitles: Record<number, string> = {};
   chatMessages: Record<number, ChatMessage[]> = {};
+  individualReports: ReportDetail[] = [];
 
   constructor(
       private svc: ReportService,
-      private adminService: AdminService
+      private adminService: AdminService,
+      private adminArticleService: AdminArticleService
   ) {}
 
   ngOnInit(): void {
@@ -51,28 +54,35 @@ export class AdminReportListComponent implements OnInit {
   load() {
     this.adminService.getAllUsers().subscribe({
       next: users => {
-        this.userNames = {};
         for (const user of users) {
           this.userNames[user.id] = user.username;
         }
-
-        this.svc.getAllReports().subscribe({
-          next: data => {
-            this.reports = data;
-          },
-          error: err => console.error('Failed to load reports', err)
-        });
       },
       error: err => console.error('Failed to load users', err)
     });
-  }
-
-  toggleDetails(reportedId: number) {
-    this.expanded[reportedId] = !this.expanded[reportedId];
-    if (this.expanded[reportedId] && !this.details[reportedId]) {
-      this.svc.getReportsForUser(reportedId)
-        .subscribe(list => this.details[reportedId] = list);
-    }
+    this.adminArticleService.getAllArticles().subscribe({
+      next: articles => {
+        for (const article of articles) {
+          this.articleTitles[article.id] = article.title;
+        }
+      },
+      error: err => console.error('Failed to load users', err)
+    });
+    this.svc.getAllReports().subscribe({ //to be swapped with new search
+      next: summaries => {
+        const ids = summaries.map(r => r.reportedId);
+        const observables = ids.map(id => this.svc.getReportsForUser(id).pipe(
+          map(reports => reports.map(detail => ({
+            ...detail,
+            reportedId: id
+          })))
+        ));
+        forkJoin(observables).subscribe(detailsArrays => {
+          this.individualReports = detailsArrays.flat();
+        });
+      },
+      error: err => console.error('Failed to load reports', err)
+    });
   }
 
   resolve(report: ReportListEntry) {
