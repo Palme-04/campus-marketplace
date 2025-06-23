@@ -7,6 +7,8 @@ import { ArticleStatus } from '../../../dtos/status';
 import { environment } from '../../../../environments/environment';
 import {AuthService} from "../../../services/auth.service";
 import {QuillEditorComponent} from "ngx-quill";
+import {ConfirmActionDialogComponent} from "../../ConfirmDialogWindow/confirm-action-dialog.component";
+import {MatDialog} from "@angular/material/dialog";
 
 @Component({
   selector: 'app-article-edit',
@@ -30,7 +32,8 @@ export class ArticleEditComponent implements OnInit {
     private router: Router,
     private fb: FormBuilder,
     private articleService: ArticleService,
-    private authService: AuthService
+    private authService: AuthService,
+    private dialog: MatDialog
   ) {}
 
   ngOnInit(): void {
@@ -92,12 +95,24 @@ export class ArticleEditComponent implements OnInit {
   }
 
   deleteArticle(): void {
-    if (confirm("Are you sure you want to delete this article?")) {
+    const dialogRef = this.dialog.open(ConfirmActionDialogComponent, {
+      width: '400px',
+      data: {
+        title: 'Delete Article',
+        message: `Do you really want to permanently delete "${this.existingArticle.title}"?`,
+        requireCheckbox: true,
+        checkboxLabel: 'Yes, I understand this action cannot be undone.'
+      }
+    });
+
+    dialogRef.afterClosed().subscribe(confirmed => {
+      if (!confirmed) return;
+
       this.articleService.deleteArticle(this.articleId).subscribe({
         next: () => this.router.navigate(['/articles']),
         error: err => console.error("Failed to delete article", err)
       });
-    }
+    });
   }
 
   quillModules = {

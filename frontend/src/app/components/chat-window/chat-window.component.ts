@@ -29,7 +29,7 @@ export interface PaymentRequest {
   templateUrl: './chat-window.component.html',
   standalone: true,
   styleUrls: ['./chat-window.component.scss'],
-  imports: [FormsModule, QuillEditorComponent, NgForOf, NgClass, DatePipe, NgIf, JsonPipe]
+  imports: [FormsModule, QuillEditorComponent, NgForOf, NgClass, DatePipe, NgIf]
 })
 export class ChatWindowComponent implements OnInit, AfterViewChecked, OnDestroy {
   @Input() recipientId!: number;
