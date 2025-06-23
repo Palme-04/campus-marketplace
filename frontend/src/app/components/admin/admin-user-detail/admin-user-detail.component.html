@@ -76,7 +76,12 @@
           <div class="card mb-3">
             <div class="card-body">
               <div class="d-flex justify-content-between align-items-center">
-                <div (click)="toggleDetails()" style="cursor: pointer; flex: 1;">
+                <div (click)="toggleDetails()"
+                     (keydown.enter)="toggleDetails()"
+                     (keydown.space)="toggleDetails(); $event.preventDefault()"
+                     tabindex="0"
+                     role="button"
+                     style="cursor: pointer; flex: 1;">
                   <h5 class="d-flex align-items-center">
                     <i
                       class="bi me-2"
@@ -92,12 +97,18 @@
                   </p>
                   <p class="mb-1"><strong>Number of Reports:</strong> {{ report.reportCount }}</p>
                   <p *ngIf="report.reportedArticleIds?.length" class="mb-1">
-                    <strong>Reported Articles:</strong>
+                    <strong>Reported Articles: </strong>
                     <span *ngFor="let articleId of report.reportedArticleIds; let last = last">
-              <a [routerLink]="['/admin/articles', articleId]">
-                {{ articleTitles[articleId] }}
-              </a>{{ last ? '' : ',' }}
-            </span>
+                      <span *ngIf="articleTitles[articleId]; else deleted">
+                      <a [routerLink]="['/admin/articles', articleId]">
+                      {{ articleTitles[articleId] }}
+                      </a>
+                      </span>
+                      <ng-template #deleted>
+                        <span class="text-muted">ID {{ articleId }} (Article Name could not be displayed)</span>
+                      </ng-template>
+                      {{ last ? '' : ',' }}
+                    </span>
                   </p>
                   <p class="mb-0">
                     <strong>Status: </strong>
