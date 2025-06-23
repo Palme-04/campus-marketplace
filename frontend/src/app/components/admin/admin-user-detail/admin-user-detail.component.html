@@ -49,10 +49,10 @@
 
         <!-- === Admin Features === -->
         <div class="mt-4 d-flex justify-content-end gap-2">
-          <button class="btn btn-outline-primary"
-                  [disabled]="user?.id === currentUserId"
+          <button *ngIf="user?.role === 'ROLE_USER' && user?.id !== currentUserId"
+                  class="btn btn-outline-primary"
                   (click)="changeUserRole()">
-            Change Role
+            Promote to Admin
           </button>
           <button *ngIf="user.status === UserStatus.ACTIVE"
                   class="btn btn-outline-danger"

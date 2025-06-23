@@ -13,19 +13,23 @@
     </a>
 
     <!-- Navigation Links -->
-    <nav class="nav nav-header d-none d-lg-flex">
-      <a class="nav-link" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
-      <a class="nav-link" routerLink="/articles" routerLinkActive="active" >Marketplace</a>
-      <a class="nav-link sell-button" routerLink="/articles/new" routerLinkActive="active" *ngIf="authService.isLoggedIn()">
-        <i class="fa fa-upload me-1"></i> Sell
-      </a>
-      <a class="nav-link" routerLink="/wishlist" routerLinkActive="active" *ngIf="authService.isLoggedIn()">Wishlist</a>
+    <nav class="nav nav-header d-flex flex-column flex-lg-row">
+      <ng-container *ngIf="!isAdminView">
+        <a class="nav-link" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
+        <a class="nav-link" routerLink="/articles" routerLinkActive="active">Marketplace</a>
+        <a class="nav-link sell-button" routerLink="/articles/new" routerLinkActive="active" *ngIf="authService.isLoggedIn()">
+          <i class="fa fa-upload me-1"></i> Sell
+        </a>
+        <a class="nav-link" routerLink="/chats" routerLinkActive="active" *ngIf="authService.isLoggedIn()">Chats</a>
+        <a class="nav-link" routerLink="/wishlist" routerLinkActive="active" *ngIf="authService.isLoggedIn()">Wishlist</a>
+        <a class="nav-link" routerLink="/my-products" routerLinkActive="active" *ngIf="authService.isLoggedIn()">My Products</a>
+      </ng-container>
+      <ng-container *ngIf="isAdminView">
+        <a class="nav-link" routerLink="/admin/users" routerLinkActive="active" *ngIf="authService.isLoggedIn()">User Management</a>
+        <a class="nav-link" routerLink="/admin/reports" routerLinkActive="active" *ngIf="authService.isLoggedIn()">Reports</a>
+        <a class="nav-link" routerLink="/admin/articles" routerLinkActive="active" *ngIf="authService.isLoggedIn()">Article List</a>
+      </ng-container>
       <a class="nav-link" routerLink="/account" routerLinkActive="active" *ngIf="authService.isLoggedIn()">My Profile</a>
-      <a class="nav-link" routerLink="/my-products" routerLinkActive="active" *ngIf="authService.isLoggedIn()">My Products</a>
-      <a class="nav-link" routerLink="/chats" routerLinkActive="active" *ngIf="authService.isLoggedIn()">Chats</a>
-      <a class="nav-link" routerLink="/admin/users" routerLinkActive="active" *ngIf="authService.isLoggedIn() && authService.isAdmin()">User Management</a>
-      <a class="nav-link" routerLink="/admin/reports" routerLinkActive="active" *ngIf="authService.isLoggedIn() && authService.isAdmin()">Reports</a>
-      <a class="nav-link" routerLink="/admin/articles" routerLinkActive="active" *ngIf="authService.isLoggedIn() && authService.isAdmin()">Article List</a>
     </nav>
 
 
@@ -36,9 +40,24 @@
         <a class="btn btn-sm btn-primary rounded-pill px-3" routerLink="/registration">Register</a>
       </ng-container>
       <ng-template #loggedIn>
-        <button class="btn btn-sm btn-dark rounded-pill px-3" (click)="authService.logoutUser();">
-          <i class="fa fa-sign-out-alt mr-1"></i> Logout
-        </button>
+        <div class="d-flex flex-column align-items-end">
+          <button class="btn btn-sm btn-dark rounded-pill px-3 mb-1" (click)="logout();">
+            <i class="fa fa-sign-out-alt mr-1"></i> Logout
+          </button>
+
+          <div *ngIf="authService.isAdmin()" class="form-check form-switch small">
+            <input
+              class="form-check-input"
+              type="checkbox"
+              id="adminSwitch"
+              [(ngModel)]="isAdminView"
+              (change)="toggleAdminView(isAdminView)"
+              style="transform: scale(0.8); margin-right: 6px;">
+            <label class="form-check-label small" for="adminSwitch">
+              {{ isAdminView ? 'Switch to User View' : 'Switch to Admin View' }}
+            </label>
+          </div>
+        </div>
       </ng-template>
     </div>
   </div>
