@@ -1,7 +1,12 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleCategory;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleSearchDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleSearchResultListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportListEntryDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportSearchDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportSearchResultDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportSingleUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportCreateDto;
@@ -21,6 +26,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -116,6 +122,33 @@ public class ReportEndpoint {
     public ResponseEntity<List<ChatMessage>> getLastChatMessagesForReport(@PathVariable("reportId") int reportId) {
         List<ChatMessage> messages = service.getLastMessagesForReport(reportId);
         return ResponseEntity.ok(messages);
+    }
+
+
+    @GetMapping("/search")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ReportSearchResultDto searchReports(
+        @RequestParam(name = "onlyShowUnresolved", required = true) boolean onlyShowUnresolved,
+        @RequestParam(name = "newestFirst", required = true) boolean newestFirst,
+        @RequestParam(name = "onlyShowIfInappropriateContent", required = true) boolean onlyShowIfInappropriateContent,
+        @RequestParam(name = "onlyShowIfFraudulentActivity", required = true) boolean onlyShowIfFraudulentActivity,
+        @RequestParam(name = "onlyShowIfHarassment", required = true) boolean onlyShowIfHarassment,
+        @RequestParam(name = "onlyShowIfProhibitedItems", required = true) boolean onlyShowIfProhibitedItems,
+        @RequestParam(name = "page", required = true) int page,
+        @RequestParam(name = "pageSize", required = true) int pageSize
+    ) {
+        ReportSearchDto searchDto = new ReportSearchDto(
+            onlyShowUnresolved,
+            newestFirst,
+            onlyShowIfInappropriateContent,
+            onlyShowIfFraudulentActivity,
+            onlyShowIfHarassment,
+            onlyShowIfProhibitedItems,
+            page,
+            pageSize
+        );
+
+        return service.search(searchDto);
     }
 
 }

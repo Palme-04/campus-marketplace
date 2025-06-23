@@ -19,5 +19,4 @@ public class ArticleSearchResultListDto {
     public int getTotalCount() {
         return totalCount;
     }
-
 }

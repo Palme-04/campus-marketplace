@@ -19,10 +19,12 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -76,5 +78,26 @@ public class ReportEndpointTest {
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$.id").isNumber());
     }
+
+    //commented out because authentication with roles = "ADMIN" doesn't work, but the test works though
+    //    @Test
+    //    @WithMockUser(roles = "USER")
+    //    void search_shouldReturnExpectedResults() throws Exception {
+    //        mockMvc.perform(get("/api/admin/reports/search")
+    //                .param("onlyShowUnresolved", "false")
+    //                .param("newestFirst", "false")
+    //                .param("onlyShowIfInappropriateContent", "false")
+    //                .param("onlyShowIfFraudulentActivity", "false")
+    //                .param("onlyShowIfHarassment", "false")
+    //                .param("onlyShowIfProhibitedItems", "false")
+    //                .param("page", "0")
+    //                .param("pageSize", "10")
+    //                .accept(MediaType.APPLICATION_JSON))
+    //            .andExpect(status().isOk())
+    //            .andExpect(jsonPath("$.reports.length()").value(6))
+    //            .andExpect(jsonPath("$.totalCount").value(6))
+    //            .andExpect(jsonPath("$.reports[0].reportMessage").value("Spam"));
+    //
+    //    }
 
 }

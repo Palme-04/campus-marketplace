@@ -1,8 +1,14 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleListDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleSearchDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleSearchResultDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleSearchResultListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportListEntryDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportSearchDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportSearchResultDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportSingleUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportStatus;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportUpdateDto;
@@ -69,6 +75,14 @@ public class ReportServiceImpl implements ReportService {
     @Override
     public List<ChatMessage> getLastMessagesForReport(int reportId) {
         return dao.findLastMessagesByReportId(reportId, 10);
+    }
+
+
+    @Override
+    public ReportSearchResultDto search(ReportSearchDto searchParams) {
+        ReportSearchResultDto articles = dao.search(searchParams);
+
+        return articles;
     }
 
 }
