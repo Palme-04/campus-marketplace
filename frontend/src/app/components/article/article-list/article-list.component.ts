@@ -8,6 +8,7 @@ import { RouterLink } from "@angular/router";
 import { FormsModule } from "@angular/forms";
 import { AuthService } from "../../../services/auth.service";
 import {CategoryLabelPipe} from "../../../utils/category-labels";
+import {ArticleCategory} from "../../../dtos/article-category";
 
 @Component({
   selector: 'app-article-list',
@@ -33,7 +34,7 @@ export class ArticleListComponent implements OnInit {
   sortByAndOrder: string = "created_at_desc";
   doNotShowSold: boolean = false;
 
-  allCategories: string[] = ['AlgebraBooks', 'LectureScriptCopies'];
+  allCategories = Object.values(ArticleCategory);
 
   // Pagination
   page: number = 0;

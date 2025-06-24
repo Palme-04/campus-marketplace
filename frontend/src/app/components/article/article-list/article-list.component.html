@@ -38,7 +38,7 @@
                   [value]="category"
                   [checked]="selectedCategories.includes(category)"
                   (change)="onCategoryChange(category, $event)">
-                <label class="form-check-label">{{ category }}</label>
+                <label class="form-check-label">{{ category | categoryLabel }}</label>
               </div>
             </div>
           </div>
@@ -149,4 +149,5 @@
         </nav>
     </div>
   </div>
+</div>
 </div>
