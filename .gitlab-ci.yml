@@ -41,11 +41,11 @@ e2e-test:
     - npm run start &
     - cd ../backend
     - mvn -B clean install -DskipTests
-    - java -jar target/*.jar &
+    - java -jar target/*.jar --spring.profiles.active=test,datagen &
     - sleep 30
     - cd ../e2e
     - npm ci --legacy-peer-deps
-    - npx cypress run
+    - npx cypress run --browser chrome
   artifacts:
     when: always
     expire_in: 1 hour
