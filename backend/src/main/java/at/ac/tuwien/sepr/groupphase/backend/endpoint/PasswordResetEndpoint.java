@@ -36,7 +36,7 @@ public class PasswordResetEndpoint {
     @PermitAll
     public ResponseEntity<Void> requestPasswordReset(@Valid @RequestBody PasswordResetRequestDto dto, HttpServletRequest request) {
         LOGGER.info("user: {} sent password reset request", dto.email());
-        String clientIp = request.getRemoteAddr();
+        String clientIp = resolveClientIp(request);
         if (!rateLimiter.tryConsume(clientIp)) {
             LOGGER.warn("Rate limit exceeded for IP {}", clientIp);
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
@@ -49,6 +49,23 @@ public class PasswordResetEndpoint {
         }
         return ResponseEntity.ok().build();
     }
+
+    private String resolveClientIp(HttpServletRequest request) {
+
+        String forwardedFor = request.getHeader("X-Forwarded-For");
+        if (forwardedFor != null && !forwardedFor.isBlank()) {
+
+            return forwardedFor.split(",")[0].trim();
+        }
+
+        String forwarded = request.getHeader("Forwarded");
+        if (forwarded != null && forwarded.contains("for=")) {
+            return forwarded.split("for=")[1].split("[;]")[0].replace("\"", "").trim();
+        }
+
+        return request.getRemoteAddr();
+    }
+
 
     @PostMapping("/password-reset")
     @PermitAll
