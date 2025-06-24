@@ -5,7 +5,6 @@ import {RouterLink} from "@angular/router";
 import {ReportStatus} from "../../../dtos/report-status";
 import {AdminService} from "../../../services/admin.service";
 import {ChatMessage} from "../../../services/chat.service";
-import {forkJoin, map} from "rxjs";
 import {AdminArticleService} from "../../../services/admin-article.service";
 import {FormsModule, ReactiveFormsModule} from "@angular/forms";
 
@@ -203,8 +202,17 @@ export class AdminReportListComponent implements OnInit {
       next: searchResults => {
         this.totalNumberOfArticles = searchResults.totalCount;
         this.constructPaginationNumbers();
-        this.individualReports = searchResults.reports;
-        console.log(this.individualReports);
+        this.individualReports = searchResults.reports.map(report => ({
+          ...report,
+          violations: [
+            ...(report.violationInappropriateContent ? ['Inappropriate Content'] : []),
+            ...(report.violationFraudulentActivity ? ['Fraudulent Activity'] : []),
+            ...(report.violationHarassmentSpam ? ['Harassment or Spam'] : []),
+            ...(report.violationProhibitedItems ? ['Prohibited Items'] : [])
+          ]
+        }));
+        console.log(searchResults.reports);
+        console.log(this.individualReports[1].violations);
       },
       error: err => {
         console.error('Failed to load report list', err);

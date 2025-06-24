@@ -45,8 +45,24 @@ export interface ReportDetail {
   reportedId?: number; //temporary because variable not needed anymore when search is implemented
 }
 
+export interface ReportSearchDetail {
+  id:            number;
+  reporterId:    number;
+  reportMessage: string;
+  status:        ReportStatus;
+  createdAt:     string;
+  chatId?:       number;
+  violationInappropriateContent:    boolean;
+  violationFraudulentActivity:    boolean;
+  violationHarassmentSpam:    boolean;
+  violationProhibitedItems:    boolean;
+  articleId?: number;
+
+  reportedId?: number; //temporary because variable not needed anymore when search is implemented
+}
+
 export interface ReportSearchResult {
-  reports: ReportDetail[];
+  reports: ReportSearchDetail[];
   totalCount: number;
 }
 
