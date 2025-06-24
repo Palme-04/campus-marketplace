@@ -103,6 +103,6 @@ public class ArticleJdbcDaoTest {
         searchDto = new ArticleSearchDto(" ", categories, -1, -1, 0, 0, "created_at", "desc", false, 213, false);
         foundArticles = articleJdbcDao.search(searchDto, false).getArticles();
 
-        assertThat(foundArticles.size()).isEqualTo(20);
+        assertThat(foundArticles.size()).isEqualTo(21);
     }
 }

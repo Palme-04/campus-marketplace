@@ -62,10 +62,13 @@ class ChatEndpointTest {
     void getChats_shouldThrowIfPrincipalInvalid() {
         Principal invalidPrincipal = () -> "anonymous";
 
-        IllegalStateException ex = assertThrows(IllegalStateException.class,
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
             () -> chatEndpoint.getChats(invalidPrincipal));
-        assertEquals("Principal is not expected type", ex.getMessage());
+
+        assertEquals(HttpStatus.UNAUTHORIZED, ex.getStatusCode());
+        assertTrue(ex.getReason() != null && ex.getReason().contains("Invalid authentication token"));
     }
+
 
     @Test
     void startChat_shouldCallDao() {
@@ -73,18 +76,46 @@ class ChatEndpointTest {
         user.setId(9);
         Principal principal = new UsernamePasswordAuthenticationToken(user, null);
 
-        chatEndpoint.startChat(99L, 42L, principal);
-        verify(chatMessageJdbcDao).findOrCreateChat(9L, 42L, 99L);
+        Long articleId = 99L;
+        Long sellerId = 42L;
+
+        when(articleJdbcDao.findSellerIdByArticleId(articleId)).thenReturn(Optional.of(sellerId));
+
+        chatEndpoint.startChat(articleId, principal);
+
+        verify(chatMessageJdbcDao).findOrCreateChat(9L, sellerId, articleId);
     }
+
+    @Test
+    void startChat_shouldThrowIfSellerNotFound() {
+        ApplicationUser user = new ApplicationUser();
+        user.setId(9);
+        Principal principal = new UsernamePasswordAuthenticationToken(user, null);
+
+        Long articleId = 99L;
+
+        when(articleJdbcDao.findSellerIdByArticleId(articleId)).thenReturn(Optional.empty());
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+            () -> chatEndpoint.startChat(articleId, principal));
+        assertEquals("Article not found", ex.getReason());
+
+        assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+        assertTrue(ex.getReason() != null && ex.getReason().contains("Article not found"));
+    }
+
 
     @Test
     void startChat_shouldThrowIfPrincipalInvalid() {
         Principal invalidPrincipal = () -> "anonymous";
 
-        IllegalStateException ex = assertThrows(IllegalStateException.class,
-            () -> chatEndpoint.startChat(1L, 2L, invalidPrincipal));
-        assertEquals("Principal is not expected type", ex.getMessage());
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+            () -> chatEndpoint.startChat(1L, invalidPrincipal));
+
+        assertEquals(HttpStatus.UNAUTHORIZED, ex.getStatusCode());
+        assertTrue(ex.getReason() != null && ex.getReason().contains("Invalid authentication token"));
     }
+
 
     @Test
     void getSellerId_shouldReturnSellerIdIfFound() {

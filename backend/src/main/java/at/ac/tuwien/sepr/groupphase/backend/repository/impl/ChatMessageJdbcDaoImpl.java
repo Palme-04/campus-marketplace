@@ -7,9 +7,7 @@ import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
-import java.sql.PreparedStatement;
-import java.sql.Statement;
-import java.sql.Timestamp;
+import java.sql.*;
 import java.util.List;
 
 @Repository
@@ -58,13 +56,8 @@ public class ChatMessageJdbcDaoImpl implements ChatMessageJdbcDao {
             m.setSenderId(senderId);
             m.setRecipientId(user1Id.equals(senderId) ? user2Id : user1Id);
             m.setArticleId(articleId);
-            m.setContent(rs.getString("content"));
-            m.setTimestamp(rs.getTimestamp("timestamp").toLocalDateTime());
-            m.setType(rs.getString("type"));
-            m.setOfferAmount(rs.getObject("offer_amount") != null ? rs.getDouble("offer_amount") : null);
-            m.setStripeUrl(rs.getString("stripe_url"));
-            return m;
-            }, chatId);
+            return getChatMessage(rs, m);
+        }, chatId);
     }
 
 
@@ -96,4 +89,28 @@ public class ChatMessageJdbcDaoImpl implements ChatMessageJdbcDao {
         """, rs -> rs.next() ? rs.getLong("id") : null,
             articleId, user1, user2, user2, user1);
     }
+
+    @Override
+    public List<ChatMessage> findMessagesByChatId(Long chatId) {
+        return jdbcTemplate.query("""
+        SELECT sender_id, content, timestamp, type, offer_amount, stripe_url
+        FROM message
+        WHERE chat_id = ?
+        ORDER BY timestamp ASC
+    """, (rs, rowNum) -> {
+            ChatMessage m = new ChatMessage();
+            m.setSenderId(rs.getLong("sender_id"));
+            return getChatMessage(rs, m);
+        }, chatId);
+    }
+
+    static ChatMessage getChatMessage(ResultSet rs, ChatMessage m) throws SQLException {
+        m.setContent(rs.getString("content"));
+        m.setTimestamp(rs.getTimestamp("timestamp").toLocalDateTime());
+        m.setType(rs.getString("type"));
+        m.setOfferAmount(rs.getObject("offer_amount") != null ? rs.getDouble("offer_amount") : null);
+        m.setStripeUrl(rs.getString("stripe_url"));
+        return m;
+    }
+
 }

@@ -195,7 +195,7 @@ public class ArticleServiceTest {
         try {
             ArticleSearchResultListDto result = articleService.searchArticles(searchDto, true);
             List<ArticleListDto> articles = result.getArticles();
-            assertThat(articles).hasSize(20);
+            assertThat(articles).hasSize(21);
         } catch (Exception e) {
             exception = e;
         }

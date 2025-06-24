@@ -51,3 +51,7 @@ INSERT INTO report (reported_id, reporter_id, report_message, status, violationI
                                                                                                                               (-8, -7, 'Offensive', 'PENDING', FALSE, TRUE, FALSE, TRUE, null),
                                                                                                                               (-4, -5, 'Harassment', 'PENDING', FALSE, FALSE, TRUE, TRUE, null),
                                                                                                                               (-4, -6, 'Harassment', 'PENDING', TRUE, FALSE, TRUE, FALSE, null);
+INSERT INTO app_user (id, email, password, username, role, status) VALUES (-10, 'lisa@test.com', '$2a$10$lp2fQITTI2MafSb2t9F3BuH2D2xfqRsRPamkanSIgsh9QVnH7Bqpu', 'Lisa', 'ROLE_USER', 'ACTIVE');
+INSERT INTO app_user (id, email, password, username, role, status) VALUES (-11, 'bob@test.com', '$2a$10$lp2fQITTI2MafSb2t9F3BuH2D2xfqRsRPamkanSIgsh9QVnH7Bqpu', 'Bob', 'ROLE_USER', 'ACTIVE');
+INSERT INTO article (id, title, description, price, created_at, status, category, seller_id)
+VALUES (-100, 'Dummy', 'Dummy Article', 1.00, NOW(), 'AVAILABLE', 'LectureScriptCopies', -10);
