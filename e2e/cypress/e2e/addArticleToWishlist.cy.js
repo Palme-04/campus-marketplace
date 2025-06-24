@@ -1,4 +1,4 @@
-describe('Article Creation', () => {
+describe('Article Wishlist', () => {
 
     beforeEach(() => {
         cy.login('admin@email.com', 'password');
@@ -15,14 +15,14 @@ describe('Article Creation', () => {
             .click();
 
         cy.url().should('include', 'articles/-10');
-        cy.contains('h3', 'Diskrete Mathematik Mitschrift').should('be.visible'); // A good check for being on the right page
+        cy.contains('h3', 'Diskrete Mathematik Mitschrift').should('be.visible');
 
         cy.contains('button', 'Add to Wishlist').click();
 
         cy.contains('button', 'Remove from Wishlist')
             .should('be.visible')
-            .find('i') // Find the <i> icon element within the button
-            .should('have.class', 'bi-star-fill'); // Assert it has the "filled star" class
+            .find('i')
+            .should('have.class', 'bi-star-fill');
         cy.contains('a', 'Wishlist').click();
 
         cy.url().should('include', '/wishlist');
@@ -39,7 +39,7 @@ describe('Article Creation', () => {
             .click();
 
         cy.url().should('include', 'articles/-10');
-        cy.contains('h3', 'Diskrete Mathematik Mitschrift').should('be.visible'); // A good check for being on the right page
+        cy.contains('h3', 'Diskrete Mathematik Mitschrift').should('be.visible');
 
         cy.contains('button', 'Remove from Wishlist').click();
 
