@@ -7,6 +7,7 @@ public record ArticleUpdateDto(
     String title,
     String description,
     Double price,
+    ArticleCategory category,
     ArticleStatus status,
     List<String> imageFilenames
 ) {

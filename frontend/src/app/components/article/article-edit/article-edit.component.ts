@@ -9,6 +9,7 @@ import {AuthService} from "../../../services/auth.service";
 import {QuillEditorComponent} from "ngx-quill";
 import {ConfirmActionDialogComponent} from "../../ConfirmDialogWindow/confirm-action-dialog.component";
 import {MatDialog} from "@angular/material/dialog";
+import {ArticleCategory} from "../../../dtos/article-category";
 
 @Component({
   selector: 'app-article-edit',
@@ -26,6 +27,7 @@ export class ArticleEditComponent implements OnInit {
   backendUrl = environment.backendUrl;
   articleStatuses = Object.values(ArticleStatus);
   currentUserId!: number;
+  articleCategories = Object.values(ArticleCategory);
 
   constructor(
     private route: ActivatedRoute,
@@ -52,7 +54,8 @@ export class ArticleEditComponent implements OnInit {
           title: [data.title, Validators.required],
           description: [data.description, Validators.required],
           price: [data.price, [Validators.required, Validators.min(0)]],
-          status: [data.status, Validators.required]
+          status: [data.status, Validators.required],
+          category: [data.category, Validators.required]
         });
       },
       error: err => console.error('Failed to load article', err)
@@ -80,7 +83,8 @@ export class ArticleEditComponent implements OnInit {
       title: this.articleForm.value.title,
       description: this.articleForm.value.description,
       price: this.articleForm.value.price,
-      status: this.articleForm.value.status
+      status: this.articleForm.value.status,
+      category: this.articleForm.value.category
     };
 
     this.articleService.updateArticleWithImages(

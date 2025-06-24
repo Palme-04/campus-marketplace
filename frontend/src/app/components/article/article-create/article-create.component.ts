@@ -9,6 +9,7 @@ import {UserService} from "../../../services/user.service";
 import {StripeAccountSetupComponent} from "../../stripe/stripe-account-setup/stripe-account-setup.component";
 import {PaymentService} from "../../../services/payment.service";
 import {QuillEditorComponent} from "ngx-quill";
+import {ArticleCategory} from "../../../dtos/article-category";
 
 @Component({
   selector: 'app-article-create',
@@ -22,6 +23,7 @@ export class ArticleCreateComponent implements OnInit{
   selectedImages: File[] = [];
   imagePreviews: string[] = [];
   stripeAccountSetupComplete: boolean = true;
+  articleCategories = Object.values(ArticleCategory);
 
   constructor(
       private fb: FormBuilder,
@@ -34,7 +36,8 @@ export class ArticleCreateComponent implements OnInit{
     this.form = this.fb.group({
       title: ['', Validators.required],
       description: [''],
-      price: [null, [Validators.required, Validators.min(0.01)]]
+      price: [null, [Validators.required, Validators.min(0.01)]],
+      category: ['', Validators.required]
     });
   }
 

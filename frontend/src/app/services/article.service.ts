@@ -4,11 +4,13 @@ import {Injectable} from '@angular/core';
 import {Observable} from 'rxjs';
 import {environment} from "../../environments/environment";
 import {ArticleStatus} from "../dtos/status";
+import {ArticleCategory} from "../dtos/article-category";
 
 export interface ArticleCreateDto {
   title: string;
   description: string;
   price: number;
+  category: ArticleCategory;
 }
 
 export interface Article {
@@ -18,6 +20,7 @@ export interface Article {
   price: number;
   createdAt: string;
   status: string;
+  category: ArticleCategory;
   sellerId: number;
   imageFilenames?: string[];
 }
@@ -34,6 +37,7 @@ export interface ArticleDetailDto {
   price: number;
   createdAt: string;
   status: string;
+  category: ArticleCategory;
   imageFilenames: string[]
   seller: Seller;
 }
@@ -44,6 +48,7 @@ export interface ArticleUpdateDto {
   description: string;
   price: number;
   status: ArticleStatus;
+  category: ArticleCategory;
 }
 
 export interface Seller {

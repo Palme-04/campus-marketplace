@@ -63,7 +63,7 @@ public class ArticleServiceImpl implements ArticleService {
         var now = LocalDateTime.now();
         var status = ArticleStatus.AVAILABLE;
 
-        return articleDao.create(dto.title(), dto.description(), dto.price(), now, status, userId);
+        return articleDao.create(dto.title(), dto.description(), dto.price(), now, status, dto.category(), userId);
     }
 
     @Override
@@ -81,7 +81,7 @@ public class ArticleServiceImpl implements ArticleService {
         validator.validate(dto);
         var now = LocalDateTime.now();
 
-        int articleId = articleDao.create(dto.title(), dto.description(), dto.price(), now, ArticleStatus.AVAILABLE, userId);
+        int articleId = articleDao.create(dto.title(), dto.description(), dto.price(), now, ArticleStatus.AVAILABLE, dto.category(), userId);
 
         if (images != null && !images.isEmpty()) {
             List<String> filenames = articleImageService.saveImages(articleId, images.stream().limit(5).toList());

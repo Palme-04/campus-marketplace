@@ -183,10 +183,10 @@ public class ArticleJdbcDao implements ArticleDao {
 
 
     @Override
-    public int create(String title, String description, Double price, LocalDateTime createdAt, ArticleStatus status, int sellerId) {
+    public int create(String title, String description, Double price, LocalDateTime createdAt, ArticleStatus status, ArticleCategory category, int sellerId) {
         String sql = """
-        INSERT INTO article (title, description, price, created_at, status, seller_id)
-        VALUES (?, ?, ?, ?, ?, ?)
+        INSERT INTO article (title, description, price, created_at, status, category, seller_id)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
             """;
 
         KeyHolder keyHolder = new GeneratedKeyHolder();
@@ -198,7 +198,8 @@ public class ArticleJdbcDao implements ArticleDao {
             ps.setDouble(3, price);
             ps.setObject(4, createdAt);
             ps.setString(5, status.name());
-            ps.setInt(6, sellerId);
+            ps.setString(6, category.name());
+            ps.setInt(7, sellerId);
             return ps;
         }, keyHolder);
 
@@ -210,7 +211,7 @@ public class ArticleJdbcDao implements ArticleDao {
     public Article update(ArticleUpdateDto dto) {
         String sql = """
             UPDATE article
-            SET title = ?, description = ?, price = ?, status = ?
+            SET title = ?, description = ?, price = ?, status = ?, category = ?
             WHERE id = ?
             """;
 
@@ -219,6 +220,7 @@ public class ArticleJdbcDao implements ArticleDao {
             dto.description(),
             dto.price(),
             dto.status().name(),
+            dto.category().name(),
             dto.id()
         );
 

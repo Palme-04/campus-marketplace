@@ -40,6 +40,15 @@
     </div>
 
     <div class="mb-3">
+      <label for="category" class="form-label">Category</label>
+      <select id="category" class="form-select" formControlName="category">
+        <option *ngFor="let cat of articleCategories" [ngValue]="cat">
+          {{ cat }}
+        </option>
+      </select>
+    </div>
+
+    <div class="mb-3">
       <label class="form-label">Existing Images</label>
       <div class="d-flex flex-wrap gap-2">
         <div *ngFor="let img of existingArticle.imageFilenames" class="text-center">
