@@ -65,13 +65,7 @@ INSERT INTO report (
         (-4, -5, 'Spam', 'PENDING', '2024-07-03 09:55:00', FALSE, TRUE, FALSE, TRUE, NULL),
         (-8, -7, 'Scam attempt', 'RESOLVED', '2024-07-04 08:40:00', TRUE, TRUE, TRUE, FALSE, NULL),
         (-4, -6, 'Duplicate', 'PENDING', '2024-07-05 10:15:00', FALSE, FALSE, TRUE, TRUE, NULL);
-INSERT INTO report (reported_id, reporter_id, report_message, status, violationInappropriateContent, violationFraudulentActivity, violationHarassmentSpam, violationProhibitedItems, article_id) VALUES
-                                                                                                                              (-8, -4, 'Spam', 'PENDING', TRUE, FALSE, TRUE, FALSE, null),
-                                                                                                                              (-8, -5, 'Spam', 'PENDING', FALSE, FALSE, TRUE, FALSE, null),
-                                                                                                                              (-8, -6, 'Spam', 'PENDING', TRUE, TRUE, FALSE, FALSE, null),
-                                                                                                                              (-8, -7, 'Offensive', 'PENDING', FALSE, TRUE, FALSE, TRUE, null),
-                                                                                                                              (-4, -5, 'Harassment', 'PENDING', FALSE, FALSE, TRUE, TRUE, null),
-                                                                                                                              (-4, -6, 'Harassment', 'PENDING', TRUE, FALSE, TRUE, FALSE, null);
+
 INSERT INTO app_user (id, email, password, username, role, status) VALUES (-10, 'lisa@test.com', '$2a$10$lp2fQITTI2MafSb2t9F3BuH2D2xfqRsRPamkanSIgsh9QVnH7Bqpu', 'Lisa', 'ROLE_USER', 'ACTIVE');
 INSERT INTO app_user (id, email, password, username, role, status) VALUES (-11, 'bob@test.com', '$2a$10$lp2fQITTI2MafSb2t9F3BuH2D2xfqRsRPamkanSIgsh9QVnH7Bqpu', 'Bob', 'ROLE_USER', 'ACTIVE');
 INSERT INTO article (id, title, description, price, created_at, status, category, seller_id)
