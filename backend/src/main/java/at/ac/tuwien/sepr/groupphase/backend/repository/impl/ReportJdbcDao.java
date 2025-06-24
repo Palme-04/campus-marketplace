@@ -214,7 +214,7 @@ public class ReportJdbcDao implements ReportDao {
             Long sender = rs.getLong("sender_id");
             m.setRecipientId(sender.equals(user1) ? user2 : user1);
             m.setArticleId(rs.getLong("article_id"));
-          return getChatMessage(rs, m);
+            return getChatMessage(rs, m);
         });
     }
 

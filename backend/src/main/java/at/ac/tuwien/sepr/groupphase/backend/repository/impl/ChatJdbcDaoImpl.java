@@ -65,7 +65,7 @@ public class ChatJdbcDaoImpl implements ChatJdbcDao {
                 return Optional.of(new ChatInfoDto(articleId, price, sellerId, buyerId));
             }
             return Optional.empty();
-        }, chatId);
+    }, chatId);
     }
 
 

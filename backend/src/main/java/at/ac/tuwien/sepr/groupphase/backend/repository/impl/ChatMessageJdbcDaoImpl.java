@@ -7,7 +7,11 @@ import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
-import java.sql.*;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.sql.Timestamp;
 import java.util.List;
 
 @Repository
@@ -57,7 +61,7 @@ public class ChatMessageJdbcDaoImpl implements ChatMessageJdbcDao {
             m.setRecipientId(user1Id.equals(senderId) ? user2Id : user1Id);
             m.setArticleId(articleId);
             return getChatMessage(rs, m);
-        }, chatId);
+    }, chatId);
     }
 
 
@@ -101,7 +105,7 @@ public class ChatMessageJdbcDaoImpl implements ChatMessageJdbcDao {
             ChatMessage m = new ChatMessage();
             m.setSenderId(rs.getLong("sender_id"));
             return getChatMessage(rs, m);
-        }, chatId);
+    }, chatId);
     }
 
     static ChatMessage getChatMessage(ResultSet rs, ChatMessage m) throws SQLException {
