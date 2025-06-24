@@ -13,11 +13,12 @@ import {ReportService} from "../../../services/report.service";
 import {FormsModule} from "@angular/forms";
 import {HttpClient} from "@angular/common/http";
 import {CategoryLabelPipe} from "../../../utils/category-labels";
+import {CdkTrapFocus} from "@angular/cdk/a11y";
 
 @Component({
   selector: 'app-article-detail',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, CategoryLabelPipe],
+  imports: [CommonModule, RouterModule, FormsModule, CategoryLabelPipe, CdkTrapFocus],
   templateUrl: './article-detail.component.html',
   styleUrl: './article-detail.component.scss'
 })

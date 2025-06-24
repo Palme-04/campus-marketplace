@@ -7,6 +7,7 @@ import { ChatWindowComponent } from '../chat-window/chat-window.component';
 import { NgForOf, NgIf } from '@angular/common';
 import { ReportService, ReportCreateDto } from '../../services/report.service';
 import { FormsModule } from "@angular/forms";
+import {CdkTrapFocus} from "@angular/cdk/a11y";
 
 export interface ChatOverview {
   chatId: number;
@@ -21,7 +22,7 @@ export interface ChatOverview {
   templateUrl: './chat-list.component.html',
   standalone: true,
   styleUrls: ['./chat-list.component.scss'],
-  imports: [NgForOf, NgIf, ChatWindowComponent, FormsModule],
+  imports: [NgForOf, NgIf, ChatWindowComponent, FormsModule, CdkTrapFocus],
 })
 export class ChatListComponent implements OnInit {
   chats: ChatOverview[] = [];
