@@ -2,6 +2,113 @@
   <div class="bg-light py-3 px-4">
     <h2>Violation Reports</h2>
 
+
+    <div class="row">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <!-- Left: Magnifying glass -->
+        <div>
+          <button *ngIf="!isSearchOpen"
+                  type="button"
+                  (click)="isSearchOpen = true"
+                  class="btn btn-outline-secondary"
+                  style="border-radius: 50%; width: 36px; height: 36px;">
+            <i class="bi bi-search"></i>
+            <!-- fallback: <span style="font-size:1.25rem;">&#128269;</span> -->
+          </button>
+          <button *ngIf="isSearchOpen"
+                  type="button"
+                  (click)="isSearchOpen = false"
+                  class="btn btn-outline-secondary"
+                  style="border-radius: 50%; width: 36px; height: 36px;">
+            <i class="bi bi-search"></i>
+            <!-- fallback: <span style="font-size:1.25rem;">&#128269;</span> -->
+          </button>
+        </div>
+
+        <!-- Right: Sort and Page Size -->
+        <div class="d-flex align-items-center gap-3">
+          <label for="sortSelect" class="mb-0 ms-2">Sort by:</label>
+          <select id="sortSelect" class="card mb-1" name="sort" [(ngModel)]="sortByAndOrder"
+                  (change)="reloadReportsForSorting(sortByAndOrder)">
+            <option value="created_at_desc">Date created (newest first)</option>
+            <option value="created_at_asc">Date created (oldest first)</option>
+          </select>
+
+          <label for="limitSelect" class="mb-0 ms-2">Items per page:</label>
+          <select id="limitSelect" class="card mb-1" name="limit" [(ngModel)]="pageSize"
+                  (change)="reloadReportsForPageSize(pageSize)">
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="20">20</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="row">
+      <!-- Sidebar: Only show if isSearchOpen is true -->
+      <div *ngIf="isSearchOpen"
+           class="col-md-4 col-lg-3 border-end position-relative"
+           style="padding-right: 1.5rem;">
+        <!-- The rest of your form/filter content goes here, unchanged -->
+        <form (ngSubmit)="onFilterSubmit(onlyShowUnresolved, onlyShowIfInappropriateContent ,onlyShowIfFraudulentActivity ,onlyShowIfHarassment , onlyShowIfProhibitedItems)">
+
+          <div class="mb-3">
+            <label class="flex items-center gap-2 ">
+              <input type="checkbox" class="form-check-input" id="onlyShowUnresolved" name="onlyShowUnresolved" [(ngModel)]="onlyShowUnresolved" style="margin-right: 0.5rem;">
+              <span>Only show pending reports</span>
+            </label>
+          </div>
+
+          <div class="mb-3">
+            <label class="flex items-center gap-2 ">
+              <input type="checkbox" class="form-check-input" id="onlyShowIfInappropriateContent" name="onlyShowIfInappropriateContent" [(ngModel)]="onlyShowIfInappropriateContent" style="margin-right: 0.5rem;">
+              <span>Only show reports with inappropriate content</span>
+            </label>
+          </div>
+
+          <div class="mb-3">
+            <label class="flex items-center gap-2 ">
+              <input type="checkbox" class="form-check-input" id="onlyShowIfFraudulentActivity" name="onlyShowIfFraudulentActivity" [(ngModel)]="onlyShowIfFraudulentActivity" style="margin-right: 0.5rem;">
+              <span>Only show reports with fraudulent activity</span>
+            </label>
+          </div>
+
+          <div class="mb-3">
+            <label class="flex items-center gap-2 ">
+              <input type="checkbox" class="form-check-input" id="onlyShowIfHarassment" name="onlyShowIfHarassment" [(ngModel)]="onlyShowIfHarassment" style="margin-right: 0.5rem;">
+              <span>Only show reports with harassment</span>
+            </label>
+          </div>
+
+          <div class="mb-3">
+            <label class="flex items-center gap-2 ">
+              <input type="checkbox" class="form-check-input" id="onlyShowIfProhibitedItems" name="onlyShowIfProhibitedItems" [(ngModel)]="onlyShowIfProhibitedItems" style="margin-right: 0.5rem;">
+              <span>Only show reports with prohibited items</span>
+            </label>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100">Apply Filters</button>
+        </form>
+      </div>
+
+
+
+      <!-- Articles: Responsive column, full width if sidebar hidden -->
+      <div [class.col-md-8]="isSearchOpen"
+           [class.col-lg-9]="isSearchOpen"
+           [class.col]="!isSearchOpen"
+           class="ps-4 transition-all" style="min-width: 0;">
+        <!-- Hier würde deine Artikel-Übersicht sein -->
+
+
+
+
+
+
     <div *ngFor="let detail of individualReports" class="card mb-3 shadow-sm">
       <div class="card-body">
         <div class="row g-3 align-items-center mb-3">
@@ -94,5 +201,36 @@
         </div>
       </div>
     </div>
+
+        <!-- Pagination Info Disclaimer -->
+        <div class="text-center mb-2 text-muted">
+          Showing page {{ totalNumberOfPages !== 0 ? page + 1 : 0}} of {{ totalNumberOfPages }} — {{ totalNumberOfArticles }} articles found
+        </div>
+        <!-- Pagination Container (bottom center) -->
+        <nav id="pagination" class="pagination" aria-label="Pagination" style="display: flex; justify-content: center; margin-top: 2rem; gap: 0.5rem;">
+          <!-- First page button -->
+          <button id="pagination-first" class="card mb-1" aria-label="First page" (click)="reloadReportsForPage(0)">&laquo;</button>
+
+          <!-- Previous page button -->
+          <button *ngIf="totalNumberOfArticles !== 0 && page !== 0" id="pagination-prev" class="card mb-1" aria-label="Previous page" (click)="reloadReportsForPage(page - 1)">&lsaquo;</button>
+
+          <!-- Page number buttons will be injected dynamically here -->
+          <div id="pagination-pages" style="display: flex; gap: 0.5rem;">
+            <!-- Example static fallback -->
+            <span *ngIf="page >= 2" class="pagination-ellipsis">...</span>
+            <button *ngFor="let i of paginationArray" class="card mb-1" [ngClass]="{'pagination-active': page === i - 1}" (click)="reloadReportsForPage(i - 1)">{{i}} </button>
+            <span *ngIf="this.page <= this.totalNumberOfPages - 3" class="pagination-ellipsis">...</span>
+          </div>
+
+          <!-- Next page button -->
+          <button *ngIf="totalNumberOfArticles !== 0 && page !== totalNumberOfPages - 1" class="card mb-1" id="pagination-next" aria-label="Next page" (click)="reloadReportsForPage(page + 1)">&rsaquo;</button>
+
+          <!-- Last page button -->
+          <button id="pagination-last" class="card mb-1" aria-label="Last page" (click)="reloadReportsForPage(totalNumberOfPages - 1)">&raquo;</button>
+        </nav>
+
+      </div>
+    </div>
+
   </div>
 </div>

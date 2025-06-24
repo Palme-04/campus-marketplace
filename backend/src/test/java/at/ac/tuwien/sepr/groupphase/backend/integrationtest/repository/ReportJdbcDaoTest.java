@@ -76,7 +76,18 @@ public class ReportJdbcDaoTest {
             0,
             10);
         ReportSearchResultDto results = dao.search(reportSearchDto);
-        assertThat(results.getReports()).hasSize(6);
+        assertThat(results.getReports()).hasSize(10);
+        reportSearchDto = new ReportSearchDto(
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            0,
+            0);
+        results = dao.search(reportSearchDto);
+        assertThat(results.getReports()).hasSize(16);
         reportSearchDto = new ReportSearchDto(
             true,
             true,

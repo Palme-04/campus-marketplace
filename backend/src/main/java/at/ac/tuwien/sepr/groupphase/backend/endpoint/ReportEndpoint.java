@@ -126,7 +126,7 @@ public class ReportEndpoint {
 
 
     @GetMapping("/search")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')") // or hasRole('USER')")
     public ReportSearchResultDto searchReports(
         @RequestParam(name = "onlyShowUnresolved", required = true) boolean onlyShowUnresolved,
         @RequestParam(name = "newestFirst", required = true) boolean newestFirst,

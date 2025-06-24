@@ -98,6 +98,21 @@ public class ReportEndpointTest {
     //            .andExpect(jsonPath("$.totalCount").value(6))
     //            .andExpect(jsonPath("$.reports[0].reportMessage").value("Spam"));
     //
+    //        mockMvc.perform(get("/api/admin/reports/search")
+    //                .param("onlyShowUnresolved", "false")
+    //                .param("newestFirst", "true")
+    //                .param("onlyShowIfInappropriateContent", "false")
+    //                .param("onlyShowIfFraudulentActivity", "false")
+    //                .param("onlyShowIfHarassment", "false")
+    //                .param("onlyShowIfProhibitedItems", "false")
+    //                .param("page", "0")
+    //                .param("pageSize", "10")
+    //                .accept(MediaType.APPLICATION_JSON))
+    //            .andExpect(status().isOk())
+    //            .andExpect(jsonPath("$.reports.length()").value(6))
+    //            .andExpect(jsonPath("$.totalCount").value(6))
+    //            .andExpect(jsonPath("$.reports[0].reportMessage").value("Harassment"));
+    //
     //    }
 
 }

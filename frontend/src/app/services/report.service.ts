@@ -70,22 +70,22 @@ export class ReportService {
         pageSize: number
   ): Observable<ReportSearchResult> {
     let url = `${this.baseUrl}/search?`;
-      url += `searchTerm=${onlyShowUnresolved}`;
+      url += `onlyShowUnresolved=${onlyShowUnresolved}`;
 
       if(url[url.length - 1] !== '?') url += '&'
-      url += `minPrice=${newestFirst}`;
+      url += `newestFirst=${newestFirst}`;
 
       if(url[url.length - 1] !== '?') url += '&'
-      url += `maxPrice=${onlyShowIfInappropriateContent}`;
+      url += `onlyShowIfInappropriateContent=${onlyShowIfInappropriateContent}`;
 
       if(url[url.length - 1] !== '?') url += '&'
-      url += `maxPrice=${onlyShowIfFraudulentActivity}`;
+      url += `onlyShowIfFraudulentActivity=${onlyShowIfFraudulentActivity}`;
 
       if(url[url.length - 1] !== '?') url += '&'
-      url += `maxPrice=${onlyShowIfHarassment}`;
+      url += `onlyShowIfHarassment=${onlyShowIfHarassment}`;
 
       if(url[url.length - 1] !== '?') url += '&'
-      url += `maxPrice=${onlyShowIfProhibitedItems}`;
+      url += `onlyShowIfProhibitedItems=${onlyShowIfProhibitedItems}`;
 
       if(url[url.length - 1] !== '?') url += '&'
       url += `page=${page}`;
