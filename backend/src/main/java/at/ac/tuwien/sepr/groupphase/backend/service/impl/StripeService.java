@@ -135,7 +135,6 @@ public class StripeService {
             throw new ArticleUnavailibleException(message);
         }
 
-        articleJdbcDao.updateStatusById(article.id(), ArticleStatus.RESERVED);
 
         String buyerStripeCustomerId = accountJdbcDao.getStripeCustomerIdByUserId(buyerId);
         String sellerStripeAccountId = accountJdbcDao.getStripeAccountIdByUserId(paymentRequest.sellerId());

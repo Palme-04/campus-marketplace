@@ -75,7 +75,6 @@ public class StripeServiceTest {
         Map<String, String> result = stripeService.generateStripeCheckoutSession(1, request);
 
         assertThat(result.get("sessionId")).isEqualTo("sess_test");
-        verify(articleJdbcDao).updateStatusById(1, ArticleStatus.RESERVED);
     }
 
     @Test
