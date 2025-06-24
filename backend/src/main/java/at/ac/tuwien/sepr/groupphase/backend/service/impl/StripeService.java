@@ -52,14 +52,6 @@ public class StripeService {
         this.paymentJdbcDao = paymentJdbcDao;
     }
 
-    public PaymentIntent createPaymentIntent(Map<String, Object> params) {
-        try {
-            return PaymentIntent.create(params);
-        } catch (StripeException e) {
-            throw new CustomStripeException(e);
-        }
-
-    }
 
     @Async
     public void createStripeCustomer(int id, String email) {
@@ -138,24 +130,19 @@ public class StripeService {
     public Map<String, String> generateStripeCheckoutSession(int buyerId, PaymentRequestDto paymentRequest) throws ArticleUnavailibleException {
         Article article = articleJdbcDao.getById(paymentRequest.productId());
 
-        if (!article.status().equals(ArticleStatus.AVAILABLE)) {
-            String message = "We are sorry. ";
-            if (article.status().equals(ArticleStatus.RESERVED)) {
-                message += "The article is already reserved for another person.";
-            }
-            if (article.status().equals(ArticleStatus.SOLD)) {
-                message += "The article has already been sold.";
-            }
+        if (article.status().equals(ArticleStatus.SOLD)) {
+            String message = "We are sorry. The article has already been sold.";
             throw new ArticleUnavailibleException(message);
         }
-        // reserve article for the current user
-        // implement logic so the reserved status is mapped to user ids
-        // articleJdbcDao.updateStatusById(article.id(), ArticleStatus.RESERVED);
 
         articleJdbcDao.updateStatusById(article.id(), ArticleStatus.RESERVED);
 
         String buyerStripeCustomerId = accountJdbcDao.getStripeCustomerIdByUserId(buyerId);
         String sellerStripeAccountId = accountJdbcDao.getStripeAccountIdByUserId(paymentRequest.sellerId());
+
+        if (buyerStripeCustomerId == null || sellerStripeAccountId == null) {
+            throw new IllegalStateException("Stripe customer or account ID missing");
+        }
 
         SessionCreateParams params = SessionCreateParams.builder()
             .setMode(SessionCreateParams.Mode.PAYMENT)
