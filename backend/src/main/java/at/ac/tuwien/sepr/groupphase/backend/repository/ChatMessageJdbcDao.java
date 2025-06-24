@@ -11,4 +11,7 @@ public interface ChatMessageJdbcDao {
     List<ChatMessage> findMessages(Long user1Id, Long user2Id, Long articleId);
 
     Long findOrCreateChat(Long user1, Long user2, Long articleId);
+
+    List<ChatMessage> findMessagesByChatId(Long chatId);
+
 }

@@ -1,6 +1,6 @@
 import {Component, OnInit} from '@angular/core';
 import {CommonModule} from "@angular/common";
-import {ActivatedRoute, RouterModule} from "@angular/router";
+import {ActivatedRoute, Router, RouterModule} from "@angular/router";
 import {ArticleDetailDto, ArticleService} from "../../../services/article.service";
 import {WishlistService} from "../../../services/wishlist.service";
 import { environment } from '../../../../environments/environment';
@@ -11,6 +11,7 @@ import {loadStripe} from "@stripe/stripe-js";
 import {ToastrService} from "ngx-toastr";
 import {ReportService} from "../../../services/report.service";
 import {FormsModule} from "@angular/forms";
+import {HttpClient} from "@angular/common/http";
 import {CategoryLabelPipe} from "../../../utils/category-labels";
 
 @Component({
@@ -43,7 +44,9 @@ export class ArticleDetailComponent implements OnInit {
     private toastr: ToastrService,
     private userService: UserService,
     private paymentService: PaymentService,
-    private reportService: ReportService
+    private reportService: ReportService,
+    private router: Router,
+    private http: HttpClient
   ) {}
 
   ngOnInit(): void {
@@ -119,24 +122,7 @@ export class ArticleDetailComponent implements OnInit {
   }
 
   buyProduct() {
-    // const successUrl = `${window.location.origin}#/articles`
-    // const failureUrl = window.location.href;
-    //   this.paymentService.createStripeCheckoutSession(this.article.id, this.article.seller.id, successUrl, failureUrl).subscribe({
-    //     next: async (res) => {
-    //       const stripe = await loadStripe(environment.stripePublicKey);
-    //       await stripe?.redirectToCheckout({ sessionId: res.sessionId });
-    //     },
-    //     error: (err) => {
-    //       if (err.status === 409) {
-    //         // Handle conflict error (e.g. article already reserved)
-    //         const message = typeof err.error === 'string' ? err.error : JSON.stringify(err.error);
-    //         this.toastr.info(message);
-    //         // Show message to user, open modal, etc.
-    //       } else {
-    //         console.error("Error creating Stripe Checkout Session:", err);
-    //       }
-    //     }
-    //   });
+
   }
 
   openReportModal(): void {
@@ -178,5 +164,20 @@ export class ArticleDetailComponent implements OnInit {
     });
 
     this.closeReportModal();
+  }
+
+  contactSeller(): void {
+    this.http.post<number>(`${environment.backendUrl}/api/chats/start`, null, {
+      params: { articleId: this.article!.id.toString() }
+    }).subscribe(() => {
+      this.router.navigate(['/chats'], {
+        state: {
+          recipientId: this.article!.seller.id,
+          articleId: this.article!.id
+        }
+      });
+    });
+
+
   }
 }

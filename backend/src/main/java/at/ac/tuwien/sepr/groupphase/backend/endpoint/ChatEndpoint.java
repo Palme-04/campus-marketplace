@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ChatInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ChatOverviewDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ChatJdbcDao;
@@ -33,28 +34,57 @@ public class ChatEndpoint {
 
     @GetMapping
     public List<ChatOverviewDto> getChats(Principal principal) {
-        if (!(principal instanceof UsernamePasswordAuthenticationToken token)) {
-            throw new IllegalStateException("Principal is not expected type");
-        }
-        ApplicationUser user = (ApplicationUser) token.getPrincipal();
+        ApplicationUser user = extractUserFromPrincipal(principal);
         return chatJdbcDao.findChatsForUser((long) user.getId());
     }
 
     @PostMapping("/start")
-    public void startChat(@RequestParam("articleId") Long articleId,
-                          @RequestParam("recipientId") Long recipientId,
+    public Long startChat(@RequestParam("articleId") Long articleId,
                           Principal principal) {
-        if (!(principal instanceof UsernamePasswordAuthenticationToken token)) {
-            throw new IllegalStateException("Principal is not expected type");
+
+        ApplicationUser sender = extractUserFromPrincipal(principal);
+        long senderId = sender.getId();
+
+        Long sellerId = articleJdbcDao.findSellerIdByArticleId(articleId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Article not found"));
+
+        if (sellerId.equals(senderId)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "You cannot start a chat on your own article");
         }
-        ApplicationUser sender = (ApplicationUser) token.getPrincipal();
-        chatMessageJdbcDao.findOrCreateChat((long) sender.getId(), recipientId, articleId);
+
+        return chatMessageJdbcDao.findOrCreateChat(senderId, sellerId, articleId);
     }
+
 
     @GetMapping("/seller")
     public Long getSellerId(@RequestParam("articleId") Long articleId) {
         return articleJdbcDao.findSellerIdByArticleId(articleId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Seller not found"));
     }
+
+    private ApplicationUser extractUserFromPrincipal(Principal principal) {
+        if (!(principal instanceof UsernamePasswordAuthenticationToken token)) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid authentication token");
+        }
+        Object principalObj = token.getPrincipal();
+        if (!(principalObj instanceof ApplicationUser user)) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid user details in token");
+        }
+        return user;
+    }
+
+    @GetMapping("/info")
+    public ChatInfoDto getChatInfo(@RequestParam("chatId") Long chatId, Principal principal) {
+        ApplicationUser requester = extractUserFromPrincipal(principal);
+
+        if (!chatJdbcDao.isParticipantInChat((long) requester.getId(), chatId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Not a participant in this chat");
+        }
+
+        return chatJdbcDao.findChatInfo(chatId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Chat not found"));
+    }
+
 }
+
 

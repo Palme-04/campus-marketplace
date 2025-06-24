@@ -226,29 +226,27 @@ export class AdminUserDetailComponent implements OnInit {
   ];
 
   changeUserRole(): void {
-    if (!this.user) return;
+    if (!this.user || this.user.role !== 'ROLE_USER') return;
 
     const dialogRef = this.dialog.open(ConfirmActionDialogComponent, {
       width: '400px',
       data: {
-        title: 'Change User Role',
-        message: `Select a new role for "${this.user.username}":`,
-        requireCheckbox: true,
-        options: this.userRoles,
-        selectedOption: this.user.role
+        title: 'Promote to Admin',
+        message: `Do you really want to make this user an admin?`,
+        requireCheckbox: true
       }
     });
 
-    dialogRef.afterClosed().subscribe((selectedRole: string | false) => {
-      if (!selectedRole || selectedRole === this.user!.role) return;
+    dialogRef.afterClosed().subscribe((confirmed: boolean) => {
+      if (!confirmed) return;
 
-      this.adminService.changeUserRole(this.user.id.toString(), selectedRole).subscribe({
+      this.adminService.changeUserRole(this.user!.id.toString(), 'ROLE_ADMIN').subscribe({
         next: () => {
-          this.user!.role = selectedRole;
-          this.toastr.success(`User role changed to ${selectedRole}`);
+          this.user!.role = 'ROLE_ADMIN';
+          this.toastr.success(`${this.user!.username} is now an admin.`);
         },
         error: err => {
-          const errorMsg = err.error?.errors?.[0] ?? 'Could not change user role.';
+          const errorMsg = err.error?.errors?.[0] ?? 'Could not promote user.';
           this.toastr.error(errorMsg);
         }
       });

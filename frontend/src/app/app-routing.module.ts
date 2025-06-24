@@ -53,7 +53,7 @@ const routes: Routes = [
   {path: 'forgot-password', component: PasswordResetRequestComponent},
   {path: 'reset-password', component: ResetPasswordComponent},
   {path: 'chats', component: ChatListComponent},
-  {path: 'chats/:recipientId/:articleId', canActivate: [AuthGuard], component: ChatListComponent },
+  {path: 'chats/:chatId', canActivate: [AuthGuard], component: ChatListComponent },
 ];
 
 @NgModule({

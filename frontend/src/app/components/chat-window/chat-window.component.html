@@ -10,9 +10,10 @@
            [ngClass]="{ 'own-message': msg.senderId === currentUserId, 'received-message': msg.senderId !== currentUserId }">
 
         <!-- TEXT -->
-        <ng-container *ngIf="msg.type === 'TEXT' || !msg.type">
+        <ng-container *ngIf="(msg.type === 'TEXT' || !msg.type) && msg.content?.trim()">
           <div [innerHTML]="msg.content"></div>
         </ng-container>
+
 
         <!-- OFFER -->
         <!-- OFFER Message (rendered for recipient only) -->
@@ -21,7 +22,7 @@
             {{ msg.content }}
           </div>
 
-          <div *ngIf="msg.senderId !== currentUserId" class="mt-2 d-flex gap-2">
+          <div *ngIf="msg.senderId !== currentUserId && !isOfferProcessed(msg)" class="mt-2 d-flex gap-2">
             <button class="btn btn-sm btn-outline-success" (click)="acceptOffer(msg)">Accept</button>
             <button class="btn btn-sm btn-outline-danger" (click)="declineOffer(msg)">Decline</button>
           </div>
@@ -37,13 +38,11 @@
           <div class="text-danger"><i class="bi bi-x-circle-fill me-1"></i>{{ msg.content }}</div>
         </ng-container>
 
-        <!-- PAYMENT_LINK -->
-        <ng-container *ngIf="msg.type === 'PAYMENT_LINK'">
+        <ng-container *ngIf="msg.type === 'PAYMENT_LINK' && isBuyer()">
           <button class="btn btn-sm btn-primary" (click)="redirectToStripe(msg.stripeUrl!)">
             💸 Complete Payment
           </button>
         </ng-container>
-
 
         <div class="timestamp text-muted text-end mt-1 small">
           {{ msg.timestamp | date:'shortTime' }}
@@ -55,20 +54,32 @@
   <!-- Input area -->
   <div class="chat-input border-top bg-white p-3">
     <form (ngSubmit)="send()" class="d-flex flex-column gap-2">
-      <quill-editor [(ngModel)]="messageText"
-                    name="chat"
-                    [modules]="quillModules"
-                    [readOnly]="!connected"
-                    placeholder="Nachricht schreiben..."
-                    format="html"
-                    [style.height.px]="120"
-                    (keydown)="onEditorKeydown($event)">
+      <quill-editor
+        #editorRef
+        [modules]="quillModules"
+        [readOnly]="!connected"
+        placeholder="Nachricht schreiben..."
+        format="html"
+        [style.height.px]="140"
+        class="mb-2"
+        (keydown)="enforceMaxLength($event)">
       </quill-editor>
 
+
+      <div class="text-end text-muted small">
+        {{ getPlainTextLength() }}/200
+      </div>
+
+      <!-- Send message button -->
+      <div class="d-flex justify-content-end">
+        <button type="submit" class="btn btn-primary" [disabled]="!connected || !messageText.trim()">Send</button>
+      </div>
+
       <!-- Offer row -->
-      <div class="d-flex align-items-center gap-2 mt-5">
-        <input type="number" min="0" [(ngModel)]="offerAmount" name="offerAmount" class="form-control form-control-sm" placeholder="Offer (€)">
-        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="sendOffer(offerAmount)">Send Offer</button>
+      <div class="d-flex align-items-center gap-2 mt-5" *ngIf="canSendOffer()">
+        <input type="number" min="0" [(ngModel)]="offerAmount" name="offerAmount"
+               class="form-control form-control-sm" placeholder="Offer (€)">
+        <button class="btn btn-outline-primary" (click)="sendOffer()">Send Offer</button>
       </div>
 
     </form>

@@ -3,3 +3,12 @@
   color: white;
   border-radius: 0.25rem;
 }
+.article-description {
+  max-height: 4.5em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  line-height: 1.5em;
+}
