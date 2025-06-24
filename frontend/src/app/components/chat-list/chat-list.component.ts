@@ -33,10 +33,10 @@ export class ChatListComponent implements OnInit {
   reportTargetUserId: number | null = null;
 
   reportViolations: string[] = [
-    'Harassment',
-    'Scam / Fraud',
     'Inappropriate Content',
-    'Spam or Advertising'
+    'Fraudulent Activity',
+    'Harassment / Spam',
+    'Prohibited Items'
   ];
 
   constructor(

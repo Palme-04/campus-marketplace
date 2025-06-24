@@ -83,6 +83,7 @@ public class ArticleEndpoint {
 
     @GetMapping("/{id}")
     public ResponseEntity<ArticleDetailDto> getArticleById(@PathVariable("id") int id) {
+        LOGGER.warn(isAdmin() ? "User is an admin" : "User is not an admin");
         ArticleDetailDto dto = service.getArticleById(id);
         if (dto.seller().status() != UserStatus.ACTIVE && !isAdmin()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You are not allowed to perform this action.");
@@ -143,6 +144,7 @@ public class ArticleEndpoint {
 
     @GetMapping("/user/{id}")
     public List<ArticleListDto> getAllArticlesOfUser(@PathVariable("id") int userId) {
+        LOGGER.warn(isAdmin() ? "User is an admin" : "User is not an admin");
         if (userService.findApplicationUserById(userId).status() != UserStatus.ACTIVE && !isAdmin()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You are not allowed to perform this action.");
         }
@@ -157,8 +159,17 @@ public class ArticleEndpoint {
     }
 
     private boolean isAdmin() {
-        return SecurityContextHolder.getContext().getAuthentication().getAuthorities().stream()
+        LOGGER.warn("Method isAdmin() called. Checking authorities...");
+
+        SecurityContextHolder.getContext().getAuthentication().getAuthorities().forEach(a ->
+            LOGGER.warn("Found authority: {}", a.getAuthority())
+        );
+
+        boolean isAdmin = SecurityContextHolder.getContext().getAuthentication().getAuthorities().stream()
             .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+
+        LOGGER.warn("isAdmin result: {}", isAdmin);
+        return isAdmin;
     }
 
 

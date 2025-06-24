@@ -25,6 +25,7 @@ import { MatDialog } from '@angular/material/dialog';
 import {ConfirmDeleteDialogComponent} from "./account-delete/account-confirm-delete-dialog.component";
 import {ChangePasswordDialogComponent} from "./change-password/change-password-dialog.component";
 import {QuillEditorComponent} from "ngx-quill";
+import {ConfirmActionDialogComponent} from "../ConfirmDialogWindow/confirm-action-dialog.component";
 
 
 
@@ -461,7 +462,18 @@ export class AccountComponent implements OnInit {
 
 
   blockUser(blockId: number): void {
-    if(confirm("Are you sure you want to block this user?")) {
+    const dialogRef = this.dialog.open(ConfirmActionDialogComponent, {
+      width: '400px',
+      data: {
+        title: 'Block User',
+        message: 'Are you sure you want to block this user?',
+        requireCheckbox: false
+      }
+    });
+
+    dialogRef.afterClosed().subscribe(confirmed => {
+      if (!confirmed) return;
+
       this.blocklistService.createBlockListEntry(blockId).subscribe({
         next: () => {
           this.userIsBlocked = true;
@@ -472,11 +484,22 @@ export class AccountComponent implements OnInit {
           this.toastr.error("Failed to block user.");
         }
       });
-    }
+    });
   }
 
   unblockUser(blockId: number): void {
-    if(confirm("Are you sure you want to unblock this user?")) {
+    const dialogRef = this.dialog.open(ConfirmActionDialogComponent, {
+      width: '400px',
+      data: {
+        title: 'Unblock User',
+        message: 'Are you sure you want to unblock this user?',
+        requireCheckbox: false
+      }
+    });
+
+    dialogRef.afterClosed().subscribe(confirmed => {
+      if (!confirmed) return;
+
       this.blocklistService.deleteBlockListEntry(blockId).subscribe({
         next: () => {
           this.userIsBlocked = false;
@@ -488,7 +511,7 @@ export class AccountComponent implements OnInit {
           this.toastr.error("Failed to unblock user.");
         }
       });
-    }
+    });
   }
 
   openReportModal(userId: number): void {

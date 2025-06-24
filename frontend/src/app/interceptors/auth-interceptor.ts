@@ -32,7 +32,7 @@ export class AuthInterceptor implements HttpInterceptor {
 
     // Do not intercept login / register / password reset requests
     if (req.url === loginUri || req.url === registerUri || req.url === passwortResetUri || req.url === resetPasswordUri ||
-      isPublicGetArticles || isPublicGetProfile) {
+      ((isPublicGetArticles || isPublicGetProfile) && !this.authService.getToken())) {
       console.log("no interception  " + req.url)
       return next.handle(req);
     }
