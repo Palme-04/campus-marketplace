@@ -88,7 +88,7 @@ class AdminArticleEndpointTest {
     @WithMockUser(roles = "ADMIN")
     void searchArticles_shouldReturnResult() throws Exception {
         ArticleSearchResultListDto resultList = new ArticleSearchResultListDto(List.of(), 0);
-        when(articleService.searchArticles(any(ArticleSearchDto.class), eq(false))).thenReturn(resultList);
+        when(articleService.searchArticles(any(ArticleSearchDto.class), eq(true))).thenReturn(resultList);
 
         mockMvc.perform(get("/api/admin/articles/search")
                 .param("searchTerm", "Kunst")
@@ -109,7 +109,7 @@ class AdminArticleEndpointTest {
 
         // Verify and inspect captured DTO
         ArgumentCaptor<ArticleSearchDto> captor = ArgumentCaptor.forClass(ArticleSearchDto.class);
-        verify(articleService).searchArticles(captor.capture(), eq(false));
+        verify(articleService).searchArticles(captor.capture(), eq(true));
         ArticleSearchDto dto = captor.getValue();
 
         assert dto.searchTerm().equals("Kunst");
