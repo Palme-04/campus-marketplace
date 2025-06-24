@@ -35,3 +35,11 @@
     text-decoration: none;
   }
 }
+
+.nav-header .nav-link.sell-button::before {
+  display: none;
+}
+
+.nav-header .sell-button.active-sell-button {
+  background-color: #084298;
+}
