@@ -9,8 +9,6 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleSearchResultList
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleUpdateRestDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserStatus;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ApplicationUser;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Article;
-import at.ac.tuwien.sepr.groupphase.backend.exception.ArticleUnavailibleException;
 import at.ac.tuwien.sepr.groupphase.backend.service.ArticleService;
 import at.ac.tuwien.sepr.groupphase.backend.service.UserService;
 import org.slf4j.Logger;

@@ -5,8 +5,8 @@ import {RouterLink} from "@angular/router";
 import {ReportStatus} from "../../../dtos/report-status";
 import {AdminService} from "../../../services/admin.service";
 import {ChatMessage} from "../../../services/chat.service";
-import {forkJoin, map} from "rxjs";
 import {AdminArticleService} from "../../../services/admin-article.service";
+import {FormsModule, ReactiveFormsModule} from "@angular/forms";
 
 @Component({
   selector: 'app-admin-report-list',
@@ -15,7 +15,9 @@ import {AdminArticleService} from "../../../services/admin-article.service";
     RouterLink,
     NgForOf,
     NgIf,
-    DatePipe
+    DatePipe,
+    FormsModule,
+    ReactiveFormsModule
   ],
   templateUrl: './admin-report-list.component.html',
   standalone: true,
@@ -28,6 +30,34 @@ export class AdminReportListComponent implements OnInit {
   articleTitles: Record<number, string> = {};
   chatMessages: Record<number, ChatMessage[]> = {};
   individualReports: ReportDetail[] = [];
+
+  // collapsible search input
+  isSearchOpen = false;
+
+  // sorting
+  sortBy: string = "created_at";
+  sortOrder: string = "desc";
+  sortByAndOrder: string = "created_at_desc";
+
+  // search input
+  onlyShowUnresolved: boolean = false;
+  newestFirst: boolean = true;
+  onlyShowIfInappropriateContent: boolean = false;
+  onlyShowIfFraudulentActivity: boolean = false;
+  onlyShowIfHarassment: boolean = false;
+  onlyShowIfProhibitedItems: boolean = false;
+  page: number = 0;
+  pageSize: number = 5;
+
+  // Pagination
+  totalNumberOfArticles: number;
+  totalNumberOfPages: number;
+  paginationArray: number[];
+  numberToShow: number = 3;
+
+
+
+
 
   constructor(
       private svc: ReportService,
@@ -68,22 +98,10 @@ export class AdminReportListComponent implements OnInit {
       },
       error: err => console.error('Failed to load users', err)
     });
-    this.svc.getAllReports().subscribe({ //to be swapped with new search
-      next: summaries => {
-        const ids = summaries.map(r => r.reportedId);
-        const observables = ids.map(id => this.svc.getReportsForUser(id).pipe(
-          map(reports => reports.map(detail => ({
-            ...detail,
-            reportedId: id
-          })))
-        ));
-        forkJoin(observables).subscribe(detailsArrays => {
-          this.individualReports = detailsArrays.flat();
-        });
-      },
-      error: err => console.error('Failed to load reports', err)
-    });
+    this.reloadReports()
   }
+
+
 
   resolve(report: ReportListEntry) {
     if (report.status === ReportStatus.PENDING) {
@@ -126,4 +144,108 @@ export class AdminReportListComponent implements OnInit {
   }
 
   protected readonly ReportStatus = ReportStatus;
+
+
+
+
+
+
+
+
+
+
+  reloadReportsForSorting(sortByAndOrder: string): void {
+    this.sortByAndOrder = sortByAndOrder;
+    this.page = 0;
+
+    switch (sortByAndOrder) {
+      case 'created_at_desc':
+        this.sortBy = "created_at";
+        this.sortOrder = "desc";
+        this.newestFirst = true;
+        break;
+      case 'created_at_asc':
+        this.sortBy = "created_at";
+        this.sortOrder = "asc";
+        this.newestFirst = false;
+        break;
+    }
+
+    this.reloadReports();
+  }
+
+  reloadReportsForPageSize(pageSize: number): void {
+    this.pageSize = pageSize;
+    this.page = 0;
+    this.reloadReports();
+  }
+
+  reloadReportsForPage(page: number): void {
+    if (this.page !== page) {
+      this.page = page;
+      this.reloadReports();
+    }
+  }
+
+
+  reloadReports(): void {
+    this.svc.search(
+      this.onlyShowUnresolved,
+      this.newestFirst,
+      this.onlyShowIfInappropriateContent,
+      this.onlyShowIfFraudulentActivity,
+      this.onlyShowIfHarassment,
+      this.onlyShowIfProhibitedItems,
+      this.page,
+      this.pageSize
+    ).subscribe({
+      next: searchResults => {
+        this.totalNumberOfArticles = searchResults.totalCount;
+        this.constructPaginationNumbers();
+        this.individualReports = searchResults.reports.map(report => ({
+          ...report,
+          violations: [
+            ...(report.violationInappropriateContent ? ['Inappropriate Content'] : []),
+            ...(report.violationFraudulentActivity ? ['Fraudulent Activity'] : []),
+            ...(report.violationHarassmentSpam ? ['Harassment or Spam'] : []),
+            ...(report.violationProhibitedItems ? ['Prohibited Items'] : [])
+          ]
+        }));
+        console.log(searchResults.reports);
+        console.log(this.individualReports[1].violations);
+      },
+      error: err => {
+        console.error('Failed to load report list', err);
+      }
+    })
+  }
+
+
+  onFilterSubmit(onlyShowUnresolved: boolean,onlyShowIfInappropriateContent: boolean,onlyShowIfFraudulentActivity: boolean,onlyShowIfHarassment: boolean, onlyShowIfProhibitedItems:boolean): void {
+    this.onlyShowUnresolved = onlyShowUnresolved;
+    this.onlyShowIfInappropriateContent = onlyShowIfInappropriateContent;
+    this.onlyShowIfFraudulentActivity = onlyShowIfFraudulentActivity;
+    this.onlyShowIfHarassment = onlyShowIfHarassment;
+    this.onlyShowIfProhibitedItems = onlyShowIfProhibitedItems;
+    this.reloadReports()
+  }
+
+  constructPaginationNumbers(): void {
+    console.log(this.paginationArray + " before constructPaginationNumbers");
+    this.totalNumberOfPages = Math.ceil(this.totalNumberOfArticles / this.pageSize);
+    const totalPages = this.totalNumberOfPages;
+    const currentPage = this.page;
+
+    let start = Math.max(currentPage - Math.floor(this.numberToShow / 2), 0);
+    let end = start + this.numberToShow;
+
+    if (end > totalPages) {
+      end = totalPages;
+      start = Math.max(end - this.numberToShow, 0);
+    }
+
+    this.paginationArray = Array.from({ length: end - start }, (_, i) => i + start + 1);
+    console.log(this.paginationArray + " after constructPaginationNumbers");
+  }
+
 }

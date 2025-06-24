@@ -24,6 +24,8 @@ export class ArticleListComponent implements OnInit {
   currentUserId: string;
   isLoggedIn: boolean;
 
+  isSearchOpen = false;
+
   // Suchfilter
   searchTerm: string = '';
   minPrice: number | null = null;

@@ -1,23 +1,37 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleCategory;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleSearchDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleSearchResultDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArticleStatus;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportListEntryDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportSearchDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportSearchResultDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportSingleUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportStatus;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportUpdateDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Article;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ChatMessage;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Report;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ReportDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 @Repository
@@ -26,9 +40,11 @@ public class ReportJdbcDao implements ReportDao {
     private static final Logger LOGGER = LoggerFactory.getLogger(ReportJdbcDao.class);
 
     private final JdbcTemplate jdbc;
+    private final JdbcClient jdbcClient;
 
-    public ReportJdbcDao(JdbcTemplate jdbc) {
+    public ReportJdbcDao(JdbcTemplate jdbc, JdbcClient jdbcClient) {
         this.jdbc = jdbc;
+        this.jdbcClient = jdbcClient;
     }
 
     @Override
@@ -203,6 +219,92 @@ public class ReportJdbcDao implements ReportDao {
             m.setStripeUrl(rs.getString("stripe_url"));
             return m;
         });
+    }
+
+
+    @Override
+    public ReportSearchResultDto search(ReportSearchDto searchParams) {
+        final StringBuilder sqlStart = new StringBuilder("SELECT * FROM report WHERE 1=1");
+        final StringBuilder sqlCountStart = new StringBuilder("SELECT COUNT(*) FROM report WHERE 1=1");
+        StringBuilder sqlFinal = new StringBuilder();
+
+        Map<String, Object> args = new HashMap<>();
+
+        // filter for pending reports
+        if (searchParams.onlyShowUnresolved()) {
+            sqlFinal.append(" AND status = :status");
+            args.put("status", "PENDING");
+        }
+
+        // filter for violationHarassmentSpam reports
+        if (searchParams.onlyShowIfHarassment()) {
+            sqlFinal.append(" AND violationHarassmentSpam = true");
+        }
+
+        // filter for violationInappropriateContent reports
+        if (searchParams.onlyShowIfInappropriateContent()) {
+            sqlFinal.append(" AND violationInappropriateContent = true");
+        }
+
+        // filter for violationFraudulentActivity reports
+        if (searchParams.onlyShowIfFraudulentActivity()) {
+            sqlFinal.append(" AND violationFraudulentActivity = true");
+        }
+
+        // filter for violationProhibitedItems reports
+        if (searchParams.onlyShowIfProhibitedItems()) {
+            sqlFinal.append(" AND violationProhibitedItems = true");
+        }
+
+        // get total number of articles for pagination
+        StringBuilder sqlCount = sqlCountStart.append(sqlFinal);
+        int totalNumberOfArticles = jdbcClient
+            .sql(sqlCount.toString())
+            .params(args)
+            .query(Integer.class)
+            .single();
+
+        // sorting
+        if (searchParams.newestFirst()) {
+            sqlFinal.append(" ORDER BY created_at DESC");
+        } else {
+            sqlFinal.append(" ORDER BY created_at ASC");
+        }
+
+        // pagination
+        if (searchParams.pageSize() > 0 && searchParams.page() >= 0) {
+            sqlFinal.append(" LIMIT :limit OFFSET :offset");
+            args.put("limit", searchParams.pageSize());
+            args.put("offset", searchParams.page() * searchParams.pageSize());
+        } else if (searchParams.pageSize() < -1) {
+            throw new IllegalArgumentException("Invalid pageSize or page argument: " + searchParams.pageSize() + " " + searchParams.page());
+        }
+
+        //get total number of articles for pagination
+        StringBuilder sql = sqlStart.append(sqlFinal);
+        List<Report> reports = jdbcClient
+            .sql(sql.toString())
+            .params(args)
+            .query(this::mapRow)
+            .list();
+
+        return new ReportSearchResultDto(reports, totalNumberOfArticles);
+    }
+
+    private Report mapRow(ResultSet rs, int rowNum) throws SQLException {
+        return new Report(
+            rs.getInt("id"),
+            rs.getInt("reported_id"),
+            rs.getInt("reporter_id"),
+            rs.getString("report_message"),
+            ReportStatus.valueOf(rs.getString("status")),
+            rs.getTimestamp("created_at").toLocalDateTime(),
+            rs.getBoolean("VIOLATIONINAPPROPRIATECONTENT"),
+            rs.getBoolean("VIOLATIONFRAUDULENTACTIVITY"),
+            rs.getBoolean("VIOLATIONHARASSMENTSPAM"),
+            rs.getBoolean("VIOLATIONPROHIBITEDITEMS"),
+            rs.getInt("article_id")
+        );
     }
 
 

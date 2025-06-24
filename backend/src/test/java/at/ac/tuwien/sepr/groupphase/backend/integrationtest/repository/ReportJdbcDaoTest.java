@@ -2,6 +2,8 @@ package at.ac.tuwien.sepr.groupphase.backend.integrationtest.repository;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportSearchDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportSearchResultDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportStatus;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ReportDao;
 import org.junit.jupiter.api.BeforeEach;
@@ -60,6 +62,43 @@ public class ReportJdbcDaoTest {
         assertThat(reports.getFirst().reportMessage()).isEqualTo("String reportMessage");
         assertThat(reports.getFirst().status()).isEqualTo(ReportStatus.PENDING);
         assertThat(reports.getFirst().violations()).containsExactlyInAnyOrder("Inappropriate Content", "Harassment / Spam", "Prohibited Items");
+    }
+
+    @Test
+    void search_returnsExpectedReports() {
+        ReportSearchDto reportSearchDto = new ReportSearchDto(
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            0,
+            10);
+        ReportSearchResultDto results = dao.search(reportSearchDto);
+        assertThat(results.getReports()).hasSize(10);
+        reportSearchDto = new ReportSearchDto(
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            0,
+            0);
+        results = dao.search(reportSearchDto);
+        assertThat(results.getReports()).hasSize(16);
+        reportSearchDto = new ReportSearchDto(
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            0,
+            10);
+        results = dao.search(reportSearchDto);
+        assertThat(results.getReports()).hasSize(0);
     }
 
 }

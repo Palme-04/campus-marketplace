@@ -3,6 +3,8 @@ package at.ac.tuwien.sepr.groupphase.backend.service;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportListEntryDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportSearchDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportSearchResultDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportSingleUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReportUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.ChatMessage;
@@ -22,5 +24,7 @@ public interface ReportService {
     void updateReportStatusById(ReportSingleUpdateDto dto);
 
     List<ChatMessage> getLastMessagesForReport(int reportId);
+
+    public ReportSearchResultDto search(ReportSearchDto searchParams);
 
 }

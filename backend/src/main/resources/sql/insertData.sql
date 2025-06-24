@@ -44,10 +44,24 @@ INSERT INTO article (id, title, description, price, created_at, status, category
                                                                                                  (-20, 'Diskrete Mathematik Karteikarten', 'Konzepte auf Karteikartenform.', 9.10, '2025-04-29 10:00:00', 'AVAILABLE', 'LectureScriptCopies', -8);
 
 -- Reports
-INSERT INTO report (reported_id, reporter_id, report_message, status, violationInappropriateContent, violationFraudulentActivity, violationHarassmentSpam, violationProhibitedItems, article_id) VALUES
-                                                                                                                              (-8, -4, 'Spam', 'PENDING', TRUE, FALSE, TRUE, FALSE, null),
-                                                                                                                              (-8, -5, 'Spam', 'PENDING', FALSE, FALSE, TRUE, FALSE, null),
-                                                                                                                              (-8, -6, 'Spam', 'PENDING', TRUE, TRUE, FALSE, FALSE, null),
-                                                                                                                              (-8, -7, 'Offensive', 'PENDING', FALSE, TRUE, FALSE, TRUE, null),
-                                                                                                                              (-4, -5, 'Harassment', 'PENDING', FALSE, FALSE, TRUE, TRUE, null),
-                                                                                                                              (-4, -6, 'Harassment', 'PENDING', TRUE, FALSE, TRUE, FALSE, null);
+INSERT INTO report (
+    reported_id, reporter_id, report_message, status, created_at,
+    violationInappropriateContent, violationFraudulentActivity,
+    violationHarassmentSpam, violationProhibitedItems, article_id
+) VALUES
+      (-8, -4, 'Spam', 'PENDING', '2024-06-20 08:01:00', TRUE,  FALSE, TRUE,  FALSE, NULL),
+      (-8, -5, 'Spam', 'PENDING', '2024-06-21 09:15:00', FALSE, FALSE, TRUE,  FALSE, NULL),
+      (-8, -6, 'Spam', 'PENDING', '2024-06-22 10:20:00', TRUE,  TRUE,  FALSE, FALSE, NULL),
+      (-8, -7, 'Offensive', 'PENDING', '2024-06-23 11:35:00', FALSE, TRUE,  FALSE, TRUE,  NULL),
+      (-4, -5, 'Harassment', 'PENDING', '2024-06-24 14:42:00', FALSE, FALSE, TRUE,  TRUE,  NULL),
+      (-4, -6, 'Harassment', 'PENDING', '2024-06-25 16:55:00', TRUE,  FALSE, TRUE,  FALSE, NULL),
+       (-4, -7, 'Spam', 'RESOLVED', '2024-06-26 12:00:00', FALSE, TRUE, TRUE, FALSE, NULL),
+       (-8, -4, 'Scam attempt', 'RESOLVED', '2024-06-27 13:10:00', TRUE, FALSE, FALSE, TRUE, NULL),
+        (-8, -5, 'Offensive', 'PENDING', '2024-06-28 14:15:00', FALSE, TRUE, TRUE, TRUE, NULL),
+        (-4, -5, 'Duplicate listing', 'RESOLVED', '2024-06-29 15:30:00', FALSE, FALSE, FALSE, TRUE, NULL),
+        (-8, -6, 'Spam', 'RESOLVED', '2024-06-30 16:00:00', TRUE, FALSE, TRUE, TRUE, NULL),
+        (-4, -7, 'Offensive', 'PENDING', '2024-07-01 11:25:00', TRUE, TRUE, FALSE, FALSE, NULL),
+        (-8, -4, 'Harassment', 'RESOLVED', '2024-07-02 17:45:00', TRUE, FALSE, FALSE, FALSE, NULL),
+        (-4, -5, 'Spam', 'PENDING', '2024-07-03 09:55:00', FALSE, TRUE, FALSE, TRUE, NULL),
+        (-8, -7, 'Scam attempt', 'RESOLVED', '2024-07-04 08:40:00', TRUE, TRUE, TRUE, FALSE, NULL),
+        (-4, -6, 'Duplicate', 'PENDING', '2024-07-05 10:15:00', FALSE, FALSE, TRUE, TRUE, NULL);
