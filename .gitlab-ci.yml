@@ -45,7 +45,7 @@ e2e-test:
     - sleep 30
     - cd ../e2e
     - npm ci --legacy-peer-deps
-    - npx cypress run --browser chrome
+    - npx cypress run
   artifacts:
     when: always
     expire_in: 1 hour
