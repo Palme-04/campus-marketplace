@@ -1,9 +1,59 @@
 <div class="container-fluid px-0">
   <div class="bg-light py-3 px-4">
-    <h2 class="mb-4">Article List</h2>
+    <h2 class="mb-4">Marketplace</h2>
 
     <div class="row">
-      <div class="col-md-4 col-lg-3 border-end" style="padding-right: 1.5rem;">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <!-- Left: Magnifying glass -->
+        <div>
+          <button *ngIf="!isSearchOpen"
+                  type="button"
+                  (click)="isSearchOpen = true"
+                  class="btn btn-outline-secondary d-flex align-items-center justify-content-center"
+                  style="border-radius: 50%; width: 36px; height: 36px; padding: 0;">
+            <i class="bi bi-search" style="font-size: 1.25rem; line-height: 1;"></i>
+            <!-- fallback: <span style="font-size:1.25rem;">&#128269;</span> -->
+          </button>
+          <button *ngIf="isSearchOpen"
+                  type="button"
+                  (click)="isSearchOpen = false"
+                  class="btn btn-outline-secondary d-flex align-items-center justify-content-center"
+                  style="border-radius: 50%; width: 36px; height: 36px; padding: 0;">
+            <i class="bi bi-search" style="font-size: 1.25rem; line-height: 1;"></i>
+            <!-- fallback: <span style="font-size:1.25rem;">&#128269;</span> -->
+          </button>
+        </div>
+
+        <!-- Right: Sort and Page Size -->
+        <div class="d-flex align-items-center gap-3">
+          <label for="sortSelect" class="mb-0 ms-2">Sort by:</label>
+          <select id="sortSelect" class="card mb-1" name="sort" [(ngModel)]="sortByAndOrder"
+                  (change)="reloadArticlesForSorting(sortByAndOrder)">
+            <option value="created_at_desc">Date created (newest first)</option>
+            <option value="created_at_asc">Date created (oldest first)</option>
+            <option value="price_desc">Price (high to low)</option>
+            <option value="price_asc">Price (low to high)</option>
+          </select>
+
+          <label for="limitSelect" class="mb-0 ms-2">Items per page:</label>
+          <select id="limitSelect" class="card mb-1" name="limit" [(ngModel)]="pageSize"
+                  (change)="reloadArticlesForPageSize(pageSize)">
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="20">20</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <!-- Sidebar: Only show if isSearchOpen is true -->
+      <div *ngIf="isSearchOpen"
+           class="col-md-4 col-lg-3 border-end position-relative"
+           style="padding-right: 1.5rem;">
+        <!-- The rest of your form/filter content goes here, unchanged -->
         <form (ngSubmit)="onFilterSubmit(searchTerm, minPrice, maxPrice, selectedCategories,doNotShowSold)">
           <div class="mb-3">
             <label class="form-label">Search Term</label>
@@ -47,31 +97,13 @@
         </form>
       </div>
 
-      <div class="col-md-8 col-lg-9 ps-4">
-        <!-- Sort and Items per Page - Top Right -->
-        <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-bottom: 1rem;">
-          <!-- Sort Dropdown -->
-          <label for="sortSelect">Sort by:</label>
-          <select id="sortSelect" class="card mb-1" name="sort" [(ngModel)]="sortByAndOrder"
-                  (change)="reloadArticlesForSorting(sortByAndOrder)">
-            <option value="created_at_desc">Date created (newest first)</option>
-            <option value="created_at_asc">Date created (oldest first)</option>
-            <option value="price_desc">Price (high to low)</option>
-            <option value="price_asc">Price (low to high)</option>
-          </select>
 
-          <!-- Items per page Dropdown -->
-          <label for="limitSelect">Items per page:</label>
-          <select id="limitSelect" class="card mb-1" name="limit" [(ngModel)]="pageSize"
-                  (change)="reloadArticlesForPageSize(pageSize)">
-            <option value="5">5</option>
-            <option value="10">10</option>
-            <option value="20">20</option>
-            <option value="50">50</option>
-            <option value="100">100</option>
-          </select>
-        </div>
 
+      <!-- Articles: Responsive column, full width if sidebar hidden -->
+      <div [class.col-md-8]="isSearchOpen"
+           [class.col-lg-9]="isSearchOpen"
+           [class.col]="!isSearchOpen"
+           class="ps-4 transition-all" style="min-width: 0;">
         <!-- Hier würde deine Artikel-Übersicht sein -->
         <div *ngFor="let article of articles" class="card mb-1" [ngClass]="{'opacity-50': article.status === 'SOLD'}">
           <div class="row g-0">
@@ -138,6 +170,7 @@
           <!-- Last page button -->
           <button id="pagination-last" class="card mb-1" aria-label="Last page" (click)="reloadArticlesForPage(totalNumberOfPages - 1)">&raquo;</button>
         </nav>
+
       </div>
     </div>
   </div>
