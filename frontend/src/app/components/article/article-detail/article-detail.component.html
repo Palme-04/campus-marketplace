@@ -87,7 +87,10 @@
                 {{ isInWishlist ? 'Remove from Wishlist' : 'Add to Wishlist' }}
               </button>
 
-              <button *ngIf="!canEdit" class="btn btn-primary" (click)="contactSeller()">
+              <button
+                *ngIf="!canEdit && article?.status !== 'SOLD'"
+                class="btn btn-primary"
+                (click)="contactSeller()">
                 Contact Seller
               </button>
 
