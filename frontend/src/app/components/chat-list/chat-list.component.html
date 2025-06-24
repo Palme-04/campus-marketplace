@@ -27,13 +27,12 @@
 
   <!-- Chat Window -->
   <div class="chat-window flex-grow-1 p-3 d-flex flex-column">
-    <ng-container *ngIf="selectedChatKey as key">
-      <app-chat-window
-        *ngIf="selectedChat"
-        [recipientId]="selectedChat.conversationPartnerId"
-        [articleId]="selectedChat.articleId"
-        [attr.data-key]="key">
-      </app-chat-window>
+    <ng-container *ngIf="selectedChat">
+    <app-chat-window
+      [chatId]="selectedChat.chatId"
+      [recipientId]="selectedChat.conversationPartnerId"
+      [articleId]="selectedChat.articleId">
+    </app-chat-window>
     </ng-container>
   </div>
 

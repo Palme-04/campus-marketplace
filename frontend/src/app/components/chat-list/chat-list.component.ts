@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../../services/auth.service';
@@ -6,7 +6,7 @@ import { environment } from '../../../environments/environment';
 import { ChatWindowComponent } from '../chat-window/chat-window.component';
 import { NgForOf, NgIf } from '@angular/common';
 import { ReportService, ReportCreateDto } from '../../services/report.service';
-import {FormsModule} from "@angular/forms"; // ggf. Pfad anpassen
+import { FormsModule } from "@angular/forms";
 
 export interface ChatOverview {
   chatId: number;
@@ -27,7 +27,6 @@ export class ChatListComponent implements OnInit {
   chats: ChatOverview[] = [];
   selectedChat: ChatOverview | null = null;
 
-  // Report modal state
   modalOpen = false;
   reportMessage = '';
   selectedViolations: boolean[] = [false, false, false, false];
@@ -48,62 +47,42 @@ export class ChatListComponent implements OnInit {
     private reportService: ReportService
   ) {}
 
-  ngOnInit() {
-    this.route.paramMap.subscribe(() => {
-      this.loadChatsAndSelect();
-    });
+  ngOnInit(): void {
+    const recipientId = history.state?.recipientId as number | undefined;
+    const articleId = history.state?.articleId as number | undefined;
+
+    this.loadChatsAndSelect(recipientId, articleId);
   }
 
-  private loadChatsAndSelect(): void {
-    const recipientId = Number(this.route.snapshot.paramMap.get('recipientId'));
-    const articleId = Number(this.route.snapshot.paramMap.get('articleId'));
 
-    if (recipientId && articleId) {
-      this.http.post(`${environment.backendUrl}/api/chats/start`, null, {
-        params: {
-          articleId: articleId.toString(),
-          recipientId: recipientId.toString()
-        }
-      }).subscribe(() => {
-        this.refreshChatList(recipientId, articleId);
-      });
-    } else {
-      this.refreshChatList();
-    }
-  }
-
-  private refreshChatList(recipientId?: number, articleId?: number) {
+  private loadChatsAndSelect(recipientId?: number, articleId?: number): void {
     this.http.get<ChatOverview[]>(`${environment.backendUrl}/api/chats`).subscribe(data => {
       this.chats = data;
 
-      const matching = recipientId && articleId
-        ? data.find(c => c.conversationPartnerId === recipientId && c.articleId === articleId)
-        : null;
+      if (recipientId && articleId) {
+        const match = this.chats.find(c =>
+          c.conversationPartnerId === recipientId && c.articleId === articleId
+        );
 
-      if (matching) {
-        this.selectedChat = matching;
-      } else if (recipientId && articleId) {
-        this.selectedChat = {
-          chatId: -1,
-          articleId,
-          articleTitle: 'Neuer Chat',
-          conversationPartnerId: recipientId,
-          conversationPartnerUsername: 'Unbekannt'
-        };
-      } else {
-        this.selectedChat = null;
+        if (match) {
+          this.selectedChat = match;
+        } else {
+          this.selectedChat = {
+            chatId: -1,
+            articleId,
+            articleTitle: 'New Chat',
+            conversationPartnerId: recipientId,
+            conversationPartnerUsername: 'User'
+          };
+        }
       }
     });
   }
 
+
   openChat(chat: ChatOverview) {
-    console.log('Opening chat with:', chat);
-    if (
-      chat.conversationPartnerId !== this.selectedChat?.conversationPartnerId ||
-      chat.articleId !== this.selectedChat?.articleId
-    ) {
-      this.selectedChat = null; // force refresh
-      this.router.navigate(['/chats', chat.conversationPartnerId, chat.articleId]);
+    if (this.selectedChat?.chatId !== chat.chatId) {
+      this.selectedChat = chat;
     }
   }
 
