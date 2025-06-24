@@ -43,7 +43,7 @@
       <label for="category" class="form-label">Category</label>
       <select id="category" class="form-select" formControlName="category">
         <option *ngFor="let cat of articleCategories" [ngValue]="cat">
-          {{ cat }}
+          {{ cat | categoryLabel }}
         </option>
       </select>
     </div>

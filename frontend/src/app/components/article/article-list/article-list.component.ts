@@ -7,11 +7,12 @@ import { environment } from '../../../../environments/environment';
 import { RouterLink } from "@angular/router";
 import { FormsModule } from "@angular/forms";
 import { AuthService } from "../../../services/auth.service";
+import {CategoryLabelPipe} from "../../../utils/category-labels";
 
 @Component({
   selector: 'app-article-list',
   standalone: true,
-  imports: [CommonModule, HttpClientModule, RouterLink, FormsModule],
+  imports: [CommonModule, HttpClientModule, RouterLink, FormsModule, CategoryLabelPipe],
   templateUrl: './article-list.component.html',
   styleUrls: ['./article-list.component.scss']
 })

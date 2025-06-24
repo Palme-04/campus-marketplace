@@ -10,11 +10,12 @@ import {QuillEditorComponent} from "ngx-quill";
 import {ConfirmActionDialogComponent} from "../../ConfirmDialogWindow/confirm-action-dialog.component";
 import {MatDialog} from "@angular/material/dialog";
 import {ArticleCategory} from "../../../dtos/article-category";
+import {CategoryLabelPipe} from "../../../utils/category-labels";
 
 @Component({
   selector: 'app-article-edit',
   standalone: true,
-  imports: [ReactiveFormsModule, NgIf, NgForOf, QuillEditorComponent],
+  imports: [ReactiveFormsModule, NgIf, NgForOf, QuillEditorComponent, CategoryLabelPipe],
   templateUrl: './article-edit.component.html',
   styleUrls: ['./article-edit.component.scss']
 })

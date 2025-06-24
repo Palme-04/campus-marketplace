@@ -11,11 +11,12 @@ import {loadStripe} from "@stripe/stripe-js";
 import {ToastrService} from "ngx-toastr";
 import {ReportService} from "../../../services/report.service";
 import {FormsModule} from "@angular/forms";
+import {CategoryLabelPipe} from "../../../utils/category-labels";
 
 @Component({
   selector: 'app-article-detail',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule],
+  imports: [CommonModule, RouterModule, FormsModule, CategoryLabelPipe],
   templateUrl: './article-detail.component.html',
   styleUrl: './article-detail.component.scss'
 })

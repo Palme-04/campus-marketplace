@@ -48,7 +48,7 @@
             <h3 class="fw-bold">{{ article.title }}</h3>
             <div class="mb-2">
     <span class="badge bg-secondary-subtle text-dark">
-      {{ article.category }}
+      {{ article.category | categoryLabel }}
     </span>
             </div>
             <div class="text-muted" [innerHTML]="article.description"></div>

@@ -10,11 +10,12 @@ import {StripeAccountSetupComponent} from "../../stripe/stripe-account-setup/str
 import {PaymentService} from "../../../services/payment.service";
 import {QuillEditorComponent} from "ngx-quill";
 import {ArticleCategory} from "../../../dtos/article-category";
+import {CategoryLabelPipe} from "../../../utils/category-labels";
 
 @Component({
   selector: 'app-article-create',
   standalone: true,
-  imports: [ReactiveFormsModule, CommonModule, StripeAccountSetupComponent, QuillEditorComponent],
+  imports: [ReactiveFormsModule, CommonModule, StripeAccountSetupComponent, QuillEditorComponent, CategoryLabelPipe],
   templateUrl: './article-create.component.html',
   styleUrls: ['./article-create.component.scss']
 })

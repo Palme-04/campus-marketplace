@@ -100,7 +100,7 @@
                   <h5 class="card-title mb-1">{{ article.title }}</h5>
 
                   <span class="badge bg-light text-dark border mb-2">
-                    {{ article.category }}
+                    {{ article.category | categoryLabel }}
                   </span>
 
                   <p class="card-text mb-2" [innerHTML]="article.description"></p>
