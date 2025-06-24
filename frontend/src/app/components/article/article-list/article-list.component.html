@@ -9,17 +9,17 @@
           <button *ngIf="!isSearchOpen"
                   type="button"
                   (click)="isSearchOpen = true"
-                  class="btn btn-outline-secondary"
-                  style="border-radius: 50%; width: 36px; height: 36px;">
-            <i class="bi bi-search"></i>
+                  class="btn btn-outline-secondary d-flex align-items-center justify-content-center"
+                  style="border-radius: 50%; width: 36px; height: 36px; padding: 0;">
+            <i class="bi bi-search" style="font-size: 1.25rem; line-height: 1;"></i>
             <!-- fallback: <span style="font-size:1.25rem;">&#128269;</span> -->
           </button>
           <button *ngIf="isSearchOpen"
                   type="button"
                   (click)="isSearchOpen = false"
-                  class="btn btn-outline-secondary"
-                  style="border-radius: 50%; width: 36px; height: 36px;">
-            <i class="bi bi-search"></i>
+                  class="btn btn-outline-secondary d-flex align-items-center justify-content-center"
+                  style="border-radius: 50%; width: 36px; height: 36px; padding: 0;">
+            <i class="bi bi-search" style="font-size: 1.25rem; line-height: 1;"></i>
             <!-- fallback: <span style="font-size:1.25rem;">&#128269;</span> -->
           </button>
         </div>
