@@ -65,7 +65,7 @@ public class AdminArticleEndpoint {
             filterBySeller
         );
 
-        return articleService.searchArticles(searchDto, false);
+        return articleService.searchArticles(searchDto, true);
     }
 
     @DeleteMapping("/{id}")
