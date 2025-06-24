@@ -54,6 +54,7 @@ public class ArticleJdbcDaoTest {
           sampleArticle.price(),
           LocalDateTime.now(),
           ArticleStatus.AVAILABLE,
+          sampleArticle.category(),
           userId
         );
 

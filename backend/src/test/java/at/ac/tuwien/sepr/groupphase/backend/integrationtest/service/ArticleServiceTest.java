@@ -335,6 +335,7 @@ public class ArticleServiceTest {
             "Updated Title",
             "Updated Description",
             49.99,
+            ArticleCategory.AlgebraBooks,
             ArticleStatus.RESERVED,
             List.of("newImage.png")
         );
@@ -361,6 +362,7 @@ public class ArticleServiceTest {
             "Should Fail",
             "Invalid update attempt",
             10.0,
+            ArticleCategory.AlgebraBooks,
             ArticleStatus.AVAILABLE,
             List.of()
         );
