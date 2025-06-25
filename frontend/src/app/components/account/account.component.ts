@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import {Component, OnInit, ViewChild} from '@angular/core';
 import { UserService, User } from 'src/app/services/user.service';
 import {FormControl, FormsModule} from "@angular/forms";
 import {NgClass, NgForOf, NgIf} from "@angular/common";
@@ -583,4 +583,45 @@ export class AccountComponent implements OnInit {
   };
 
   protected readonly parseInt = parseInt;
+
+  // ---------- Quill handling ----------
+  readonly maxChars = 500;
+
+  @ViewChild('editorRef') editor!: QuillEditorComponent;
+  private editorReady = false;
+
+  ngAfterViewChecked(): void {
+    if (!this.editorReady && this.editor?.quillEditor) {
+      const quill = this.editor.quillEditor;
+
+      quill.on('text-change', () => {
+        const plain = quill.getText().replace(/\n/g,'').trimEnd();
+        if (plain.length > this.maxChars) {
+          quill.setText(plain.substring(0, this.maxChars));
+          quill.setSelection(this.maxChars, 0);
+        }
+      });
+
+      quill.root.addEventListener('keydown', (e: KeyboardEvent) => {
+        const len      = this.getPlainTextLength();
+        const selLen   = window.getSelection()?.toString().length ?? 0;
+
+        if (len - selLen >= this.maxChars &&
+          e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
+          e.preventDefault();
+        }
+      });
+
+      this.editorReady = true;
+    }
+  }
+
+  getPlainTextLength(): number {
+    const quill = this.editor?.quillEditor;
+    return quill ? quill.getText().trimEnd().length : 0;
+  }
+
+  enforceMaxLength(e: KeyboardEvent) {
+  }
+
 }

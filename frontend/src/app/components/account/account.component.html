@@ -98,6 +98,7 @@
                 class="form-control"
                 [(ngModel)]="reportMessage"
                 rows="3"
+                maxlength="100"
                 placeholder="Describe the issue (optional)"></textarea>
             </div>
 
@@ -232,22 +233,28 @@
                 </div>
               </div>
 
-                <label for="description" class="form-label">Description</label>
-                <div class="form-control p-0">
-                  <quill-editor
-                    formControlName="description"
-                    [style.height.px]="150"
-                    style="width: 100%;"
-                    [modules]="quillModules"
-                    format="html"
-                    placeholder="Tell us something about yourself...">
-                  </quill-editor>
-                </div>
-                <div *ngIf="submitted && accountForm.get('description')?.invalid" class="text-danger">
-                  <div *ngIf="accountForm.get('description')?.errors?.['maxlength']">Description must be at most 4095 characters.</div>
-                </div>
+              <label for="description" class="form-label">Description</label>
 
+              <div class="form-control p-0 description-input">
+                <quill-editor
+                  #editorRef
+                  formControlName="description"
+                  [modules]="quillModules"
+                  placeholder="Tell something about yourself…"
+                  [style.height.px]="150"
+                  class="w-100 border rounded"
+                  (keydown)="enforceMaxLength($event)">
+                </quill-editor>
+              </div>
 
+              <div class="text-end text-muted small">
+                {{ getPlainTextLength() }}/{{ maxChars }}
+              </div>
+
+              <div *ngIf="submitted && accountForm.get('description')?.invalid"
+                   class="text-danger">
+                Description must be at most {{ maxChars }} characters.
+              </div>
 
               <div class="mb-3">
                 <label class="form-label">Password</label>
