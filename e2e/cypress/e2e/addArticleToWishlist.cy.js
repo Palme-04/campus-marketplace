@@ -1,7 +1,7 @@
 describe('Article Wishlist', () => {
 
     beforeEach(() => {
-        cy.login('admin@email.com', 'password');
+        cy.login('test2@example.com', 'P@ssw0rd');
         cy.contains('a', 'Marketplace').click();
         cy.contains('h2', 'Marketplace').should('be.visible')
     });

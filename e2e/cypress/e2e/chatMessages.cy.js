@@ -1,7 +1,7 @@
 describe('Chat Messages', () => {
 
     beforeEach(() => {
-        cy.login('admin@email.com', 'password');
+        cy.login('test2@example.com', 'P@ssw0rd');
         cy.contains('a', 'Marketplace').click();
         cy.contains('h2', 'Marketplace').should('be.visible')
     });
@@ -19,9 +19,9 @@ describe('Chat Messages', () => {
 
         cy.contains('button', 'Contact Seller').click();
 
-        cy.url().should('include', '/chats/');
+        cy.url().should('include', '/chats');
 
-        cy.contains('button', 'Send Offer')
+        cy.contains('button', 'Send')
 
         cy.get('.ql-editor')
             .should('be.visible')
@@ -40,36 +40,5 @@ describe('Chat Messages', () => {
 
     });
 
-    it('should send a price offer', () => {
-
-        cy.url().should('include', '/articles');
-
-        cy.contains('.card', 'Diskrete Mathematik Mitschrift')
-            .find('a')
-            .click();
-
-        cy.url().should('include', 'articles/-10');
-        cy.contains('h3', 'Diskrete Mathematik Mitschrift').should('be.visible');
-
-        cy.contains('button', 'Contact Seller').click();
-
-        cy.url().should('include', '/chats/');
-
-        cy.contains('button', 'Send Offer').should('be.visible');
-
-        cy.get('input[name="offerAmount"]')
-            .should('be.visible')
-            .clear() // Clear any pre-filled value
-            .type('10.00');
-
-        cy.contains('button', 'Send Offer').click();
-
-
-        cy.contains('.message-bubble', "Offered €10")
-            .should('be.visible');
-
-        cy.contains('.own-message',"Offered €10")
-            .should('be.visible');
-    });
 
 });

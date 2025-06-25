@@ -1,7 +1,7 @@
 describe('Article User Stories', () => {
 
     beforeEach(() => {
-        cy.login('admin@email.com', 'password');
+        cy.login('test2@example.com', 'P@ssw0rd');
     });
 
     it('should create an article', () => {
@@ -15,6 +15,7 @@ describe('Article User Stories', () => {
 
         cy.get('#price').type('24.99');
 
+        cy.get('#category').select('Technical Mathematics');
         // Image Upload:
         cy.get('input[type="file"]#images').selectFile('cypress/fixtures/test-image.jpeg');
 
@@ -82,10 +83,11 @@ describe('Article User Stories', () => {
 
         cy.contains('button', 'Delete Article').click();
 
-        cy.on('window:confirm', (text) => {
-            expect(text).to.equal('Are you sure you want to delete this article?');
-            return true;
-        });
+        cy.contains('h3', 'Delete Article').should('be.visible');
+
+        cy.get('#confirmCheckbox').check();
+
+        cy.contains('button', 'Confirm').click();
 
         cy.url().should('include', '/articles');
         cy.contains('My Awesome Test Article has been edited').should('not.exist');
