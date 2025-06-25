@@ -135,7 +135,9 @@ export class ArticleCreateComponent
   /* ---------- images ------------------------------------------- */
   onImageSelected(e: Event): void {
     const input = e.target as HTMLInputElement;
-    if (!input.files) { return; }
+    if (!input.files) {
+      return;
+    }
 
     this.selectedImages = Array.from(input.files);
     this.imagePreviews = [];
@@ -150,7 +152,9 @@ export class ArticleCreateComponent
 
   /* ---------- submit ------------------------------------------- */
   onSubmit(): void {
-    if (this.form.invalid) { return; }
+    if (this.form.invalid) {
+      return;
+    }
 
     this.articleService
       .createArticleWithImages(this.form.value, this.selectedImages)
