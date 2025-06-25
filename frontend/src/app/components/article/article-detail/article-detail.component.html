@@ -95,11 +95,11 @@
               </button>
 
 
-              <button *ngIf="canEdit" class="btn btn-outline-primary" [routerLink]="['/articles', article.id, 'edit']">
+              <button *ngIf="canEdit && isLoggedIn" class="btn btn-outline-primary" [routerLink]="['/articles', article.id, 'edit']">
                 <i class="bi bi-pencil"></i> Edit Article
               </button>
 
-              <button *ngIf="!isOwnArticle" class="btn btn-outline-danger" (click)="openReportModal()">
+              <button *ngIf="!isOwnArticle && isLoggedIn" class="btn btn-outline-danger" (click)="openReportModal()">
                 <i class="bi bi-flag"></i> Report Article
               </button>
             </div>
