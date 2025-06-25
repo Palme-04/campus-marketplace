@@ -3,3 +3,56 @@
   color: white;
   border-radius: 0.25rem;
 }
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1050;              // über Navbars & Co.
+}
+
+.modal-box {
+  background: #fff;
+  border-radius: .5rem;
+  padding: 1.5rem;
+  box-shadow: 0 0.75rem 1.5rem rgba(0,0,0,.15);
+}
+.chat-popup-container {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.chat-popup-box {
+  background-color: #f8f9fa;
+  border: 2px solid #dee2e6;
+  border-radius: 0.5rem;
+  padding: 1.5rem;
+  max-width: 640px;
+  width: 90%;
+  max-height: 80vh;
+  overflow: auto;
+  pointer-events: auto;
+  outline: 1px solid #ccc;
+}
+
+.chat-popup-box {
+  animation: popupFade 0.25s ease-in;
+}
+
+@keyframes popupFade {
+  from {
+    transform: scale(0.98);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}

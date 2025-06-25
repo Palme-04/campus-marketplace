@@ -69,18 +69,6 @@ export class AdminReportListComponent implements OnInit {
     this.load();
   }
 
-  loadChatMessages(reportId: number) {
-    this.svc.getChatMessagesForReport(reportId).subscribe({
-      next: (messages) => {
-        this.chatMessages[reportId] = messages;
-      },
-      error: err => {
-        console.error('Failed to load chat messages', err);
-      }
-    });
-  }
-
-
   load() {
     this.adminService.getAllUsers().subscribe({
       next: users => {
@@ -144,15 +132,6 @@ export class AdminReportListComponent implements OnInit {
   }
 
   protected readonly ReportStatus = ReportStatus;
-
-
-
-
-
-
-
-
-
 
   reloadReportsForSorting(sortByAndOrder: string): void {
     this.sortByAndOrder = sortByAndOrder;
@@ -248,4 +227,44 @@ export class AdminReportListComponent implements OnInit {
     console.log(this.paginationArray + " after constructPaginationNumbers");
   }
 
+  chatModalOpen = false;
+  currentChatMessages: ChatMessage[] = [];
+  currentReportId: number | null = null;
+
+  openChatModal(detail: ReportDetail): void {
+    if (!this.chatMessages[detail.id]) {
+      this.loadChatMessages(detail.id, () => {
+        this.showModal(detail.id);
+      });
+    } else {
+      this.showModal(detail.id);
+    }
+  }
+
+  private showModal(reportId: number) {
+    this.currentReportId       = reportId;
+    this.currentChatMessages   = this.chatMessages[reportId] ?? [];
+    this.chatModalOpen         = true;
+  }
+
+  closeChatModal(): void {
+    this.chatModalOpen       = false;
+    this.currentChatMessages = [];
+    this.currentReportId     = null;
+  }
+
+  /**
+   * Holt die letzten 10 Nachrichten und speichert sie in chatMessages[reportId].
+   * Akzeptiert optional einen Callback, der ausgeführt wird, sobald die
+   * Nachrichten da sind (z. B. um danach das Modal zu öffnen).
+   */
+  loadChatMessages(reportId: number, cb?: () => void): void {
+    this.svc.getChatMessagesForReport(reportId).subscribe({
+      next: messages => {
+        this.chatMessages[reportId] = messages;
+        if (cb) cb();
+      },
+      error: err => console.error('Failed to load chat messages', err)
+    });
+  }
 }

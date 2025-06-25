@@ -178,24 +178,43 @@
                 ✅ Mark this report as solved
               </button>
 
-              <button *ngIf="!chatMessages[detail.id] && detail.chatId"
-                      (click)="loadChatMessages(detail.id)"
-                      class="btn btn-outline-primary btn-sm">
-                💬 Load Last 10 Chat Messages
+              <button
+                *ngIf="detail.chatId"
+              class="btn btn-outline-primary btn-sm"
+              (click)="openChatModal(detail)"
+              >
+              💬 View Last 10 Messages
               </button>
             </div>
 
-            <div *ngIf="chatMessages[detail.id]?.length > 0"
-                 class="chat-preview border-start ps-3 mt-3">
-              <h6 class="fw-bold">Last 10 Messages in Chat</h6>
-              <div *ngFor="let msg of chatMessages[detail.id]" class="mb-2">
-                <p class="mb-1">
-                  <strong>{{ userNames[msg.senderId] || ('User ' + msg.senderId) }}:</strong>
-                  <span [innerHTML]="msg.content"></span>
-                </p>
-                <small class="text-muted">{{ msg.timestamp | date:'short' }}</small>
+            <!-- Chat Popup ohne Verdunkelung -->
+            <div *ngIf="chatModalOpen" class="chat-popup-container">
+              <div class="chat-popup-box">
+                <h5 class="mb-3">Last 10 Messages</h5>
+
+                <div class="border rounded p-3 overflow-auto"
+                     style="max-height:55vh;">
+                  <div *ngFor="let msg of currentChatMessages" class="mb-3">
+                    <p class="mb-1">
+                      <strong>{{ userNames[msg.senderId] || ('User ' + msg.senderId) }}:</strong>
+                      <span [innerHTML]="msg.content"></span>
+                    </p>
+                    <small class="text-muted">{{ msg.timestamp | date:'short' }}</small>
+                  </div>
+
+                  <ng-container *ngIf="currentChatMessages.length === 0">
+                    <p class="text-muted text-center m-0">No messages found.</p>
+                  </ng-container>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-3">
+                  <button class="btn btn-secondary btn-sm" (click)="closeChatModal()">
+                    Close
+                  </button>
+                </div>
               </div>
             </div>
+
           </div>
         </div>
       </div>
