@@ -1,0 +1,18 @@
+.description-preview {
+  max-height: 6.5em;
+  overflow: hidden;
+
+  &.expanded {
+    max-height: none;
+  }
+
+  div {
+    word-break: break-word;
+  }
+}
+.product-meta {
+  font-size: 0.95rem;
+  i {
+    font-size: 1.1rem;
+  }
+}

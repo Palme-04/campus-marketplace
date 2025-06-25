@@ -11,6 +11,7 @@ import {FormsModule, ReactiveFormsModule} from "@angular/forms";
 @Component({
   selector: 'my-products',
   templateUrl: './my-products.component.html',
+  styleUrls: ['my-products.component.scss'],
   imports: [
     NgClass,
     RouterLink,
@@ -20,6 +21,7 @@ import {FormsModule, ReactiveFormsModule} from "@angular/forms";
     ReactiveFormsModule
   ],
 
+  standalone: true
 })
 export class MyProductsComponent implements OnInit {
   articles: Article[] = [];
@@ -86,7 +88,16 @@ export class MyProductsComponent implements OnInit {
     return this.wishlistArticleIds.has(article.id);
   }
 
+  expandedArticleId?: number;
 
+  toggleExpand(articleId: number) {
+    this.expandedArticleId = (this.expandedArticleId === articleId) ? undefined : articleId;
+  }
+
+  isTruncated(desc: string): boolean {
+    const text = desc.replace(/<[^>]*>/g, '');
+    return text.length > 250;
+  }
 
 
   filteredArticles(): Article[] {

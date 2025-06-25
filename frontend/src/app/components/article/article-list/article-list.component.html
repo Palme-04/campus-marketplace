@@ -72,7 +72,8 @@
 
           <div class="mb-3">
             <label class="flex items-center gap-2 ">
-              <input type="checkbox" class="form-check-input" id="hideSold" name="doNotShowSold" [(ngModel)]="doNotShowSold" style="margin-right: 0.5rem;">
+              <input type="checkbox" class="form-check-input" id="hideSold" name="doNotShowSold"
+                     [(ngModel)]="doNotShowSold" style="margin-right: 0.5rem;">
               <span>Don't show sold articles</span>
             </label>
           </div>
@@ -98,87 +99,125 @@
       </div>
 
 
-
-      <!-- Articles: Responsive column, full width if sidebar hidden -->
       <div [class.col-md-8]="isSearchOpen"
            [class.col-lg-9]="isSearchOpen"
            [class.col]="!isSearchOpen"
            class="ps-4 transition-all" style="min-width: 0;">
-          <!-- Hier würde deine Artikel-Übersicht sein -->
-          <div *ngFor="let article of articles" class="card mb-1" [ngClass]="{'opacity-50': article.status === 'SOLD'}">
-            <div class="d-flex flex-column position-absolute end-0 mt-5 me-3">
-              <button *ngIf="currentUserId !== article.sellerId && isLoggedIn"
-                      (click)="toggleWishlist(article)"
-                      [class.text-warning]="inWishlist(article)"
-                      class="btn btn-outline-secondary btn-sm"
-                      [attr.title]="inWishlist(article) ? 'Remove from wishlist' : 'Add to wishlist'">
-                <i class="bi" [ngClass]="inWishlist(article) ? 'bi-star-fill' : 'bi-star'"></i>
-              </button>
+
+        <div *ngFor="let article of articles" class="card mb-1" [ngClass]="{'opacity-50': article.status === 'SOLD'}">
+          <div class="d-flex flex-column position-absolute end-0 mt-5 me-3">
+            <button *ngIf="currentUserId !== article.sellerId && isLoggedIn"
+                    (click)="toggleWishlist(article)"
+                    [class.text-warning]="inWishlist(article)"
+                    class="btn btn-outline-secondary btn-sm"
+                    [attr.title]="inWishlist(article) ? 'Remove from wishlist' : 'Add to wishlist'">
+              <i class="bi" [ngClass]="inWishlist(article) ? 'bi-star-fill' : 'bi-star'"></i>
+            </button>
+          </div>
+          <div class="row g-0">
+            <div class="col-auto">
+              <img
+                *ngIf="article.imageFilenames?.length > 0"
+                [src]="backendUrl + '/api/images/' + article.imageFilenames[0]"
+                alt="Artikelbild"
+                class="img-fluid rounded-start"
+                style="width: 120px; height: 120px; object-fit: cover; margin: 10px;">
             </div>
-            <div class="row g-0">
-              <div class="col-auto">
-                <img
-                  *ngIf="article.imageFilenames?.length > 0"
-                  [src]="backendUrl + '/api/images/' + article.imageFilenames[0]"
-                  alt="Artikelbild"
-                  class="img-fluid rounded-start"
-                  style="width: 120px; height: 120px; object-fit: cover; margin: 10px;">
-              </div>
 
             <div class="col">
               <a [routerLink]="['/articles', article.id]" class="text-decoration-none text-body">
-              <div class="card-body d-flex justify-content-between align-items-center">
-                <div>
-                  <h5 class="card-title mb-1">{{ article.title }}</h5>
+                <div class="card-body d-flex justify-content-between align-items-center">
+                  <div>
+                    <!-- …inside the existing <a> … -->
+                    <h5 class="card-title mb-1">{{ article.title }}</h5>
 
-                  <span class="badge bg-light text-dark border mb-2">
-                    {{ article.category | categoryLabel }}
-                  </span>
-
-                  <p class="card-text mb-2" [innerHTML]="article.description"></p>
-
-                  <div class="d-flex align-items-center gap-2 mb-1">
-                    <span class="badge bg-primary">{{ article.price }} €</span>
-                    <span class="badge" [ngClass]="{
-                                  'bg-success': article.status === 'AVAILABLE',
-                                  'bg-danger': article.status === 'SOLD',
-                                  'bg-warning': article.status === 'RESERVED'
-                                 }">{{ article.status }}
+                    <span class="badge bg-light text-dark border mb-2">
+                        {{ article.category | categoryLabel }}
                     </span>
-                      </div>
+
+                    <!-- NEW description wrapper -->
+                    <div class="description-preview mb-1"
+                         [class.expanded]="expandedArticleId === article.id">
+                      <div [innerHTML]="article.description"></div>
+
+<!--                      &lt;!&ndash; toggle link only if text was actually clamped &ndash;&gt;-->
+<!--                      <a *ngIf="isTruncated(article.description)"-->
+<!--                         class="small text-primary"-->
+<!--                         (click)="toggleExpand(article.id); $event.preventDefault()">-->
+<!--                        {{ expandedArticleId === article.id ? 'Show less' : 'Show more' }}-->
+<!--                      </a>-->
                     </div>
+                    <!-- …rest of card unchanged -->
+
+                    <div class="product-meta d-flex align-items-center gap-3 flex-wrap">
+
+                      <div class="price d-flex align-items-center gap-1 text-dark fw-semibold">
+                        <i class="bi bi-tag-fill text-primary"></i>
+                        {{ article.price }} €
+                      </div>
+
+                      <div class="status d-flex align-items-center gap-1 fw-medium"
+                           [ngClass]="{
+                             'text-success': article.status === 'AVAILABLE',
+                             'text-warning': article.status === 'RESERVED',
+                             'text-danger': article.status === 'SOLD'
+                           }">
+                                            <i [ngClass]="{
+                          'bi-check-circle': article.status === 'AVAILABLE',
+                          'bi-hourglass': article.status === 'RESERVED',
+                          'bi-x-circle': article.status === 'SOLD'
+                        }"></i>
+                        {{ article.status }}
+                      </div>
+
+                    </div>
+
+
                   </div>
-                </a>
-              </div>
+                </div>
+              </a>
             </div>
           </div>
+        </div>
 
-          <!-- Pagination Info Disclaimer -->
-          <div class="text-center mb-2 text-muted">
-            Showing page {{ totalNumberOfPages !== 0 ? page + 1 : 0}} of {{ totalNumberOfPages }} — {{ totalNumberOfArticles }} articles found
+        <!-- Pagination Info Disclaimer -->
+        <div class="text-center mb-2 text-muted">
+          Showing page {{ totalNumberOfPages !== 0 ? page + 1 : 0 }} of {{ totalNumberOfPages }}
+          — {{ totalNumberOfArticles }} articles found
+        </div>
+        <!-- Pagination Container (bottom center) -->
+        <nav id="pagination" class="pagination" aria-label="Pagination"
+             style="display: flex; justify-content: center; margin-top: 2rem; gap: 0.5rem;">
+          <!-- First page button -->
+          <button id="pagination-first" class="card mb-1" aria-label="First page" (click)="reloadArticlesForPage(0)">
+            &laquo;
+          </button>
+
+          <!-- Previous page button -->
+          <button *ngIf="totalNumberOfArticles !== 0 && page !== 0" id="pagination-prev" class="card mb-1"
+                  aria-label="Previous page" (click)="reloadArticlesForPage(page - 1)">&lsaquo;
+          </button>
+
+          <!-- Page number buttons will be injected dynamically here -->
+          <div id="pagination-pages" style="display: flex; gap: 0.5rem;">
+            <!-- Example static fallback -->
+            <span *ngIf="page >= 2" class="pagination-ellipsis">...</span>
+            <button *ngFor="let i of paginationArray" class="card mb-1"
+                    [ngClass]="{'pagination-active': page === i - 1}" (click)="reloadArticlesForPage(i - 1)">{{ i }}
+            </button>
+            <span *ngIf="this.page <= this.totalNumberOfPages - 3" class="pagination-ellipsis">...</span>
           </div>
-          <!-- Pagination Container (bottom center) -->
-          <nav id="pagination" class="pagination" aria-label="Pagination" style="display: flex; justify-content: center; margin-top: 2rem; gap: 0.5rem;">
-            <!-- First page button -->
-            <button id="pagination-first" class="card mb-1" aria-label="First page" (click)="reloadArticlesForPage(0)">&laquo;</button>
 
-            <!-- Previous page button -->
-            <button *ngIf="totalNumberOfArticles !== 0 && page !== 0" id="pagination-prev" class="card mb-1" aria-label="Previous page" (click)="reloadArticlesForPage(page - 1)">&lsaquo;</button>
+          <!-- Next page button -->
+          <button *ngIf="totalNumberOfArticles !== 0 && page !== totalNumberOfPages - 1" class="card mb-1"
+                  id="pagination-next" aria-label="Next page" (click)="reloadArticlesForPage(page + 1)">&rsaquo;
+          </button>
 
-            <!-- Page number buttons will be injected dynamically here -->
-            <div id="pagination-pages" style="display: flex; gap: 0.5rem;">
-              <!-- Example static fallback -->
-              <span *ngIf="page >= 2" class="pagination-ellipsis">...</span>
-              <button *ngFor="let i of paginationArray" class="card mb-1" [ngClass]="{'pagination-active': page === i - 1}" (click)="reloadArticlesForPage(i - 1)">{{i}} </button>
-              <span *ngIf="this.page <= this.totalNumberOfPages - 3" class="pagination-ellipsis">...</span>
-            </div>
-
-            <!-- Next page button -->
-            <button *ngIf="totalNumberOfArticles !== 0 && page !== totalNumberOfPages - 1" class="card mb-1" id="pagination-next" aria-label="Next page" (click)="reloadArticlesForPage(page + 1)">&rsaquo;</button>
-
-            <!-- Last page button -->
-            <button id="pagination-last" class="card mb-1" aria-label="Last page" (click)="reloadArticlesForPage(totalNumberOfPages - 1)">&raquo;</button>
-          </nav>
+          <!-- Last page button -->
+          <button id="pagination-last" class="card mb-1" aria-label="Last page"
+                  (click)="reloadArticlesForPage(totalNumberOfPages - 1)">&raquo;
+          </button>
+        </nav>
 
       </div>
     </div>

@@ -1,12 +1,12 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { ArticleService, Article } from '../../../services/article.service';
-import { HttpClientModule } from '@angular/common/http';
-import { WishlistService } from "../../../services/wishlist.service";
-import { environment } from '../../../../environments/environment';
-import { RouterLink } from "@angular/router";
-import { FormsModule } from "@angular/forms";
-import { AuthService } from "../../../services/auth.service";
+import {Component, OnInit} from '@angular/core';
+import {CommonModule} from '@angular/common';
+import {ArticleService, Article} from '../../../services/article.service';
+import {HttpClientModule} from '@angular/common/http';
+import {WishlistService} from "../../../services/wishlist.service";
+import {environment} from '../../../../environments/environment';
+import {RouterLink} from "@angular/router";
+import {FormsModule} from "@angular/forms";
+import {AuthService} from "../../../services/auth.service";
 import {CategoryLabelPipe} from "../../../utils/category-labels";
 import {ArticleCategory} from "../../../dtos/article-category";
 
@@ -50,7 +50,8 @@ export class ArticleListComponent implements OnInit {
     private articleService: ArticleService,
     private wishlistService: WishlistService,
     private authService: AuthService
-  ) {}
+  ) {
+  }
 
   ngOnInit(): void {
     this.currentUserId = this.authService.getCurrentUserId();
@@ -179,7 +180,7 @@ export class ArticleListComponent implements OnInit {
       start = Math.max(end - this.numberToShow, 0);
     }
 
-    this.paginationArray = Array.from({ length: end - start }, (_, i) => i + start + 1);
+    this.paginationArray = Array.from({length: end - start}, (_, i) => i + start + 1);
   }
 
   onCategoryChange(category: string, event: Event): void {
@@ -190,4 +191,16 @@ export class ArticleListComponent implements OnInit {
       this.selectedCategories = this.selectedCategories.filter(c => c !== category);
     }
   }
+
+  expandedArticleId?: number;
+
+  toggleExpand(id: number): void {
+    this.expandedArticleId =
+      this.expandedArticleId === id ? undefined : id;
+  }
+
+  isTruncated(html: string): boolean {
+    return html.replace(/<[^>]*>/g, '').length > 250;
+  }
+
 }

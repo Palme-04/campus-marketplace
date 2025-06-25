@@ -25,7 +25,8 @@
 
       <!-- Product List -->
       <div class="col-md-8 col-lg-9 ps-4">
-        <div *ngFor="let article of filteredArticles()" class="card mb-1" [ngClass]="{'opacity-50': article.status === 'SOLD'}">
+        <div *ngFor="let article of filteredArticles()" class="card mb-1"
+             [ngClass]="{'opacity-50': article.status === 'SOLD'}">
           <div class="row g-0">
             <div class="col-auto">
               <img
@@ -40,15 +41,33 @@
                 <div class="card-body d-flex justify-content-between align-items-center">
                   <div>
                     <h5 class="card-title">{{ article.title }}</h5>
-                    <p class="card-text">{{ article.description }}</p>
-                    <div class="d-flex align-items-center gap-2">
-                      <span class="badge bg-primary">{{ article.price }} €</span>
-                      <span class="badge" [ngClass]="{
-                        'bg-success': article.status === 'AVAILABLE',
-                        'bg-danger': article.status === 'SOLD',
-                        'bg-warning': article.status === 'RESERVED'
-                      }">{{ article.status }}</span>
+                    <div class="card-text description-preview mb-1" [class.expanded]="expandedArticleId === article.id">
+                      <div [innerHTML]="article.description"></div>
                     </div>
+
+                    <div class="product-meta d-flex align-items-center gap-3 flex-wrap mt-2">
+
+                      <div class="price d-flex align-items-center gap-1 text-dark fw-semibold">
+                        <i class="bi bi-tag-fill text-primary"></i>
+                        {{ article.price }} €
+                      </div>
+
+                      <div class="status d-flex align-items-center gap-1 fw-medium"
+                           [ngClass]="{
+                             'text-success': article.status === 'AVAILABLE',
+                             'text-warning': article.status === 'RESERVED',
+                             'text-danger': article.status === 'SOLD'
+                           }">
+                                            <i [ngClass]="{
+                          'bi-check-circle': article.status === 'AVAILABLE',
+                          'bi-hourglass': article.status === 'RESERVED',
+                          'bi-x-circle': article.status === 'SOLD'
+                          }"></i>
+                        {{ article.status }}
+                      </div>
+
+                    </div>
+
                   </div>
                 </div>
               </a>
