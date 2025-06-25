@@ -88,7 +88,7 @@
               </button>
 
               <button
-                *ngIf="!canEdit && article?.status !== 'SOLD'"
+                *ngIf="!canEdit && article?.status !== 'SOLD' && isLoggedIn"
                 class="btn btn-primary"
                 (click)="contactSeller()">
                 Contact Seller
