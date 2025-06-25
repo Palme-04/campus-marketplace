@@ -12,17 +12,24 @@
       <input id="title" class="form-control" formControlName="title"/>
     </div>
 
-    <div class="mb-3">
+    <!-- Description -------------------------------------->
+    <div class="mb-3 description-input">
       <label class="form-label">Description</label>
+
       <quill-editor
-        class="w-100 border rounded"
+        #editorRef
         formControlName="description"
-        [style.height.px]="150"
         [modules]="quillModules"
-        format="html"
-        placeholder="Update article description...">
+        placeholder="Update article description…"
+        [style.height.px]="150"
+        class="w-100 border rounded">
       </quill-editor>
+
+      <div class="text-end text-muted small">
+        {{ getPlainTextLength() }}/{{ maxChars }}
+      </div>
     </div>
+
 
 
     <div class="mb-3">

@@ -179,6 +179,9 @@ export class ChatWindowComponent implements OnInit, AfterViewChecked, OnDestroy,
     quill.setText('');
   }
 
+  isSystem(m: ChatMessage): boolean {
+    return ['OFFER_ACCEPTED','OFFER_DECLINED','PAYMENT_LINK'].includes(m.type ?? '');
+  }
 
 
   sendOffer(): void {

@@ -7,6 +7,7 @@ import { ChatWindowComponent } from '../chat-window/chat-window.component';
 import { NgForOf, NgIf } from '@angular/common';
 import { ReportService, ReportCreateDto } from '../../services/report.service';
 import { FormsModule } from "@angular/forms";
+import {ToastrService} from "ngx-toastr";
 
 export interface ChatOverview {
   chatId: number;
@@ -44,7 +45,8 @@ export class ChatListComponent implements OnInit {
     private auth: AuthService,
     private route: ActivatedRoute,
     private router: Router,
-    private reportService: ReportService
+    private reportService: ReportService,
+    private toastr: ToastrService
   ) {}
 
   ngOnInit(): void {
@@ -118,8 +120,21 @@ export class ChatListComponent implements OnInit {
       chatId: this.selectedChat?.chatId ?? null
     };
 
-    this.reportService.createReport(dto).subscribe(() => {
-      this.closeReportModal();
+    this.reportService.createReport(dto).subscribe({
+      next: () => {
+        this.closeReportModal();
+        this.toastr.success(
+          'Report submitted – thank you for helping us keep the community safe!',
+          'Report sent',
+          { timeOut: 4000 }
+        );                                    // ⬅ success toast
+      },
+      error: () => {
+        this.toastr.error(
+          'Sorry, something went wrong. Please try again later.',
+          'Could not send report'
+        );                                    // ⬅ failure toast
+      }
     });
   }
 

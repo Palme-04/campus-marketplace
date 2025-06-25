@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import {Component, OnInit, ViewChild} from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { NgForOf, NgIf } from '@angular/common';
@@ -61,6 +61,46 @@ export class ArticleEditComponent implements OnInit {
       },
       error: err => console.error('Failed to load article', err)
     });
+  }
+
+  /* ---------- Quill handling ---------- */
+  readonly maxChars = 200;
+  @ViewChild('editorRef') editor!: QuillEditorComponent;
+  private editorReady = false;
+
+  ngAfterViewChecked(): void {
+    if (!this.editorReady && this.editor?.quillEditor) {
+      const quill = this.editor.quillEditor;
+
+      /* live trimming — do **not** touch the form control */
+      quill.on('text-change', () => {
+        const plain = quill.getText().replace(/\n/g, '').replace(/\s+$/, '');
+        if (plain.length > this.maxChars) {
+          /* delete overflow instead of setText() to avoid extra events */
+          quill.deleteText(this.maxChars, plain.length);
+        }
+      });
+
+      /* block further keystrokes when limit reached */
+      quill.root.addEventListener('keydown', (e: KeyboardEvent) => {
+        const plain = this.getPlainTextLength();
+        const selection = quill.getSelection()?.length ?? 0;
+
+        if (
+          plain - selection >= this.maxChars &&
+          e.key.length === 1 && !e.ctrlKey && !e.metaKey
+        ) {
+          e.preventDefault();
+        }
+      });
+
+      this.editorReady = true;
+    }
+  }
+
+  getPlainTextLength(): number {
+    const quill = this.editor?.quillEditor;
+    return quill?.getText().replace(/\s+$/, '').length ?? 0;
   }
 
   onFileChange(event: Event) {

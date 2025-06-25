@@ -117,14 +117,6 @@ export class ArticleDetailComponent implements OnInit {
     }
   }
 
-  canBuy(): boolean {
-    return this.article.seller.id != this.currentUserId && this.stripeAccountSetupComplete
-  }
-
-  buyProduct() {
-
-  }
-
   openReportModal(): void {
     this.modalOpen = true;
     this.selectedViolations = [false, false, false, false];

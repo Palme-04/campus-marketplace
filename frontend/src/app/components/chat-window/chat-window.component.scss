@@ -158,3 +158,30 @@ quill-editor {
     box-sizing: border-box;
   }
 }
+/* generic “system” look – same for both sides ----------------------------*/
+.message-bubble.system-msg {
+  background-color: #f1f3f5;        // light neutral
+  color: #212529;
+}
+
+/* status-specific overrides ---------------------------------------------*/
+.message-bubble.system-msg.accepted  {
+  background-color: #d1e7dd;        // bs-success-subtle
+  color: #0f5132;
+}
+.message-bubble.system-msg.declined  {
+  background-color: #f8d7da;        // bs-danger-subtle
+  color: #842029;
+}
+
+/* payment chip (seller side) --------------------------------------------*/
+.awaiting-payment {
+  font-weight: 500;
+}
+
+/* button inside bubble should span full width on mobile */
+@media (max-width: 576px) {
+  .message-bubble button {
+    width: 100%;
+  }
+}

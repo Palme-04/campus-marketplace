@@ -6,48 +6,77 @@
         {{ getInitials('User ' + msg.senderId) }}
       </div>
 
-      <div class="message-bubble"
-           [ngClass]="{ 'own-message': msg.senderId === currentUserId, 'received-message': msg.senderId !== currentUserId }">
+      <!-- message-bubble wrapper – add “system” classes ------------------------->
+      <div
+        class="message-bubble"
+        [ngClass]="{
+    'own-message':  msg.senderId === currentUserId && !isSystem(msg),
+    'received-message': msg.senderId !== currentUserId && !isSystem(msg),
+    'system-msg':  isSystem(msg),
+    'accepted':    msg.type === 'OFFER_ACCEPTED',
+    'declined':    msg.type === 'OFFER_DECLINED'
+  }">
 
-        <!-- TEXT -->
+        <!-- TEXT (unchanged) -->
         <ng-container *ngIf="(msg.type === 'TEXT' || !msg.type) && msg.content?.trim()">
           <div [innerHTML]="msg.content"></div>
         </ng-container>
+        <!-- -------------------------------------------------------------------- -->
 
-
-        <!-- OFFER -->
-        <!-- OFFER Message (rendered for recipient only) -->
+        <!-- OFFER ------------------------------------------------------------->
         <ng-container *ngIf="msg.type === 'OFFER'">
-          <div class="text-muted small">
-            {{ msg.content }}
+          <div
+            [ngClass]="{
+      'offer-text-own' :  msg.senderId === currentUserId,
+      'offer-text-rec' :  msg.senderId !== currentUserId
+    }">
+            <i class="bi bi-tag-fill me-1"></i>{{ msg.content }}
           </div>
 
-          <div *ngIf="msg.senderId !== currentUserId && !isOfferProcessed(msg)" class="mt-2 d-flex gap-2">
-            <button class="btn btn-sm btn-outline-success" (click)="acceptOffer(msg)">Accept</button>
-            <button class="btn btn-sm btn-outline-danger" (click)="declineOffer(msg)">Decline</button>
+          <div *ngIf="msg.senderId !== currentUserId && !isOfferProcessed(msg)"
+               class="mt-2 d-flex gap-2">
+            <button class="btn btn-sm btn-outline-success"
+                    (click)="acceptOffer(msg)">Accept
+            </button>
+            <button class="btn btn-sm btn-outline-danger"
+                    (click)="declineOffer(msg)">Decline
+            </button>
           </div>
         </ng-container>
 
-        <!-- OFFER_ACCEPTED -->
-        <ng-container *ngIf="msg.type === 'OFFER_ACCEPTED'">
-          <div class="text-success"><i class="bi bi-check-circle-fill me-1"></i>{{ msg.content }}</div>
-        </ng-container>
 
-        <!-- OFFER_DECLINED -->
-        <ng-container *ngIf="msg.type === 'OFFER_DECLINED'">
-          <div class="text-danger"><i class="bi bi-x-circle-fill me-1"></i>{{ msg.content }}</div>
-        </ng-container>
-
-        <ng-container *ngIf="msg.type === 'PAYMENT_LINK' && isBuyer()">
-          <button class="btn btn-sm btn-primary" (click)="redirectToStripe(msg.stripeUrl!)">
-            💸 Complete Payment
+        <!-- PAYMENT-LINK --------------------------------------------------------->
+        <ng-container *ngIf="msg.type === 'PAYMENT_LINK'">
+          <!-- Buyer sees the **button** ----------------------------------------->
+          <button *ngIf="isBuyer()"
+                  class="btn btn-success btn-sm d-flex align-items-center gap-1 px-2"
+                  (click)="redirectToStripe(msg.stripeUrl!)">
+            <i class="bi bi-credit-card-fill"></i>
+            Complete&nbsp;purchase
           </button>
+
+          <!-- Seller just gets an info chip ------------------------------------->
+          <span *ngIf="!isBuyer()" class="awaiting-payment text-info small d-flex align-items-center gap-1">
+          <i class="bi bi-hourglass-split"></i>
+            Waiting for buyer to pay…
+          </span>
+        </ng-container>
+        <!-- -------------------------------------------------------------------- -->
+
+        <!-- OFFER_ACCEPTED / DECLINED  (no longer plain text) -------------------->
+        <ng-container *ngIf="msg.type === 'OFFER_ACCEPTED'">
+          <i class="bi bi-check-circle-fill me-1"></i>Offer accepted
+        </ng-container>
+
+        <ng-container *ngIf="msg.type === 'OFFER_DECLINED'">
+          <i class="bi bi-x-circle-fill me-1"></i>Offer declined
         </ng-container>
 
         <div class="timestamp text-muted text-end mt-1 small">
-          {{ msg.timestamp | date:'shortTime' }}
+          {{ msg.timestamp | date : 'shortTime' }}
         </div>
       </div>
+
     </div>
   </div>
 
