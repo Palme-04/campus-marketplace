@@ -1,5 +1,20 @@
 export enum ArticleCategory {
   NOTSPECIFIED = 'NotSpecified',
+  ARCHITECTURE = 'Architecture',
+  CIVIL_ENGINEERING = 'CivilEngineering',
+  ELECTRICAL_ENGINEERING = 'ElectricalEngineering',
+  GEODESY_AND_GEOINFORMATION = 'GeodesyAndGeoinformation',
+  COMPUTER_SCIENCES = 'ComputerSciences',
+  COMPUTER_SCIENCE_MANAGEMENT = 'ComputerScienceManagement',
+  TEACHER_TRAINING = 'TeacherTraining',
+  MECHANICAL_ENGINEERING = 'MechanicalEngineering',
+  SPATIAL_PLANNING = 'SpatialPlanning',
+  TECHNICAL_CHEMISTRY = 'TechnicalChemistry',
+  TECHNICAL_MATHEMATICS = 'TechnicalMathematics',
+  TECHNICAL_PHYSICS = 'TechnicalPhysics',
+  CHEMICAL_AND_PROCESS_ENGINEERING = 'ChemicalAndProcessEngineering',
+  BUSINESS_INFORMATICS = 'BusinessInformatics',
+  MECHANICAL_ENGINEERING_ECONOMICS = 'MechanicalEngineeringEconomics',
   LECTURESCRIPTCOPIES = 'LectureScriptCopies',
   ALGEBRABOOKS = 'AlgebraBooks'
 }

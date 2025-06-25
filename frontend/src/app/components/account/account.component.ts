@@ -26,6 +26,7 @@ import {ConfirmDeleteDialogComponent} from "./account-delete/account-confirm-del
 import {ChangePasswordDialogComponent} from "./change-password/change-password-dialog.component";
 import {QuillEditorComponent} from "ngx-quill";
 import {ConfirmActionDialogComponent} from "../ConfirmDialogWindow/confirm-action-dialog.component";
+import {CdkTrapFocus} from "@angular/cdk/a11y";
 
 
 
@@ -47,7 +48,8 @@ import {ConfirmActionDialogComponent} from "../ConfirmDialogWindow/confirm-actio
     MatInputModule,
     MatAutocompleteModule,
     HttpClientModule,
-    QuillEditorComponent
+    QuillEditorComponent,
+    CdkTrapFocus
   ],
   standalone: true,
   styleUrls: ['./account.component.scss']

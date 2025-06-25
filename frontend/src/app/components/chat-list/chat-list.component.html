@@ -10,7 +10,11 @@
            class="chat-preview p-2 mb-2 rounded border"
            [class.active]="chat === selectedChat"
            style="cursor: pointer; position: relative;">
-        <div (click)="openChat(chat)">
+        <div tabindex="0"
+             (keydown.enter)="openChat(chat)"
+             (keydown.space)="openChat(chat);
+             $event.preventDefault()"
+             (click)="openChat(chat)">
           <strong>{{ chat.conversationPartnerUsername }}</strong>
           <div class="text-muted small">über {{ chat.articleTitle }}</div>
         </div>
@@ -38,7 +42,7 @@
 
   <!-- Report Modal -->
   <div *ngIf="modalOpen" class="modal-backdrop">
-    <div class="modal-box">
+    <div class="modal-box" cdkTrapFocus>
       <h4>Report User</h4>
       <p>Select reason(s) for reporting this user:</p>
 
