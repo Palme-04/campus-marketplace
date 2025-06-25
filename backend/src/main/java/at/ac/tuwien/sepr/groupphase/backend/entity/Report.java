@@ -11,6 +11,7 @@ public record Report(
      String reportMessage,
      ReportStatus status,
      LocalDateTime createdAt,
+     Long chatId,
      boolean violationInappropriateContent,
      boolean violationFraudulentActivity,
      boolean violationHarassmentSpam,
