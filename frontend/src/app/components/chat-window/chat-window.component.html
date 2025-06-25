@@ -3,7 +3,7 @@
     <div *ngFor="let msg of messages" class="mb-3 d-flex"
          [ngClass]="{'justify-content-end': msg.senderId === currentUserId, 'justify-content-start': msg.senderId !== currentUserId}">
       <div *ngIf="msg.senderId !== currentUserId" class="avatar me-2">
-        {{ getInitials('User ' + msg.senderId) }}
+
       </div>
 
       <!-- message-bubble wrapper – add “system” classes ------------------------->
